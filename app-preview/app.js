@@ -2920,11 +2920,70 @@ function appQRShowResult(value) {
   appQRLastDetected = value;
   appQRStopDetection();
   const result = document.getElementById('app-qr-scan-result');
+  const label = result && result.querySelector('.app-qr-scan-result-label');
   const output = document.getElementById('app-qr-scan-result-value');
-  if (output) output.textContent = value;
+  const again = document.getElementById('app-qr-scan-again');
+  if (result) result.hidden = false;
+  if (label) label.textContent = 'Opening link…';
+  if (output) output.textContent = 'Taking you to the page now.';
+  if (again) again.hidden = true;
+  const status = document.getElementById('app-qr-camera-status');
+  if (status) status.textContent = 'QR code detected. Opening…';
+  appQRHandleDetectedLink(value);
+}
+async function appQRHandleDetectedLink(value) {
+  let destination;
+  try {
+    destination = new URL(String(value || '').trim());
+    if (!['http:', 'https:'].includes(destination.protocol)) throw new Error('Unsupported link type');
+  } catch (error) {
+    appQRShowLinkError('This QR code does not contain a valid web link.');
+    return;
+  }
+  const currentHost = window.location.hostname.toLowerCase();
+  const targetHost = destination.hostname.toLowerCase();
+  const janedoreHost = host => host === 'janedore.co.za' || host.endsWith('.janedore.co.za');
+  const isJanedoreLink = targetHost === currentHost || janedoreHost(targetHost);
+  const hashProductMatch = isJanedoreLink && destination.hash.match(/^#product\\/(.+)$/);
+  if (hashProductMatch) {
+    const productId = decodeURIComponent(hashProductMatch[1]);
+    appCloseQRScan(false);
+    appOpenProduct(productId);
+    return;
+  }
+  const pathProductMatch = isJanedoreLink && destination.pathname.match(/\\/products\\/([^/]+)\\/?$/i);
+  if (pathProductMatch) {
+    const slug = decodeURIComponent(pathProductMatch[1]);
+    try {
+      const snapshot = await appProductDb.collection('products').where('slug', '==', slug).limit(1).get();
+      if (snapshot.empty) {
+        appQRShowLinkError('We couldn’t find that product. Please check the QR code and try again.');
+        return;
+      }
+      const productDoc = snapshot.docs[0];
+      appProductCache.set(String(productDoc.id), {...productDoc.data(), id:productDoc.id});
+      appCloseQRScan(false);
+      appOpenProduct(productDoc.id);
+      return;
+    } catch (error) {
+      console.warn('[APP QR] Product link lookup failed:', error.message);
+      appQRShowLinkError('We couldn’t open that product right now. Please try again.');
+      return;
+    }
+  }
+  window.location.assign(destination.href);
+}
+function appQRShowLinkError(message) {
+  const result = document.getElementById('app-qr-scan-result');
+  const label = result && result.querySelector('.app-qr-scan-result-label');
+  const output = document.getElementById('app-qr-scan-result-value');
+  const again = document.getElementById('app-qr-scan-again');
+  if (label) label.textContent = 'Unable to open link';
+  if (output) output.textContent = message;
+  if (again) again.hidden = false;
   if (result) result.hidden = false;
   const status = document.getElementById('app-qr-camera-status');
-  if (status) status.textContent = 'QR code detected.';
+  if (status) status.textContent = message;
 }
 function appQRStartDetection(requestId) {
   const video = document.getElementById('app-qr-camera-video');
@@ -3084,6 +3143,8 @@ document.addEventListener('click', event => {
     appQRLastDetected = '';
     const result = document.getElementById('app-qr-scan-result');
     if (result) result.hidden = true;
+    const again = document.getElementById('app-qr-scan-again');
+    if (again) again.hidden = false;
     const status = document.getElementById('app-qr-camera-status');
     if (status) status.textContent = 'Point your camera at a QR code.';
     const frame = document.getElementById('app-qr-camera-frame');
