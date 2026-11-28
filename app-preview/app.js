@@ -2944,16 +2944,17 @@ async function appQRHandleDetectedLink(value) {
   const targetHost = destination.hostname.toLowerCase();
   const janedoreHost = host => host === 'janedore.co.za' || host.endsWith('.janedore.co.za');
   const isJanedoreLink = targetHost === currentHost || janedoreHost(targetHost);
-  const hashProductMatch = isJanedoreLink && destination.hash.match(/^#product\\/(.+)$/);
-  if (hashProductMatch) {
-    const productId = decodeURIComponent(hashProductMatch[1]);
+  const hashProductId = isJanedoreLink && destination.hash.startsWith('#product/') ? destination.hash.slice(9) : '';
+  if (hashProductId) {
+    const productId = decodeURIComponent(hashProductId);
     appCloseQRScan(false);
     appOpenProduct(productId);
     return;
   }
-  const pathProductMatch = isJanedoreLink && destination.pathname.match(/\\/products\\/([^/]+)\\/?$/i);
-  if (pathProductMatch) {
-    const slug = decodeURIComponent(pathProductMatch[1]);
+  const pathSegments = destination.pathname.split('/').filter(Boolean);
+  const pathProductSlug = isJanedoreLink && pathSegments.length === 2 && pathSegments[0].toLowerCase() === 'products' ? pathSegments[1] : '';
+  if (pathProductSlug) {
+    const slug = decodeURIComponent(pathProductSlug);
     try {
       const snapshot = await appProductDb.collection('products').where('slug', '==', slug).limit(1).get();
       if (snapshot.empty) {
