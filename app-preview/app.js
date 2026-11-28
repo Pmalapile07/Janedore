@@ -2647,15 +2647,6 @@ function appUpdateQuantityControls() {
   if (minus) minus.disabled = appProductQuantity <= 1;
   if (plus) plus.disabled = stock <= 0 || appProductQuantity >= max;
 }
-document.getElementById('app-product-qty-minus').addEventListener('click', () => {
-  appProductQuantity = Math.max(1, appProductQuantity - 1);
-  appUpdateQuantityControls();
-});
-document.getElementById('app-product-qty-plus').addEventListener('click', () => {
-  const stock = appCurrentProduct ? appProductSizeStock(appCurrentProduct, appSelectedVariant, appSelectedSize || 'OS') : 0;
-  appProductQuantity = Math.min(stock > 0 ? stock : 99, appProductQuantity + 1);
-  appUpdateQuantityControls();
-});
 function appBuyNowCurrentProduct() {
   if (!appCurrentProduct) return;
   const hasSizes = appProductHasSizes(appCurrentProduct);
