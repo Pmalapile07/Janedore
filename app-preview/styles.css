@@ -904,3 +904,5 @@ body.app-account-active .app-header{display:none!important}
 /* Keep the combined sign-up/sign-in action aligned with the Help Center row. */
 .app-account-auth{margin-top:24px;border-bottom:1px solid #eee}
 .app-account-auth + .app-account-help{margin-top:0;border-top:0}
+.app-account-help span{display:inline-flex;align-items:center;gap:10px}
+.app-account-help span .ph-question{display:inline-flex;align-items:center;justify-content:center;font-size:19px;line-height:1;color:#000}
