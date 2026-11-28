@@ -378,6 +378,8 @@ function appNavigateToTab(tabName, activeButton) {
 
 navItems.forEach(button => {
   button.addEventListener('click', () => {
+    const qrScanView = document.getElementById('app-qr-scan-view');
+    if (qrScanView && !qrScanView.hidden) appCloseQRScan(false);
     const tabName = button.dataset.tab;
     const reselectingTab = button.classList.contains('selected');
 
@@ -3136,6 +3138,7 @@ function appCloseQRScan(fromHistory) {
   }
   appQRScanPrevious = null;
   if (!fromHistory && location.hash === '#scan-qr') history.replaceState(null, '', location.pathname + location.search);
+  appUpdateHeaderTitle(appActiveTab);
 }
 document.addEventListener('click', event => {
   if (event.target.closest('.app-search-qr-trigger')) { event.preventDefault(); appOpenQRScan(); return; }
