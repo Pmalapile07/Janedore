@@ -348,7 +348,12 @@
         <button class="app-shop-collection-back app-qr-scan-back" id="app-qr-scan-back" type="button" aria-label="Back"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
         <h1>Scan QR code</h1>
       </header>
-      <div class="app-qr-scan-content"></div>
+      <div class="app-qr-scan-content">
+        <div class="app-qr-camera-frame" id="app-qr-camera-frame">
+          <video class="app-qr-camera-video" id="app-qr-camera-video" autoplay muted playsinline></video>
+          <p class="app-qr-camera-status" id="app-qr-camera-status" role="status" aria-live="polite">Starting camera…</p>
+        </div>
+      </div>
     </section>
     <nav class="bottom-nav" aria-label="Main navigation">
       <span class="nav-indicator" aria-hidden="true"></span>
