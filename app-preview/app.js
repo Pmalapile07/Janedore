@@ -23,6 +23,28 @@ function showAppWelcome() {
   if (welcomeScreen) welcomeScreen.hidden = false;
 }
 
+function appRenderAccountPage() {
+  const guest = document.getElementById('app-account-guest');
+  const signedIn = document.getElementById('app-account-signed-in');
+  if (!guest || !signedIn) return;
+  const user = appAuth.currentUser;
+  const isSignedIn = !!(user && !user.isAnonymous);
+  guest.hidden = isSignedIn;
+  signedIn.hidden = !isSignedIn;
+  const name = user && (user.displayName || user.email || '');
+  const label = document.getElementById('app-account-signed-in-label');
+  if (label) label.textContent = name ? 'Signed in as ' + name : 'Your JANEDORE account';
+  ['app-account-cover','app-account-cover-signed-in'].forEach(id => {
+    const cover = document.getElementById(id);
+    if (!cover || cover.dataset.imageApplied) return;
+    try {
+      const image = localStorage.getItem('janedore_app_welcome_image');
+      if (image && /^https?:\\/\\//i.test(image)) cover.style.backgroundImage = 'url("' + image.replace(/["\\\\]/g, '') + '")';
+    } catch (_) {}
+    cover.dataset.imageApplied = 'true';
+  });
+}
+
 if (guestButton) {
   guestButton.addEventListener('click', () => {
     guestContinuedThisLaunch = true;
@@ -301,6 +323,7 @@ function appShowTabPage(tabName) {
   const purchaseRow = document.getElementById('app-product-sticky-bar');
   if (purchaseRow) purchaseRow.hidden = true;
   tabViews.forEach(view => { view.hidden = view.dataset.view !== tabName; });
+  if (tabName === 'Account') appRenderAccountPage();
 
   // Shop uses its own static category landing grid. The separate
   // all-products catalogue remains a Home destination and stays hidden on Shop.
