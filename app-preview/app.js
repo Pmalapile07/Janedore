@@ -1295,6 +1295,49 @@ document.getElementById('app-shop-collection-back')?.addEventListener('click', (
   document.querySelector('.bottom-nav [data-tab="Home"]')?.click();
 });
 
+
+async function appHandleProductBrandShare() {
+  const product = appCurrentProduct;
+  if (!product || !product.id) return;
+  const productName = product.name || product.title || 'Product';
+  const productUrl = new URL(window.location.href);
+  productUrl.hash = 'product/' + encodeURIComponent(String(product.id));
+  const shareData = {
+    title: productName + ' | JANEDORE',
+    text: 'Check out ' + productName + ' on JANEDORE.',
+    url: productUrl.href
+  };
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+      return;
+    } catch (error) {
+      if (error && error.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(productUrl.href);
+    } else {
+      const temporaryInput = document.createElement('textarea');
+      temporaryInput.value = productUrl.href;
+      temporaryInput.setAttribute('readonly', '');
+      temporaryInput.style.position = 'fixed';
+      temporaryInput.style.opacity = '0';
+      document.body.appendChild(temporaryInput);
+      temporaryInput.select();
+      const copied = document.execCommand('copy');
+      temporaryInput.remove();
+      if (!copied) throw new Error('Clipboard copy was unavailable');
+    }
+    if (typeof appShowAddedToast === 'function') appShowAddedToast('Product link copied', 'ph-check-circle');
+    else window.alert('Product link copied: ' + productUrl.href);
+  } catch (error) {
+    window.prompt('Copy this product link:', productUrl.href);
+  }
+}
+document.getElementById('app-product-brand-share')?.addEventListener('click', appHandleProductBrandShare);
+
 document.getElementById('app-product-search-back')?.addEventListener('click', appProductClose);
 
 const appProductHeaderCart = document.getElementById('app-product-header-cart');
