@@ -27,7 +27,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0..1,0&icon_names=favorite&display=block" rel="stylesheet">
   <script src="https://unpkg.com/@phosphor-icons/web" defer></script>
-  <link rel="stylesheet" href="styles.css?v=20261128-account-page-1">
+  <link rel="stylesheet" href="styles.css?v=20261128-account-support-2">
 </head>
 <body class="app-launch-welcome">
   <section class="app-welcome" id="app-welcome" aria-label="Welcome to JANEDORE">
@@ -294,9 +294,28 @@
         <a class="app-account-help app-account-auth" href="/login?returnTo=%2Fapp-preview%2F">
           <span>Sign up / Sign in</span>
         </a>
-        <a class="app-account-help" href="/customer-care">
-          <span><i class="ph ph-question" aria-hidden="true"></i> Help Center</span><i class="ph ph-caret-right" aria-hidden="true"></i>
-        </a>
+        <details class="app-account-accordion">
+          <summary class="app-account-help app-account-accordion-trigger">
+            <span><i class="ph ph-question" aria-hidden="true"></i> Help Center</span><i class="ph ph-caret-down app-account-accordion-chevron" aria-hidden="true"></i>
+          </summary>
+          <div class="app-account-accordion-panel">
+            <a href="/pages/track-your-order">Track your order</a>
+            <a href="/pages/log-a-return">Log a return</a>
+            <a href="/pages/exchange-an-item">Exchange an item</a>
+            <a href="/pages/customer-care">Contact us</a>
+          </div>
+        </details>
+        <details class="app-account-accordion app-account-policies">
+          <summary class="app-account-help app-account-accordion-trigger">
+            <span>Policies &amp; Information</span><i class="ph ph-caret-down app-account-accordion-chevron" aria-hidden="true"></i>
+          </summary>
+          <div class="app-account-accordion-panel">
+            <a href="/pages/terms-conditions">Terms &amp; Conditions</a>
+            <a href="/pages/privacy-policy">Privacy Policy</a>
+            <a href="/pages/shipping-policy">Shipping &amp; Delivery</a>
+            <a href="/pages/return-policy">Returns &amp; Refunds</a>
+          </div>
+        </details>
         <p class="app-account-version">App version 1.0.0 <span>(Build 1)</span></p>
       </section>
       <section class="app-account-signed-in" id="app-account-signed-in" hidden>
@@ -305,7 +324,28 @@
         <p class="app-account-welcome">Welcome!</p>
         <p class="app-account-signed-in-label" id="app-account-signed-in-label">Your JANEDORE account</p>
         <a class="app-account-open" href="/account">My account</a>
-        <a class="app-account-help" href="/customer-care"><span><i class="ph ph-question" aria-hidden="true"></i>Help Center</span><i class="ph ph-caret-right" aria-hidden="true"></i></a>
+        <details class="app-account-accordion">
+          <summary class="app-account-help app-account-accordion-trigger">
+            <span><i class="ph ph-question" aria-hidden="true"></i> Help Center</span><i class="ph ph-caret-down app-account-accordion-chevron" aria-hidden="true"></i>
+          </summary>
+          <div class="app-account-accordion-panel">
+            <a href="/pages/track-your-order">Track your order</a>
+            <a href="/pages/log-a-return">Log a return</a>
+            <a href="/pages/exchange-an-item">Exchange an item</a>
+            <a href="/pages/customer-care">Contact us</a>
+          </div>
+        </details>
+        <details class="app-account-accordion app-account-policies">
+          <summary class="app-account-help app-account-accordion-trigger">
+            <span>Policies &amp; Information</span><i class="ph ph-caret-down app-account-accordion-chevron" aria-hidden="true"></i>
+          </summary>
+          <div class="app-account-accordion-panel">
+            <a href="/pages/terms-conditions">Terms &amp; Conditions</a>
+            <a href="/pages/privacy-policy">Privacy Policy</a>
+            <a href="/pages/shipping-policy">Shipping &amp; Delivery</a>
+            <a href="/pages/return-policy">Returns &amp; Refunds</a>
+          </div>
+        </details>
         <p class="app-account-version">App version 1.0.0 <span>(Build 1)</span></p>
       </section>
     </main>
@@ -416,6 +456,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script src="../taxonomy.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-  <script src="app.js?v=20261128-account-page-1"></script>
+  <script src="app.js?v=20261128-account-support-2"></script>
 </body>
 </html>
