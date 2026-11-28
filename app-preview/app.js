@@ -1542,7 +1542,7 @@ function appRenderProductOptions(product, variantIndex) {
       return '<button type="button" class="app-product-size-button' + (appSelectedSize === size ? ' selected' : '') + (!available ? ' out-of-stock' : '') + '" data-app-size="' + appProductEscape(size) + '"' + (!available ? ' disabled aria-disabled="true"' : '') + ' aria-label="' + appProductEscape(size + (!available ? ', sold out' : '')) + '">' + appProductEscape(size) + '</button>';
     }).join('') + '</div><div class="app-product-size-guide">Size guide</div></div>' : '';
   const variants = Array.isArray(product.variants) ? product.variants : [];
-  const colourHtml = variants.length ? '<div class="app-product-colours"><div class="app-product-option-label">Options (' + variants.length + ')</div><div class="app-product-colour-list">' +
+  const colourHtml = variants.length ? '<div class="app-product-colours' + (variants.length > 1 ? ' has-multiple-options' : '') + '"><div class="app-product-option-label">Options (' + variants.length + ')</div><div class="app-product-colour-list">' +
     variants.map((variant, index) => {
       const imgs = variant.images || {};
       const thumb = variant.swatchImage || [imgs.ghost,imgs.model,imgs.detail].map(list => Array.isArray(list) ? list[0] : '').find(Boolean) || '';
