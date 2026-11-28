@@ -442,11 +442,7 @@ if (headerCartButton) headerCartButton.addEventListener('click', () => {
   if (appCartView && appCartView.hidden) appSaveCurrentTabMemory();
   appCartOpen();
 });
-const brandsAzCartButton = document.getElementById('app-brands-az-cart');
-if (brandsAzCartButton) brandsAzCartButton.addEventListener('click', () => {
-  if (appCartView && appCartView.hidden) appSaveCurrentTabMemory();
-  appCartOpen();
-});
+
 
 // The app reads the shared homepage hero and category tiles from the
 // same Firestore content managed in Admin. The labels below are placeholders
@@ -2546,12 +2542,17 @@ function appCartOpen() {
   if (!alreadyOpen) {
     const stickySheet = document.getElementById('app-cart-sticky-checkout');
     if (stickySheet && !stickySheet.hidden) {
-      appSetCartSheetExpanded(true);
+      appSetCartSheetExpanded(false);
       if (appCartSheetAutoCollapseTimer !== null) window.clearTimeout(appCartSheetAutoCollapseTimer);
       appCartSheetAutoCollapseTimer = window.setTimeout(function() {
-        appSetCartSheetExpanded(false);
         appCartSheetAutoCollapseTimer = null;
-      }, 4500);
+        if (!appCartView || appCartView.hidden) return;
+        appSetCartSheetExpanded(true);
+        appCartSheetAutoCollapseTimer = window.setTimeout(function() {
+          appSetCartSheetExpanded(false);
+          appCartSheetAutoCollapseTimer = null;
+        }, 2000);
+      }, 2000);
     }
   }
   window.scrollTo({top:0,behavior:'instant'});
