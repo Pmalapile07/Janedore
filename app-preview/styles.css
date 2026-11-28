@@ -890,7 +890,7 @@ body.app-qr-scan-open .bottom-nav{display:grid!important;z-index:1100}
 .app-account-action+ .app-account-action{border-left:1px solid #e8e8e8}
 .app-account-help{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 40px);max-width:360px;min-height:56px;margin:24px auto 0;border-top:1px solid #eee;border-bottom:1px solid #eee;color:#111;text-decoration:none;font:400 14px/1 Inter,Arial,sans-serif}
 .app-account-help i{font-size:18px;color:#888}
-.app-account-version{margin:auto 0 24px;padding-top:44px;color:#888;font:400 11px/1.4 Inter,Arial,sans-serif;text-align:center}
+.app-account-version{width:calc(100% - 40px);max-width:360px;margin:12px auto 24px;padding:0;color:#888;font:400 12px/1.4 Inter,Arial,sans-serif;text-align:left}
 .app-account-version span{color:#aaa}
 .app-account-signed-in-label{margin:22px 20px 0;color:#111;font:500 15px/1.4 Inter,Arial,sans-serif}
 .app-account-open{display:flex;align-items:center;justify-content:center;width:calc(100% - 40px);max-width:360px;min-height:48px;margin:20px auto 0;border:1px solid #111;color:#111;text-decoration:none;font:500 13px/1 Inter,Arial,sans-serif;text-transform:uppercase}
