@@ -80,6 +80,14 @@ appAuth.onAuthStateChanged(user => {
 
 const nav = document.querySelector('.bottom-nav');
 const navItems = [...document.querySelectorAll('.nav-item')];
+const appFavoritesResetKey = 'janedore-app-favorites-reset-v1';
+try {
+  if (!localStorage.getItem(appFavoritesResetKey)) {
+    localStorage.removeItem('janedore-app-wishlist-v1');
+    localStorage.removeItem('janedore-app-favorite-brands-v1');
+    localStorage.setItem(appFavoritesResetKey, '1');
+  }
+} catch (error) {}
 const appWishlistStorageKey = 'janedore-app-wishlist-v1';
 let appWishlistProductIds = new Set();
 try {
