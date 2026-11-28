@@ -320,7 +320,7 @@ function appShowTabPage(tabName) {
   appProductView.hidden = true;
   document.body.classList.remove('app-product-open');
   const header = document.querySelector('.app-header');
-  if (header) header.hidden = false;
+  if (header) header.hidden = tabName === 'Account';
   const purchaseRow = document.getElementById('app-product-sticky-bar');
   if (purchaseRow) purchaseRow.hidden = true;
   tabViews.forEach(view => { view.hidden = view.dataset.view !== tabName; });
