@@ -900,3 +900,6 @@ body.app-qr-scan-open .bottom-nav{display:grid!important;z-index:1100}
 body.app-account-active .app-header{display:none!important}
 .app-account-page{padding-top:0!important;margin-top:0!important}
 .app-account-page .app-account-cover{height:calc(190px + env(safe-area-inset-top,0px));flex-basis:calc(190px + env(safe-area-inset-top,0px));background-position:center top}
+
+/* Keep the combined sign-up/sign-in action aligned with the Help Center row. */
+.app-account-auth{margin-top:24px}
