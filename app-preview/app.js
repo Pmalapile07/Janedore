@@ -2849,6 +2849,60 @@ window.addEventListener('popstate', () => {
 
 // QR scanner screen shell. Camera/scanning behaviour will be added separately.
 let appQRScanPrevious = null;
+let appQRMediaStream = null;
+let appQRCameraRequest = 0;
+function appQRStopCamera() {
+  appQRCameraRequest++;
+  if (appQRMediaStream) {
+    appQRMediaStream.getTracks().forEach(track => track.stop());
+    appQRMediaStream = null;
+  }
+  const video = document.getElementById('app-qr-camera-video');
+  if (video) { video.pause(); video.srcObject = null; }
+  const frame = document.getElementById('app-qr-camera-frame');
+  if (frame) frame.classList.remove('is-live');
+}
+async function appQRStartCamera() {
+  const video = document.getElementById('app-qr-camera-video');
+  const frame = document.getElementById('app-qr-camera-frame');
+  const status = document.getElementById('app-qr-camera-status');
+  if (!video || !frame || !status) return;
+  appQRStopCamera();
+  const requestId = appQRCameraRequest;
+  frame.classList.remove('is-live','has-error');
+  status.textContent = 'Starting camera…';
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    frame.classList.add('has-error');
+    status.textContent = 'Camera access requires a secure connection (HTTPS) and a supported browser.';
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{facingMode:{ideal:'environment'}}
+    });
+    if (requestId !== appQRCameraRequest || document.getElementById('app-qr-scan-view')?.hidden) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    appQRMediaStream = stream;
+    video.srcObject = stream;
+    await video.play();
+    frame.classList.add('is-live');
+  } catch (error) {
+    if (requestId !== appQRCameraRequest) return;
+    frame.classList.add('has-error');
+    if (error && (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError')) {
+      status.textContent = 'Camera permission was denied. Allow camera access in your browser or device settings, then try again.';
+    } else if (error && error.name === 'NotFoundError') {
+      status.textContent = 'No camera was found on this device.';
+    } else if (error && error.name === 'NotReadableError') {
+      status.textContent = 'The camera is already in use by another app. Close it and try again.';
+    } else {
+      status.textContent = 'The camera could not be started. Please check your camera settings and try again.';
+    }
+  }
+}
 function appOpenQRScan() {
   const scanView = document.getElementById('app-qr-scan-view');
   if (!scanView || !scanView.hidden) return;
@@ -2876,9 +2930,11 @@ function appOpenQRScan() {
   scanView.hidden = false;
   window.scrollTo({top:0,behavior:'instant'});
   history.pushState({appQRScan:true}, '', location.pathname + location.search + '#scan-qr');
+  appQRStartCamera();
 }
 function appCloseQRScan(fromHistory) {
   const scanView = document.getElementById('app-qr-scan-view');
+  appQRStopCamera();
   if (!scanView || scanView.hidden) return;
   scanView.hidden = true;
   document.body.classList.remove('app-qr-scan-open');
