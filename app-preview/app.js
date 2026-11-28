@@ -258,6 +258,7 @@ function appUpdateHeaderTitle(tabName) {
   if (!logo || !pageTitle) return;
   const brandDirectoryOpen = document.body.classList.contains('app-shop-brands-open');
   document.body.classList.toggle('app-search-qr-visible', tabName === 'Home' || tabName === 'Shop' || tabName === 'Discover');
+  document.body.classList.toggle('app-account-active', tabName === 'Account');
   if (searchLabel) {
     searchLabel.textContent = brandDirectoryOpen ? 'Search brands' : 'Search products and brands';
     searchLabel.setAttribute('aria-label', searchLabel.textContent);
