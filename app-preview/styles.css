@@ -881,8 +881,9 @@ body.app-qr-scan-open .bottom-nav{display:grid!important;z-index:1100}
 .app-account-page{padding:0 0 calc(92px + env(safe-area-inset-bottom,0px));background:#fff;min-height:100vh;min-height:100svh}
 .app-account-guest,.app-account-signed-in{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;min-height:calc(100svh - 70px);background:#fff}
 .app-account-cover{width:100%;height:190px;flex:0 0 190px;background:#f1f1f1 center/cover no-repeat}
-.app-account-avatar{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:104px;height:104px;flex:0 0 104px;margin-top:-52px;border:4px solid #fff;border-radius:50%;background:#fff;color:#999;box-sizing:border-box}
+.app-account-avatar{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:104px;height:104px;flex:0 0 104px;margin-top:-52px;border:4px solid #fff;border-radius:50%;background:#000;color:#fff;box-sizing:border-box}
 .app-account-avatar i{font-size:42px;line-height:1}
+.app-account-welcome{margin:14px 0 0;color:#111;font:500 16px/1.3 Inter,Arial,sans-serif;text-align:center}
 .app-account-actions{display:flex;align-items:center;justify-content:center;width:calc(100% - 40px);max-width:360px;margin:28px auto 0}
 .app-account-action{display:flex;align-items:center;justify-content:center;flex:1;min-height:48px;color:#111;text-decoration:none;font:500 14px/1 Inter,Arial,sans-serif}
 .app-account-action+ .app-account-action{border-left:1px solid #e8e8e8}
