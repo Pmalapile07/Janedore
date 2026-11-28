@@ -39,7 +39,7 @@ function appRenderAccountPage() {
     if (!cover || cover.dataset.imageApplied) return;
     try {
       const image = localStorage.getItem('janedore_app_welcome_image');
-      if (image && /^https?:\\/\\//i.test(image)) cover.style.backgroundImage = 'url("' + image.replace(/["\\\\]/g, '') + '")';
+      if (image && (image.startsWith('https://') || image.startsWith('http://'))) cover.style.backgroundImage = 'url("' + image.replace(/"/g, '') + '")';
     } catch (_) {}
     cover.dataset.imageApplied = 'true';
   });
