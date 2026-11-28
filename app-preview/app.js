@@ -1609,7 +1609,7 @@ function appRenderProductOptions(product, variantIndex) {
     sizes.map(size => {
       const available = appProductSizeStock(product, variantIndex, size) > 0;
       return '<button type="button" class="app-product-size-button' + (appSelectedSize === size ? ' selected' : '') + (!available ? ' out-of-stock' : '') + '" data-app-size="' + appProductEscape(size) + '"' + (!available ? ' disabled aria-disabled="true"' : '') + ' aria-label="' + appProductEscape(size + (!available ? ', sold out' : '')) + '">' + appProductEscape(size) + '</button>';
-    }).join('') + '</div><div class="app-product-size-guide">Size guide</div></div>' : '';
+    }).join('') + '</div><div class="app-product-size-guide"><svg class="app-product-size-guide-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" aria-hidden="true"><rect x="16" y="80" width="224" height="96" rx="8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M68 80v32M108 80v32M148 80v32M188 80v32" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg><span>Size guide</span></div></div>' : '';
   const variants = Array.isArray(product.variants) ? product.variants : [];
   const colourHtml = variants.length ? '<div class="app-product-colours' + (variants.length > 1 ? ' has-multiple-options' : '') + '"><div class="app-product-option-label">Options (' + variants.length + ')</div><div class="app-product-colour-list">' +
     variants.map((variant, index) => {
