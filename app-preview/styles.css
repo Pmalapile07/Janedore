@@ -893,3 +893,9 @@ body.app-qr-scan-open .bottom-nav{display:grid!important;z-index:1100}
 .app-account-signed-in-label{margin:22px 20px 0;color:#111;font:500 15px/1.4 Inter,Arial,sans-serif}
 .app-account-open{display:flex;align-items:center;justify-content:center;width:calc(100% - 40px);max-width:360px;min-height:48px;margin:20px auto 0;border:1px solid #111;color:#111;text-decoration:none;font:500 13px/1 Inter,Arial,sans-serif;text-transform:uppercase}
 .app-account-signed-in[hidden],.app-account-guest[hidden]{display:none!important}
+
+
+/* The Account tab starts at the physical top edge, behind the iOS safe area. */
+body.app-account-active .app-header{display:none!important}
+.app-account-page{padding-top:0!important;margin-top:0!important}
+.app-account-page .app-account-cover{height:calc(190px + env(safe-area-inset-top,0px));flex-basis:calc(190px + env(safe-area-inset-top,0px));background-position:center top}
