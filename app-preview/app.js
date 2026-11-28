@@ -2847,12 +2847,23 @@ window.addEventListener('popstate', () => {
   }, { passive: true });
 })();
 
-// QR scanner screen shell. Camera/scanning behaviour will be added separately.
+// QR scanner: camera preview plus continuous QR-code detection.
 let appQRScanPrevious = null;
 let appQRMediaStream = null;
 let appQRCameraRequest = 0;
+let appQRScanFrame = 0;
+let appQRScanActive = false;
+let appQRLastDetected = '';
+let appQRScanCanvas = null;
+let appQRScanContext = null;
+function appQRStopDetection() {
+  appQRScanActive = false;
+  if (appQRScanFrame) cancelAnimationFrame(appQRScanFrame);
+  appQRScanFrame = 0;
+}
 function appQRStopCamera() {
   appQRCameraRequest++;
+  appQRStopDetection();
   if (appQRMediaStream) {
     appQRMediaStream.getTracks().forEach(track => track.stop());
     appQRMediaStream = null;
@@ -2861,6 +2872,70 @@ function appQRStopCamera() {
   if (video) { video.pause(); video.srcObject = null; }
   const frame = document.getElementById('app-qr-camera-frame');
   if (frame) frame.classList.remove('is-live');
+}
+function appQRShowResult(value) {
+  appQRLastDetected = value;
+  appQRStopDetection();
+  const result = document.getElementById('app-qr-scan-result');
+  const output = document.getElementById('app-qr-scan-result-value');
+  if (output) output.textContent = value;
+  if (result) result.hidden = false;
+  const status = document.getElementById('app-qr-camera-status');
+  if (status) status.textContent = 'QR code detected.';
+}
+function appQRStartDetection(requestId) {
+  const video = document.getElementById('app-qr-camera-video');
+  const frame = document.getElementById('app-qr-camera-frame');
+  const status = document.getElementById('app-qr-camera-status');
+  if (!video || !frame || !status) return;
+  if (typeof window.jsQR !== 'function') {
+    frame.classList.add('has-error');
+    status.textContent = 'The QR scanner could not load. Check your internet connection and try again.';
+    return;
+  }
+  if (!appQRScanCanvas) {
+    appQRScanCanvas = document.createElement('canvas');
+    appQRScanContext = appQRScanCanvas.getContext('2d', {willReadFrequently:true});
+  }
+  if (!appQRScanContext) {
+    frame.classList.add('has-error');
+    status.textContent = 'QR scanning is not supported by this browser.';
+    return;
+  }
+  appQRScanActive = true;
+  appQRLastDetected = '';
+  const result = document.getElementById('app-qr-scan-result');
+  if (result) result.hidden = true;
+  status.textContent = 'Point your camera at a QR code.';
+  let lastScanAt = 0;
+  const scanFrame = timestamp => {
+    if (!appQRScanActive || requestId !== appQRCameraRequest || !appQRMediaStream) return;
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && timestamp - lastScanAt >= 120) {
+      lastScanAt = timestamp;
+      const width = video.videoWidth;
+      const height = video.videoHeight;
+      if (width && height) {
+        appQRScanCanvas.width = width;
+        appQRScanCanvas.height = height;
+        appQRScanContext.drawImage(video, 0, 0, width, height);
+        try {
+          const pixels = appQRScanContext.getImageData(0, 0, width, height);
+          const decoded = window.jsQR(pixels.data, width, height, {inversionAttempts:'dontInvert'});
+          if (decoded && decoded.data) {
+            appQRShowResult(decoded.data);
+            return;
+          }
+        } catch (error) {
+          appQRStopDetection();
+          frame.classList.add('has-error');
+          status.textContent = 'The camera image could not be scanned. Please try again.';
+          return;
+        }
+      }
+    }
+    appQRScanFrame = requestAnimationFrame(scanFrame);
+  };
+  appQRScanFrame = requestAnimationFrame(scanFrame);
 }
 async function appQRStartCamera() {
   const video = document.getElementById('app-qr-camera-video');
@@ -2871,6 +2946,8 @@ async function appQRStartCamera() {
   const requestId = appQRCameraRequest;
   frame.classList.remove('is-live','has-error');
   status.textContent = 'Starting camera…';
+  const result = document.getElementById('app-qr-scan-result');
+  if (result) result.hidden = true;
   if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     frame.classList.add('has-error');
     status.textContent = 'Camera access requires a secure connection (HTTPS) and a supported browser.';
@@ -2889,6 +2966,7 @@ async function appQRStartCamera() {
     video.srcObject = stream;
     await video.play();
     frame.classList.add('is-live');
+    appQRStartDetection(requestId);
   } catch (error) {
     if (requestId !== appQRCameraRequest) return;
     frame.classList.add('has-error');
@@ -2959,6 +3037,16 @@ function appCloseQRScan(fromHistory) {
 document.addEventListener('click', event => {
   if (event.target.closest('.app-search-qr-trigger')) { event.preventDefault(); appOpenQRScan(); return; }
   if (event.target.closest('#app-qr-scan-back')) { appCloseQRScan(false); return; }
+  if (event.target.closest('#app-qr-scan-again')) {
+    appQRLastDetected = '';
+    const result = document.getElementById('app-qr-scan-result');
+    if (result) result.hidden = true;
+    const status = document.getElementById('app-qr-camera-status');
+    if (status) status.textContent = 'Point your camera at a QR code.';
+    const frame = document.getElementById('app-qr-camera-frame');
+    if (frame) frame.classList.remove('has-error');
+    appQRStartDetection(appQRCameraRequest);
+  }
 });
 
 // Warm the full All Products catalogue as soon as the app script starts.
