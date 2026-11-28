@@ -442,6 +442,11 @@ if (headerCartButton) headerCartButton.addEventListener('click', () => {
   if (appCartView && appCartView.hidden) appSaveCurrentTabMemory();
   appCartOpen();
 });
+const brandsAzCartButton = document.getElementById('app-brands-az-cart');
+if (brandsAzCartButton) brandsAzCartButton.addEventListener('click', () => {
+  if (appCartView && appCartView.hidden) appSaveCurrentTabMemory();
+  appCartOpen();
+});
 
 // The app reads the shared homepage hero and category tiles from the
 // same Firestore content managed in Admin. The labels below are placeholders
@@ -2499,6 +2504,21 @@ function appCartRenderRecentlyViewed(renderVersion) {
     console.warn('[APP BAG] Recently viewed products could not be refreshed:', error && error.message);
   });
 }
+let appCartSheetAutoCollapseTimer = null;
+function appSetCartSheetExpanded(expanded) {
+  const stickySheet = document.getElementById('app-cart-sticky-checkout');
+  const sheetHandle = document.getElementById('app-cart-sheet-handle');
+  if (!stickySheet || !sheetHandle) return;
+  stickySheet.classList.toggle('is-expanded', expanded);
+  sheetHandle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  sheetHandle.setAttribute('aria-label', expanded ? 'Collapse order summary' : 'Expand order summary');
+  const breakdown = document.getElementById('app-cart-sheet-breakdown');
+  if (breakdown) breakdown.setAttribute('aria-hidden', expanded ? 'false' : 'true');
+  if (!expanded && appCartSheetAutoCollapseTimer !== null) {
+    window.clearTimeout(appCartSheetAutoCollapseTimer);
+    appCartSheetAutoCollapseTimer = null;
+  }
+}
 function appCartOpen() {
   if (!appCartView) return;
   const alreadyOpen = !appCartView.hidden;
@@ -2523,11 +2543,27 @@ function appCartOpen() {
   // Keep the existing cart DOM when returning from another tab. Only rebuild
   // it when the cart contents have actually changed or it has never rendered.
   if (appCartNeedsRender) appRenderCart();
+  if (!alreadyOpen) {
+    const stickySheet = document.getElementById('app-cart-sticky-checkout');
+    if (stickySheet && !stickySheet.hidden) {
+      appSetCartSheetExpanded(true);
+      if (appCartSheetAutoCollapseTimer !== null) window.clearTimeout(appCartSheetAutoCollapseTimer);
+      appCartSheetAutoCollapseTimer = window.setTimeout(function() {
+        appSetCartSheetExpanded(false);
+        appCartSheetAutoCollapseTimer = null;
+      }, 4500);
+    }
+  }
   window.scrollTo({top:0,behavior:'instant'});
   if (!alreadyOpen && location.hash !== '#bag') history.pushState({appCart:true}, '', location.pathname + location.search + '#bag');
 }
 function appCartClose(fromHistory) {
   if (!appCartView || appCartView.hidden) return;
+  if (appCartSheetAutoCollapseTimer !== null) {
+    window.clearTimeout(appCartSheetAutoCollapseTimer);
+    appCartSheetAutoCollapseTimer = null;
+  }
+  appSetCartSheetExpanded(false);
   appCartView.hidden = true;
   document.body.classList.remove('app-cart-open', 'app-cart-empty-state');
   document.querySelectorAll('.app-tab-content').forEach(function(view) { view.hidden = view.dataset.view !== appCartReturnTab; });
@@ -2622,16 +2658,13 @@ if (appCartView) {
   let suppressSheetHandleClick = false;
   const sheetHandle = document.getElementById('app-cart-sheet-handle');
   const stickySheet = document.getElementById('app-cart-sticky-checkout');
-  function setCartSheetExpanded(expanded) {
-    if (!stickySheet || !sheetHandle) return;
-    stickySheet.classList.toggle('is-expanded', expanded);
-    sheetHandle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-    sheetHandle.setAttribute('aria-label', expanded ? 'Collapse order summary' : 'Expand order summary');
-    const breakdown = document.getElementById('app-cart-sheet-breakdown');
-    if (breakdown) breakdown.setAttribute('aria-hidden', expanded ? 'false' : 'true');
-  }
+
   if (sheetHandle) {
     sheetHandle.addEventListener('pointerdown', function(event) {
+      if (appCartSheetAutoCollapseTimer !== null) {
+        window.clearTimeout(appCartSheetAutoCollapseTimer);
+        appCartSheetAutoCollapseTimer = null;
+      }
       sheetPointerStartY = event.clientY;
       sheetPointerDragged = false;
       if (sheetHandle.setPointerCapture) sheetHandle.setPointerCapture(event.pointerId);
@@ -2643,7 +2676,7 @@ if (appCartView) {
       if (Math.abs(deltaY) > 12) {
         sheetPointerDragged = true;
         suppressSheetHandleClick = true;
-        setCartSheetExpanded(deltaY < 0);
+        appSetCartSheetExpanded(deltaY < 0);
       }
     });
     sheetHandle.addEventListener('pointercancel', function() { sheetPointerStartY = null; });
@@ -2652,7 +2685,7 @@ if (appCartView) {
     if (event.target.closest('#app-cart-back')) { appCartClose(false); return; }
     if (event.target.closest('#app-cart-sheet-handle')) {
       if (suppressSheetHandleClick) { suppressSheetHandleClick = false; return; }
-      setCartSheetExpanded(!stickySheet.classList.contains('is-expanded'));
+      appSetCartSheetExpanded(!stickySheet.classList.contains('is-expanded'));
       return;
     }
     if (event.target.closest('#app-cart-checkout')) { window.location.href = '/checkout'; return; }
