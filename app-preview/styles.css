@@ -902,4 +902,5 @@ body.app-account-active .app-header{display:none!important}
 .app-account-page .app-account-cover{height:calc(190px + env(safe-area-inset-top,0px));flex-basis:calc(190px + env(safe-area-inset-top,0px));background-position:center top}
 
 /* Keep the combined sign-up/sign-in action aligned with the Help Center row. */
-.app-account-auth{margin-top:24px}
+.app-account-auth{margin-top:24px;border-bottom:1px solid #eee}
+.app-account-auth + .app-account-help{margin-top:0;border-top:0}
