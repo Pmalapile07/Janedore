@@ -2701,6 +2701,7 @@ function appAddCurrentProductToBag() {
   }
 }
 window.addEventListener('popstate', () => {
+  if (document.getElementById('app-qr-scan-view') && !document.getElementById('app-qr-scan-view').hidden) { appCloseQRScan(true); return; }
   if (appCartView && !appCartView.hidden) { appCartClose(true); return; }
   if (location.hash.startsWith('#product/')) appOpenProduct(decodeURIComponent(location.hash.slice(9)),false);
   else if (appProductView && !appProductView.hidden) appProductClose();
@@ -2845,6 +2846,64 @@ window.addEventListener('popstate', () => {
     if (tracking && !refreshing) resetPull();
   }, { passive: true });
 })();
+
+// QR scanner screen shell. Camera/scanning behaviour will be added separately.
+let appQRScanPrevious = null;
+function appOpenQRScan() {
+  const scanView = document.getElementById('app-qr-scan-view');
+  if (!scanView || !scanView.hidden) return;
+  appQRScanPrevious = {
+    headerHidden: !!document.querySelector('.app-header')?.hidden,
+    productOpen: !!(appProductView && !appProductView.hidden),
+    cartOpen: !!(appCartView && !appCartView.hidden),
+    collectionOpen: !!(document.getElementById('app-shop-page') && !document.getElementById('app-shop-page').hidden),
+    tabViews: [...document.querySelectorAll('.app-tab-content')].map(view => ({view, hidden:view.hidden})),
+    productClass: document.body.classList.contains('app-product-open'),
+    cartClass: document.body.classList.contains('app-cart-open'),
+    cartEmptyClass: document.body.classList.contains('app-cart-empty-state'),
+    scrollY: window.scrollY,
+    hash: location.hash
+  };
+  document.querySelectorAll('.app-tab-content').forEach(view => { view.hidden = true; });
+  if (appProductView) appProductView.hidden = true;
+  if (appCartView) appCartView.hidden = true;
+  const collection = document.getElementById('app-shop-page');
+  if (collection) collection.hidden = true;
+  const header = document.querySelector('.app-header');
+  if (header) header.hidden = true;
+  document.body.classList.remove('app-product-open','app-cart-open','app-cart-empty-state');
+  document.body.classList.add('app-qr-scan-open');
+  scanView.hidden = false;
+  window.scrollTo({top:0,behavior:'instant'});
+  history.pushState({appQRScan:true}, '', location.pathname + location.search + '#scan-qr');
+}
+function appCloseQRScan(fromHistory) {
+  const scanView = document.getElementById('app-qr-scan-view');
+  if (!scanView || scanView.hidden) return;
+  scanView.hidden = true;
+  document.body.classList.remove('app-qr-scan-open');
+  const previous = appQRScanPrevious;
+  if (previous) {
+    document.querySelectorAll('.app-tab-content').forEach(view => { view.hidden = true; });
+    previous.tabViews.forEach(item => { item.view.hidden = item.hidden; });
+    if (appProductView) appProductView.hidden = !previous.productOpen;
+    if (appCartView) appCartView.hidden = !previous.cartOpen;
+    const collection = document.getElementById('app-shop-page');
+    if (collection) collection.hidden = !previous.collectionOpen;
+    const header = document.querySelector('.app-header');
+    if (header) header.hidden = previous.headerHidden;
+    document.body.classList.toggle('app-product-open', previous.productClass);
+    document.body.classList.toggle('app-cart-open', previous.cartClass);
+    document.body.classList.toggle('app-cart-empty-state', previous.cartEmptyClass);
+    window.scrollTo({top:previous.scrollY,behavior:'instant'});
+  }
+  appQRScanPrevious = null;
+  if (!fromHistory && location.hash === '#scan-qr') history.replaceState(null, '', location.pathname + location.search);
+}
+document.addEventListener('click', event => {
+  if (event.target.closest('.app-search-qr-trigger')) { event.preventDefault(); appOpenQRScan(); return; }
+  if (event.target.closest('#app-qr-scan-back')) { appCloseQRScan(false); return; }
+});
 
 // Warm the full All Products catalogue as soon as the app script starts.
 // This runs behind the welcome screen and shares the same in-flight request
