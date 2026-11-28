@@ -352,6 +352,11 @@
         <div class="app-qr-camera-frame" id="app-qr-camera-frame">
           <video class="app-qr-camera-video" id="app-qr-camera-video" autoplay muted playsinline></video>
           <p class="app-qr-camera-status" id="app-qr-camera-status" role="status" aria-live="polite">Starting camera…</p>
+          <div class="app-qr-scan-result" id="app-qr-scan-result" hidden>
+            <p class="app-qr-scan-result-label">QR code detected</p>
+            <p class="app-qr-scan-result-value" id="app-qr-scan-result-value"></p>
+            <button class="app-qr-scan-again" id="app-qr-scan-again" type="button">Scan again</button>
+          </div>
         </div>
       </div>
     </section>
@@ -388,6 +393,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script src="../taxonomy.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <script src="app.js?v=20261126-cart-counter-fix-1"></script>
 </body>
 </html>
