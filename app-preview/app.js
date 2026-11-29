@@ -2320,16 +2320,14 @@ function appCartDeliveryBanner(items) {
   return '<div class="app-cart-delivery-banner is-free"><i class="ph ph-truck" aria-hidden="true"></i><div class="app-cart-delivery-copy"><p>' + message + '</p><div class="app-cart-delivery-track"><span style="width:100%"></span></div></div></div>';
 }
 function appCartPromoHtml() {
-  let body = '';
-  if (appAppliedDiscount) {
-    body = '<div class="app-cart-promo-applied"><span><i class="ph ph-check-circle" aria-hidden="true"></i> ' + appProductEscape(appAppliedDiscount.code || 'Code') + ' applied · ' + appProductEscape(appCartDiscountDescription(appAppliedDiscount)) + '</span><button type="button" id="app-cart-promo-remove">Remove</button></div>';
-  } else {
-    body = '<div class="app-cart-promo-row"><input id="app-cart-promo-input" type="text" placeholder="Enter code" autocomplete="off" autocapitalize="off" aria-label="Discount code"' + (appCartPromoPending ? ' disabled' : '') + '><button type="button" id="app-cart-promo-apply"' + (appCartPromoPending ? ' disabled aria-busy="true"' : '') + '>' + (appCartPromoPending ? 'Applying…' : 'Apply') + '</button></div>';
-  }
+  const inputRow = '<div class="app-cart-promo-row"><input id="app-cart-promo-input" type="text" placeholder="Enter code" autocomplete="off" autocapitalize="off" aria-label="Discount code"' + (appCartPromoPending ? ' disabled' : '') + '><button type="button" id="app-cart-promo-apply"' + (appCartPromoPending ? ' disabled aria-busy="true"' : '') + '>' + (appCartPromoPending ? 'Applying…' : 'Apply') + '</button></div>';
+  const applied = appAppliedDiscount
+    ? '<div class="app-cart-promo-applied"><span><i class="ph ph-check-circle" aria-hidden="true"></i> ' + appProductEscape(appAppliedDiscount.code || 'Code') + ' applied · ' + appProductEscape(appCartDiscountDescription(appAppliedDiscount)) + '</span><button type="button" id="app-cart-promo-remove">Remove</button></div>'
+    : '';
   const feedback = appCartPromoFeedback && !(appAppliedDiscount && appCartPromoFeedback.type === 'success')
     ? '<p class="app-cart-promo-message ' + appProductEscape(appCartPromoFeedback.type) + '" role="status">' + appProductEscape(appCartPromoFeedback.message) + '</p>'
     : '';
-  return '<section class="app-cart-promo"><h2>Apply a code</h2>' + body + feedback + '</section>';
+  return '<section class="app-cart-promo"><h2>Apply a code</h2>' + inputRow + applied + feedback + '</section>';
 }
 function appCartDiscountDescription(discount) {
   if (discount.type === 'percentage') return discount.value + '% off';
