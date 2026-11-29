@@ -2327,7 +2327,7 @@ function appCartPromoHtml() {
   const feedback = appCartPromoFeedback && !(appAppliedDiscount && appCartPromoFeedback.type === 'success')
     ? '<p class="app-cart-promo-message ' + appProductEscape(appCartPromoFeedback.type) + '" role="status">' + appProductEscape(appCartPromoFeedback.message) + '</p>'
     : '';
-  return '<section class="app-cart-promo"><h2>Apply a code</h2>' + applied + inputRow + feedback + '</section>';
+  return '<section class="app-cart-promo"><h2>Apply a code</h2>' + inputRow + (applied ? '<div class="app-cart-promo-applied-list">' + applied + '</div>' : '') + feedback + '</section>';
 }
 function appCartDiscountDescription(discount) {
   if (discount.type === 'percentage') return discount.value + '% off';
