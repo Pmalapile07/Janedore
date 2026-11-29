@@ -2087,7 +2087,7 @@ async function appOpenProduct(productId, pushHistory = true) {
     );
     homewareStyle.hidden = !isHomewareProduct;
     homewareStyle.innerHTML = isHomewareProduct ?
-      '<div class="app-new-in-heading"><h2 id="app-product-homeware-style-title">Style the space</h2><p>A few pieces to bring your space together.</p></div>' +
+      '<div class="app-new-in-heading"><h2 id="app-product-homeware-style-title">Style the space</h2><p class="app-new-in-name">A few pieces to bring your space together.</p></div>' +
       '<div class="app-category-style-editorial" role="img" aria-label="Homeware editorial image placeholder"></div>' +
       '<div class="app-category-style-grid" aria-label="Four homeware product placeholders">' +
         '<div class="app-category-style-card" aria-hidden="true"><div class="app-category-style-card-image"></div></div>'.repeat(4) +
