@@ -657,6 +657,7 @@ body.app-shop-brands-open .app-brands-az-letter.is-disabled{color:#cfcfcf}
 .app-brands-az-group li .app-brands-az-chevron{display:inline-flex;align-items:center;justify-content:center;flex:0 0 16px;width:16px;height:20px;margin-left:auto;padding:0;color:#c8c8c8;font-size:16px;font-weight:700;line-height:1}
 .app-brands-az-group li>a{position:relative;display:flex;align-items:center;gap:11px;box-sizing:border-box;width:100%;min-height:85px;padding:6px 0;color:inherit;text-decoration:none}
 .app-brands-az-group li>a::before{position:absolute;top:0;right:16px;left:59px;border-top:1px solid #f1f1f1;content:""}
+.app-brands-az-group li:first-child>a::before{left:0}
 .app-brands-az-group li .app-brands-az-logo{flex:0 0 48px;overflow:hidden}
 .app-brands-az-group li .app-brands-az-logo img{display:block;width:100%;height:100%;border-radius:50%;object-fit:contain}
 .app-brands-az-group li .app-brands-az-name{display:block;flex:1;min-width:0;padding:0}
