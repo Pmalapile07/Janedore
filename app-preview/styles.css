@@ -349,7 +349,7 @@ body.app-product-open{overflow-x:hidden}
 .app-cart-item-controls .app-cart-qty-action i{font-size:15px;line-height:1}
 .app-cart-item-badge{box-sizing:border-box;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:static;display:inline-flex;align-items:center;padding:3px 5px;background:#F4F4F4;color:#111;font:500 8px/1 Inter,Arial,sans-serif;letter-spacing:0;text-transform:uppercase}
 .app-cart-item-badge.is-sale{background:#D62828;color:#fff}
-.app-cart-item-price{align-self:end;justify-self:end;white-space:nowrap;font:500 12px Inter,Arial,sans-serif}.app-cart-item-price.is-sale{display:inline-flex;align-items:baseline;gap:6px}.app-cart-item-price.is-sale strong{color:#D62828;font:600 12px Inter,Arial,sans-serif}.app-cart-item-price.is-sale s{color:#777;font:400 calc(1em + 0.5px) Inter,Arial,sans-serif;text-decoration:line-through}
+.app-cart-item-price{align-self:end;justify-self:end;white-space:nowrap;font:500 12px Inter,Arial,sans-serif}.app-cart-item-price.is-sale{display:inline-flex;align-items:baseline;gap:6px}.app-cart-item-price.is-sale strong{color:#D62828;font:600 12px Inter,Arial,sans-serif}.app-cart-item-price.is-sale s{color:#000;font:400 calc(1em + 0.5px) Inter,Arial,sans-serif;text-decoration:line-through}
 .app-cart-summary{margin-top:22px;padding:18px 0;border-top:0}
 .app-cart-summary>div{display:flex;justify-content:space-between;align-items:center;font:400 13px Inter,Arial,sans-serif}
 .app-cart-summary>div strong{font-weight:600}
