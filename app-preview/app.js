@@ -2643,7 +2643,7 @@ function appRenderCart(skipHydration) {
       '<p class="app-cart-item-brand">' + appProductEscape(appFormatBrandName(item.brand || '')) + '</p>' +
       '<h2>' + appProductEscape(item.name || 'Product') + '</h2><p class="app-cart-item-variant">' + appProductEscape((variant + size).replace(/^ · /, '')) + '</p>' +
       '<div class="app-cart-item-quantity-wrap"><div class="app-cart-item-controls">' + quantityLeading + '<span>' + quantity + '</span><button type="button" class="app-cart-qty-action" data-cart-action="plus" data-index="' + index + '" aria-label="Increase quantity"><i class="ph ph-plus" aria-hidden="true"></i></button></div></div></div>' +
-      '<div class="app-cart-item-price' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? ' is-sale' : '') + '">' + appCartFormat(appCartUnitPrice(item) * quantity) + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? '<span class="app-cart-item-discount-percentage">' + appDiscountPercentage(item.price, item.salePrice) + '</span>' : '') + '</div></article>';
+      '<div class="app-cart-item-price' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? ' is-sale' : '') + '">' + appCartFormat(appCartUnitPrice(item) * quantity) + '</div></article>';
   }).join('');
   const discountRow = appAppliedDiscount
     ? '<div class="app-cart-total-row discount"><span>Discount</span><span>-' + appCartFormat(discountAmount) + '</span></div>'
