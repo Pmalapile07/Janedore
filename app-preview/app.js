@@ -2184,6 +2184,12 @@ function appCartUnitPrice(item) {
 function appCartSubtotal(items) {
   return items.reduce((sum, item) => sum + appCartUnitPrice(item) * Math.max(1, Number(item.qty) || 1), 0);
 }
+function appCartOriginalSubtotal(items) {
+  return items.reduce((sum, item) => sum + (Number(item.price) || 0) * Math.max(1, Number(item.qty) || 1), 0);
+}
+function appCartSaleSavings(items) {
+  return Math.max(0, appCartOriginalSubtotal(items) - appCartSubtotal(items));
+}
 function appCartDiscountAmount(items, subtotal) {
   if (!appAppliedDiscount) return 0;
   const value = Number(appAppliedDiscount.value) || 0;
@@ -2606,6 +2612,8 @@ function appRenderCart(skipHydration) {
     return;
   }
   const subtotal = appCartSubtotal(items);
+  const originalSubtotal = appCartOriginalSubtotal(items);
+  const saleSavings = appCartSaleSavings(items);
   const discountAmount = appCartDiscountAmount(items, subtotal);
   const stickyCount = document.getElementById('app-cart-sticky-count');
   const stickySubtotal = document.getElementById('app-cart-sticky-subtotal');
@@ -2616,6 +2624,10 @@ function appRenderCart(skipHydration) {
   const stickyItems = document.getElementById('app-cart-sticky-items');
   const stickyVat = document.getElementById('app-cart-sticky-vat');
   if (stickyItems) stickyItems.textContent = appCartFormat(discountedSubtotal);
+  const stickyOriginalItems = document.getElementById('app-cart-sticky-original-items');
+  const stickySaleSavings = document.getElementById('app-cart-sticky-sale-savings');
+  if (stickyOriginalItems) stickyOriginalItems.textContent = appCartFormat(originalSubtotal);
+  if (stickySaleSavings) stickySaleSavings.textContent = '-' + appCartFormat(saleSavings);
   if (stickyVat) stickyVat.textContent = appCartFormat(discountedSubtotal * 15 / 115);
   const cards = items.map(function(item, index) {
     const quantity = Math.max(1, Number(item.qty) || 1);
@@ -2643,7 +2655,7 @@ function appRenderCart(skipHydration) {
       '<p class="app-cart-item-brand">' + appProductEscape(appFormatBrandName(item.brand || '')) + '</p>' +
       '<h2>' + appProductEscape(item.name || 'Product') + '</h2><p class="app-cart-item-variant">' + appProductEscape((variant + size).replace(/^ · /, '')) + '</p>' +
       '<div class="app-cart-item-quantity-wrap"><div class="app-cart-item-controls">' + quantityLeading + '<span>' + quantity + '</span><button type="button" class="app-cart-qty-action" data-cart-action="plus" data-index="' + index + '" aria-label="Increase quantity"><i class="ph ph-plus" aria-hidden="true"></i></button></div></div></div>' +
-      '<div class="app-cart-item-price' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? ' is-sale' : '') + '">' + appCartFormat(appCartUnitPrice(item) * quantity) + '</div></article>';
+      '<div class="app-cart-item-price' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? ' is-sale' : '') + '">' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? '<s>' + appCartFormat(Number(item.price) * quantity) + '</s><strong>' + appCartFormat(Number(item.salePrice) * quantity) + '</strong>' : appCartFormat(appCartUnitPrice(item) * quantity)) + '</div></article>';
   }).join('');
   const discountRow = appAppliedDiscount
     ? '<div class="app-cart-total-row discount"><span>Discount</span><span>-' + appCartFormat(discountAmount) + '</span></div>'
