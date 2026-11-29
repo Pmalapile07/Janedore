@@ -832,9 +832,9 @@ body.app-shop-brands-open .app-brands-az-letter.is-disabled{color:#cfcfcf}
 .app-cart-sticky-checkout.is-expanded{height:calc(40vh + env(safe-area-inset-bottom,0px));height:calc(40dvh + env(safe-area-inset-bottom,0px));min-height:calc(230px + env(safe-area-inset-bottom,0px))}
 .app-cart-sheet-handle{display:flex;flex:0 0 36px;align-items:center;justify-content:center;width:36px;height:36px;margin:0;padding:0;border:0;background:transparent;color:#000;font-size:26px;cursor:pointer;touch-action:none}.app-cart-sheet-handle i{display:block;line-height:1;transition:transform .2s ease}.app-cart-sticky-checkout.is-expanded .app-cart-sheet-handle i{transform:rotate(180deg)}
 .app-cart-sheet-handle:active{opacity:.7}
-.app-cart-sheet-breakdown{display:none;flex:1;min-height:0;flex-direction:column;justify-content:center;gap:13px;padding:8px 0 14px}
+.app-cart-sheet-breakdown{display:none;flex:1;min-height:0;flex-direction:column;justify-content:center;gap:10px;padding:8px 0 14px}
 .app-cart-sticky-checkout.is-expanded .app-cart-sheet-breakdown{display:flex}
-.app-cart-sheet-breakdown>div{display:flex;align-items:center;justify-content:space-between;gap:16px;color:#333;font:400 12px/1.3 Inter,Arial,sans-serif}
+.app-cart-sheet-breakdown>div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:42px;box-sizing:border-box;padding:10px 12px;border:1px solid #EAEAEA;border-radius:4px;background:#fff;color:#333;font:400 12px/1.3 Inter,Arial,sans-serif}
 .app-cart-sheet-breakdown strong{color:#111;font:500 12px/1.3 Inter,Arial,sans-serif}.app-cart-sheet-breakdown #app-cart-sticky-original-items{color:#777;text-decoration:none}.app-cart-sheet-breakdown #app-cart-sticky-items{color:#111}.app-cart-sheet-breakdown #app-cart-sticky-delivery{color:#809ADD}.app-cart-sheet-breakdown .app-cart-sale-savings strong{color:#D62828}
 .app-cart-sticky-footer{display:flex;flex:0 0 36px;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:36px}
 .app-cart-sticky-total{display:flex;flex:1;min-width:0;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
