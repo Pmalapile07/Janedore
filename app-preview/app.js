@@ -700,7 +700,7 @@ fetch('/api/app-new-in', { headers: { Accept: 'application/json' } })
               ? String(product.badge).trim()
               : 'New'));
       const price = sale
-        ? '<span class="app-new-in-old-price">R' + escapeText(appFormatPriceAmount(regularPrice)) + '</span><span class="app-new-in-sale-price">R' + escapeText(appFormatPriceAmount(salePrice)) + '</span>'
+        ? '<span class="app-new-in-sale-price">R' + escapeText(appFormatPriceAmount(salePrice)) + '</span><span class="app-new-in-old-price">R' + escapeText(appFormatPriceAmount(regularPrice)) + '</span><span class="app-discount-percentage">' + appDiscountPercentage(regularPrice, salePrice) + '</span>'
         : '<span>R' + escapeText(appFormatPriceAmount(regularPrice)) + '</span>';
       const image = product.imageUrl && /^https:\/\//i.test(product.imageUrl)
         ? '<img src="' + escapeText(product.imageUrl) + '" alt="' + escapeText(product.name) + '" loading="lazy">'
@@ -1576,6 +1576,12 @@ function appFormatPriceAmount(value) {
   if (!Number.isFinite(amount)) return '';
   return Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
 }
+function appDiscountPercentage(regularPrice, salePrice) {
+  const regular = Number(regularPrice);
+  const sale = Number(salePrice);
+  if (!Number.isFinite(regular) || !Number.isFinite(sale) || regular <= 0 || sale <= 0 || sale >= regular) return '';
+  return Math.round((regular - sale) / regular * 100) + '%';
+}
 function appProductMoney(value) {
   const amount = Number(value);
   return Number.isFinite(amount) ? 'R' + appFormatPriceAmount(amount) : '';
@@ -1923,7 +1929,7 @@ async function appOpenProduct(productId, pushHistory = true) {
     const previewPrice = Number(product.price) || 0;
     const previewSale = Number(product.salePrice);
     document.getElementById('app-product-price').innerHTML = Number.isFinite(previewSale) && previewSale > 0 && previewSale < previewPrice
-      ? '<span class="app-product-sale-price">' + appProductMoney(previewSale) + '</span><s>' + appProductMoney(previewPrice) + '</s>'
+      ? '<span class="app-product-sale-price">' + appProductMoney(previewSale) + '</span><s>' + appProductMoney(previewPrice) + '</s><span class="app-discount-percentage">' + appDiscountPercentage(previewPrice, previewSale) + '</span>'
       : appProductMoney(previewPrice);
     const stickyPrice = document.getElementById('app-product-sticky-price');
     if (stickyPrice) stickyPrice.innerHTML = document.getElementById('app-product-price').innerHTML;
@@ -2004,7 +2010,7 @@ async function appOpenProduct(productId, pushHistory = true) {
   const regular = Number(product.price) || 0;
   const sale = Number(product.salePrice);
   document.getElementById('app-product-price').innerHTML = Number.isFinite(sale) && sale > 0 && sale < regular
-    ? '<span class="app-product-sale-price">' + appProductMoney(sale) + '</span><s>' + appProductMoney(regular) + '</s>'
+    ? '<span class="app-product-sale-price">' + appProductMoney(sale) + '</span><s>' + appProductMoney(regular) + '</s><span class="app-discount-percentage">' + appDiscountPercentage(regular, sale) + '</span>'
     : appProductMoney(regular);
   appRenderProductOptions(product, appSelectedVariant);
   document.getElementById('app-product-description').innerHTML = appProductFormatMultiline(product.description || 'No description available.') +
@@ -2053,7 +2059,7 @@ async function appOpenProduct(productId, pushHistory = true) {
               ? String(item.badge).trim()
               : 'New'));
       const price = sale
-        ? '<span class="app-new-in-old-price">R' + appProductEscape(appFormatPriceAmount(regularPrice)) + '</span><span class="app-new-in-sale-price">R' + appProductEscape(appFormatPriceAmount(salePrice)) + '</span>'
+        ? '<span class="app-new-in-sale-price">R' + appProductEscape(appFormatPriceAmount(salePrice)) + '</span><span class="app-new-in-old-price">R' + appProductEscape(appFormatPriceAmount(regularPrice)) + '</span><span class="app-discount-percentage">' + appDiscountPercentage(regularPrice, salePrice) + '</span>'
         : '<span>R' + appProductEscape(appFormatPriceAmount(regularPrice)) + '</span>';
       const image = appProductImages(item)[0] || item.imageUrl || '';
       return '<article class="app-new-in-card' + (stock <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + appProductEscape(item.id) + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(item.name || item.title || 'Product') + '">' +
