@@ -2627,7 +2627,10 @@ function appRenderCart(skipHydration) {
   const stickyOriginalItems = document.getElementById('app-cart-sticky-original-items');
   const stickySaleSavings = document.getElementById('app-cart-sticky-sale-savings');
   if (stickyOriginalItems) stickyOriginalItems.textContent = appCartFormat(originalSubtotal);
-  if (stickySaleSavings) stickySaleSavings.textContent = '-' + appCartFormat(saleSavings);
+  const totalSavings = saleSavings + discountAmount;
+  if (stickySaleSavings) stickySaleSavings.textContent = '-' + appCartFormat(totalSavings);
+  const stickySavingsRow = stickySaleSavings ? stickySaleSavings.closest('.app-cart-sale-savings') : null;
+  if (stickySavingsRow) stickySavingsRow.hidden = totalSavings <= 0;
   if (stickyVat) stickyVat.textContent = appCartFormat(discountedSubtotal * 15 / 115);
   const cards = items.map(function(item, index) {
     const quantity = Math.max(1, Number(item.qty) || 1);
@@ -2657,7 +2660,7 @@ function appRenderCart(skipHydration) {
       '<div class="app-cart-item-quantity-wrap"><div class="app-cart-item-controls">' + quantityLeading + '<span>' + quantity + '</span><button type="button" class="app-cart-qty-action" data-cart-action="plus" data-index="' + index + '" aria-label="Increase quantity"><i class="ph ph-plus" aria-hidden="true"></i></button></div></div></div>' +
       '<div class="app-cart-item-price' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? ' is-sale' : '') + '">' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? '<s>' + appCartFormat(Number(item.price) * quantity) + '</s><strong>' + appCartFormat(Number(item.salePrice) * quantity) + '</strong>' : appCartFormat(appCartUnitPrice(item) * quantity)) + '</div></article>';
   }).join('');
-  const discountRow = appAppliedDiscount
+  const discountRow = appAppliedDiscount && discountAmount > 0
     ? '<div class="app-cart-total-row discount"><span>Discount</span><span>-' + appCartFormat(discountAmount) + '</span></div>'
     : '';
   const deliveryBanner = appCartDeliveryBanner(items);
