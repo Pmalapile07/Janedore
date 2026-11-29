@@ -1268,6 +1268,40 @@ if (appShopProductGrid) {
     appOpenProduct(card.dataset.productId);
   });
 }
+function appRenderHomeProductSections() {
+  const sectionIds = [
+    'app-bestsellers-track',
+    'app-shop-clothing-track',
+    'app-shop-accessories-track',
+    'app-based-on-habits-track',
+    'app-shop-kids-track',
+    'app-shop-skincare-track',
+    'app-shop-makeup-track'
+  ];
+  if (!appShopProducts.length) return;
+  const escape = value => appProductEscape(value == null ? '' : value);
+  const cards = appShopProducts.map(product => {
+    const id = String(product.id || '');
+    const name = product.name || product.title || 'Product';
+    const regular = Number(product.price) || 0;
+    const salePrice = Number(product.salePrice);
+    const sale = Number.isFinite(salePrice) && salePrice > 0 && salePrice < regular;
+    const badge = Number(product.stock) <= 0 ? 'Sold out' : (sale ? 'Sale' : '');
+    const image = appProductImages(product)[0] || product.imageUrl || '';
+    const price = sale
+      ? '<span class="app-new-in-sale-price">R' + escape(appFormatPriceAmount(salePrice)) + '</span><span class="app-new-in-old-price">R' + escape(appFormatPriceAmount(regular)) + '</span><span class="app-discount-percentage">' + appDiscountPercentage(regular, salePrice) + '</span>'
+      : '<span>R' + escape(appFormatPriceAmount(regular)) + '</span>';
+    return '<article class="app-new-in-card' + (Number(product.stock) <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + escape(id) + '" role="button" tabindex="0" aria-label="View ' + escape(name) + '">' +
+      '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + badge + '</span>' : '') + (image ? '<img src="' + escape(image) + '" alt="' + escape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph ph-heart-straight" aria-hidden="true"></i></button></div>' +
+      '<div class="app-new-in-brand">' + escape(appFormatBrandName(product.brand || product.vendorName || '')) + '</div>' +
+      '<div class="app-new-in-name">' + escape(name) + '</div>' +
+      '<div class="app-new-in-price">' + price + '</div></article>';
+  }).join('');
+  sectionIds.forEach(id => {
+    const track = document.getElementById(id);
+    if (track) track.innerHTML = cards;
+  });
+}
 async function appShopLoadProducts() {
   if (appShopLoaded) { appShopRenderProducts(); return; }
   if (appShopLoading) return appShopLoading;
@@ -1284,6 +1318,7 @@ async function appShopLoadProducts() {
       if (categorySelect) categorySelect.innerHTML = '<option value="all">All categories</option>' + categories.map(v=>'<option value="' + appProductEscape(v) + '">' + appProductEscape(v) + '</option>').join('');
       appShopLoaded = true;
       appShopRenderProducts();
+      appRenderHomeProductSections();
       appRenderBrandProductSliders();
     })
     .catch(error => {
