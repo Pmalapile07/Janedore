@@ -269,7 +269,7 @@ body.app-product-open{overflow-x:hidden}
 
 .app-product-sticky-price{display:flex;flex:1;min-width:0;align-items:center;gap:7px;color:#111;font:600 14px/1.3 Inter,Arial,sans-serif;white-space:nowrap}
 .app-product-sticky-price s{color:#000;font:inherit}
-.app-product-sticky-price .app-product-sale-price{color:#D62828}
+.app-product-sticky-price .app-product-sale-price{order:1;color:#D62828}.app-product-sticky-price s{order:2}.app-product-sticky-price .app-discount-percentage{order:3}
 .app-product-sticky-favorite{display:flex;flex:0 0 42px;align-items:center;justify-content:center;width:42px;height:46px;padding:0;border:0;background:transparent;color:#111;cursor:pointer}
 .app-product-sticky-favorite i{font-size:23px;line-height:1}
 .app-product-sticky-add{display:flex;flex:0 0 46%;width:46%;min-width:0;height:49px;align-items:center;justify-content:center;padding:0 2px;border:0;border-radius:5px;background:#111;color:#fff;font:500 14px/1 Inter,Arial,sans-serif;letter-spacing:0;text-transform:none}
