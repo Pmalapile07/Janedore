@@ -336,7 +336,7 @@ body.app-product-open{overflow-x:hidden}
 .app-cart-item-image img{display:block;width:100%;height:100%;object-fit:cover}
 .app-cart-item-info{min-width:0}
 .app-cart-item-badge-slot{position:absolute;left:0;bottom:16px;z-index:2;display:flex;align-items:flex-start;min-height:0;margin:0}
-.app-cart-item-brand{margin:0 0 5px;font:500 10px Inter,Arial,sans-serif;letter-spacing:0;text-transform:uppercase;color:#000}
+.app-cart-item-brand{margin:0 0 5px;color:#000;font:600 12px/1.3 Inter,Arial,sans-serif;letter-spacing:0;text-transform:none}
 .app-cart-item-info h2{margin:0;font:500 13px/1.4 Inter,Arial,sans-serif;color:#111}
 .app-cart-item-variant{margin:5px 0 10px;color:#777;font:400 11px Inter,Arial,sans-serif}
 .app-cart-item-quantity-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
