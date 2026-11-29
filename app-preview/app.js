@@ -2620,7 +2620,7 @@ function appRenderCart(skipHydration) {
   const totalItemCount = items.reduce(function(total, item) { return total + Math.max(1, Number(item.qty) || 1); }, 0);
   const discountedSubtotal = Math.max(0, subtotal - discountAmount);
   if (stickyCount) stickyCount.textContent = 'Total item (' + totalItemCount + ')';
-  if (stickySubtotal) stickySubtotal.textContent = appCartFormat(discountedSubtotal);
+  if (stickySubtotal) stickySubtotal.innerHTML = originalSubtotal > discountedSubtotal ? '<s>' + appCartFormat(originalSubtotal) + '</s><span>' + appCartFormat(discountedSubtotal) + '</span>' : appCartFormat(discountedSubtotal);
   const stickyItems = document.getElementById('app-cart-sticky-items');
   const stickyVat = document.getElementById('app-cart-sticky-vat');
   if (stickyItems) stickyItems.textContent = appCartFormat(discountedSubtotal);
