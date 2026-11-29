@@ -937,6 +937,9 @@ body.app-account-active .app-header{display:none!important}
 .app-cart-discount-summary-label button[hidden]{display:none}
 .app-cart-discount-summary-label button i{display:block;transition:transform .2s ease}
 .app-cart-discount-summary-label button[aria-expanded="true"] i{transform:rotate(180deg)}
-.app-cart-discount-code-detail{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:9px 0 0 0;color:#666;font:400 11px/1.35 Inter,Arial,sans-serif}
+.app-cart-discount-code-detail{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px;padding:9px 0 0 0;color:#000;font:400 11px/1.35 Inter,Arial,sans-serif}
 .app-cart-discount-code-detail[hidden]{display:none}
+#app-cart-discount-code{color:#000}
+#app-cart-discount-code::after{content:" - "}
+#app-cart-discount-benefit{color:#000;text-transform:uppercase}
 .app-cart-sheet-breakdown .app-cart-discount-summary-row>strong{color:#D62828}
