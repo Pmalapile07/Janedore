@@ -834,7 +834,7 @@ body.app-shop-brands-open .app-brands-az-letter.is-disabled{color:#cfcfcf}
 .app-cart-sheet-handle:active{opacity:.7}
 .app-cart-sheet-breakdown{display:none;flex:1;min-height:0;flex-direction:column;justify-content:center;gap:14px;padding:8px 0 14px}
 .app-cart-sticky-checkout.is-expanded .app-cart-sheet-breakdown{display:flex}
-.app-cart-sheet-breakdown>div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:0;box-sizing:border-box;padding:0 0 10px;border:0;border-bottom:1px solid #EAEAEA;border-radius:0;background:transparent;color:#333;font:500 13px/1.3 Inter,Arial,sans-serif}
+.app-cart-sheet-breakdown>div[hidden]{display:none!important}.app-cart-sheet-breakdown>div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:0;box-sizing:border-box;padding:0 0 10px;border:0;border-bottom:1px solid #EAEAEA;border-radius:0;background:transparent;color:#333;font:500 13px/1.3 Inter,Arial,sans-serif}
 .app-cart-sheet-breakdown strong{color:#111;font:500 13px/1.3 Inter,Arial,sans-serif}.app-cart-sheet-breakdown #app-cart-sticky-original-items{color:#000;text-decoration:none}.app-cart-sheet-breakdown #app-cart-sticky-items{color:#111}.app-cart-sheet-breakdown #app-cart-sticky-delivery{color:#000}.app-cart-sheet-breakdown .app-cart-sale-savings strong{color:#D62828}
 .app-cart-sticky-footer{display:flex;flex:0 0 36px;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:36px}
 .app-cart-sticky-total{display:flex;flex:1;min-width:0;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
