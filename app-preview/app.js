@@ -2093,7 +2093,7 @@ async function appOpenProduct(productId, pushHistory = true) {
     );
     accessoriesStyle.hidden = !isAccessoriesProduct;
     accessoriesStyle.innerHTML = isAccessoriesProduct ?
-      '<div class="app-new-in-heading"><h2 id="app-product-accessories-style-title">Ways to style</h2><p>A few pieces to finish the look.</p></div>' +
+      '<div class="app-new-in-heading"><h2 id="app-product-accessories-style-title">Ways to style</h2><p class="app-product-name">A few pieces to finish the look.</p></div>' +
       '<div class="app-category-style-editorial" role="img" aria-label="Accessories editorial image placeholder"></div>' +
       '<div class="app-category-style-grid" aria-label="Four accessories product placeholders">' +
         '<div class="app-category-style-card" aria-hidden="true"><div class="app-category-style-card-image"></div></div>'.repeat(4) +
