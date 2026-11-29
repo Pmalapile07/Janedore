@@ -928,7 +928,7 @@ body.app-account-active .app-header{display:none!important}
 .app-account-accordion-panel{display:flex;flex-direction:column;padding:0 0 10px;border-bottom:1px solid #eee}
 .app-account-accordion-panel a{display:flex;align-items:center;min-height:44px;padding:0 0 0 30px;color:#333;text-decoration:none;font:400 13px/1.4 Inter,Arial,sans-serif}
 .app-account-policies .app-account-accordion-trigger{border-top:0}
-/* Sale comparison text: slightly larger and lighter than the current price. */
-.app-new-in-old-price,.app-discount-percentage{font-size:calc(1em + 1px);font-weight:400}
-.app-product-price s,.app-product-sticky-price s{font-size:calc(1em + 1px);font-weight:400}
-.app-product-price .app-discount-percentage,.app-product-sticky-price .app-discount-percentage{font-size:calc(1em + 1px);font-weight:400}
+/* Sale comparison text: 0.5px larger and lighter than the current price. */
+.app-new-in-old-price,.app-discount-percentage{font-size:calc(1em + 0.5px);font-weight:400}
+.app-product-price s,.app-product-sticky-price s{font-size:calc(1em + 0.5px);font-weight:400}
+.app-product-price .app-discount-percentage,.app-product-sticky-price .app-discount-percentage{font-size:calc(1em + 0.5px);font-weight:400}
