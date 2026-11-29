@@ -293,7 +293,7 @@ body.app-product-open{overflow-x:hidden}
 
 /* App product detail: price appears above the product name. */
 .app-product-price{display:none!important}
-.app-product-price s{color:#999;font-size:13px;font-weight:400}
+.app-product-price s{color:#000;font-size:13px;font-weight:400}
 .app-product-icon-button i{font-size:17px;line-height:1}
 
 /* App product options mirror the live website's size and colour controls. */
