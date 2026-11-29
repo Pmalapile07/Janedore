@@ -1658,10 +1658,10 @@ function appRenderProductStickyBar(product, regular, sale) {
   const unavailable = Number.isFinite(Number(product.stock)) && Number(product.stock) <= 0;
   const price = document.getElementById('app-product-price');
   bar.innerHTML = '<div class="app-product-sticky-price" id="app-product-sticky-price">' + (price ? price.innerHTML : '') +
-    '</div><button class="app-product-sticky-add" id="app-product-sticky-add" type="button"' +
+    '</div><button class="app-product-sticky-favorite" id="app-product-sticky-favorite" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph ph-heart-straight" aria-hidden="true"></i></button><button class="app-product-sticky-add" id="app-product-sticky-add" type="button"' +
     (unavailable ? ' disabled' : '') +
     '><span class="app-product-sticky-label">' + (unavailable ? 'Sold out' : 'Add to bag') +
-    '</span></button><button class="app-product-sticky-favorite" id="app-product-sticky-favorite" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph ph-heart-straight" aria-hidden="true"></i></button>';
+    '</span></button>';
   bar.hidden = false;
   document.getElementById('app-product-sticky-add').onclick = appAddCurrentProductToBag;
   document.getElementById('app-product-sticky-favorite').onclick = function() {
