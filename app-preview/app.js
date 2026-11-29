@@ -2321,13 +2321,10 @@ function appCartDeliveryBanner(items) {
 }
 function appCartPromoHtml() {
   const inputRow = '<div class="app-cart-promo-row"><input id="app-cart-promo-input" type="text" placeholder="Enter code" autocomplete="off" autocapitalize="off" aria-label="Discount code"' + (appCartPromoPending ? ' disabled' : '') + '><button type="button" id="app-cart-promo-apply"' + (appCartPromoPending ? ' disabled aria-busy="true"' : '') + '>' + (appCartPromoPending ? 'Applying…' : 'Apply') + '</button></div>';
-  const applied = appAppliedDiscount
-    ? '<div class="app-cart-promo-applied"><span><i class="ph ph-check-circle" aria-hidden="true"></i> ' + appProductEscape(appAppliedDiscount.code || 'Code') + ' applied · ' + appProductEscape(appCartDiscountDescription(appAppliedDiscount)) + '</span><button type="button" id="app-cart-promo-remove">Remove</button></div>'
-    : '';
   const feedback = appCartPromoFeedback && !(appAppliedDiscount && appCartPromoFeedback.type === 'success')
     ? '<p class="app-cart-promo-message ' + appProductEscape(appCartPromoFeedback.type) + '" role="status">' + appProductEscape(appCartPromoFeedback.message) + '</p>'
     : '';
-  return '<section class="app-cart-promo"><h2>Apply a code</h2>' + inputRow + (applied ? '<div class="app-cart-promo-applied-list">' + applied + '</div>' : '') + feedback + '</section>';
+  return '<section class="app-cart-promo"><h2>Apply a code</h2>' + inputRow + feedback + '</section>';
 }
 function appCartDiscountDescription(discount) {
   if (discount.type === 'percentage') return discount.value + '% off';
@@ -2626,9 +2623,19 @@ function appRenderCart(skipHydration) {
   const stickySaleSavings = document.getElementById('app-cart-sticky-sale-savings');
   if (stickyOriginalItems) stickyOriginalItems.textContent = appCartFormat(originalSubtotal);
   const totalSavings = saleSavings + discountAmount;
-  if (stickySaleSavings) stickySaleSavings.textContent = '-' + appCartFormat(totalSavings);
+  if (stickySaleSavings) stickySaleSavings.textContent = totalSavings > 0
+    ? '-' + appCartFormat(totalSavings)
+    : (appAppliedDiscount && appAppliedDiscount.type === 'free_shipping' ? 'Free delivery' : '-' + appCartFormat(0));
   const stickySavingsRow = stickySaleSavings ? stickySaleSavings.closest('.app-cart-sale-savings') : null;
-  if (stickySavingsRow) stickySavingsRow.hidden = totalSavings <= 0;
+  if (stickySavingsRow) stickySavingsRow.hidden = totalSavings <= 0 && !appAppliedDiscount;
+  const discountToggle = document.getElementById('app-cart-discount-toggle');
+  const discountCode = document.getElementById('app-cart-discount-code');
+  const discountBenefit = document.getElementById('app-cart-discount-benefit');
+  const discountDetail = document.getElementById('app-cart-discount-code-detail');
+  if (discountToggle) discountToggle.hidden = !appAppliedDiscount;
+  if (discountCode) discountCode.textContent = appAppliedDiscount ? appAppliedDiscount.code || 'Code' : '';
+  if (discountBenefit) discountBenefit.textContent = appAppliedDiscount ? appCartDiscountDescription(appAppliedDiscount) : '';
+  if (discountDetail && !appAppliedDiscount) discountDetail.hidden = true;
   if (stickyVat) stickyVat.textContent = appCartFormat(discountedSubtotal * 15 / 115);
   const cards = items.map(function(item, index) {
     const quantity = Math.max(1, Number(item.qty) || 1);
@@ -2705,6 +2712,14 @@ if (appCartView) {
   }
   appCartView.addEventListener('click', function(event) {
     if (event.target.closest('#app-cart-back')) { appCartClose(false); return; }
+    const discountToggle = event.target.closest('#app-cart-discount-toggle');
+    if (discountToggle) {
+      const detail = document.getElementById('app-cart-discount-code-detail');
+      const expanded = discountToggle.getAttribute('aria-expanded') === 'true';
+      discountToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      if (detail) detail.hidden = expanded;
+      return;
+    }
     if (event.target.closest('#app-cart-sheet-handle')) {
       if (suppressSheetHandleClick) { suppressSheetHandleClick = false; return; }
       appSetCartSheetExpanded(!stickySheet.classList.contains('is-expanded'));
