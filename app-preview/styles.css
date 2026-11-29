@@ -649,7 +649,7 @@ body.app-shop-brands-open .app-brands-az-letter.is-disabled{color:#cfcfcf}
 /* Keep the product back control fixed at the original top-left image position. */
 .app-product-image-actions .app-product-back{position:absolute;top:5px;left:16px;margin:0}
 
-.app-brands-az-group li{display:flex;align-items:center;gap:11px;min-height:85px;margin:0;border-top:1px solid #f1f1f1}
+.app-brands-az-group li{display:flex;align-items:center;gap:11px;min-height:85px;margin:0;border:0}
 .app-brands-az-group li:first-child{border-top:0}
 .app-brands-az-group li:last-child{border-bottom:0}
 .app-brands-az-group li .app-brands-az-logo{display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:0 0 48px;width:48px;height:48px;min-width:48px;min-height:48px;padding:0;border:0;border-radius:50%;aspect-ratio:1/1;overflow:hidden;background:#F4F4F4}
