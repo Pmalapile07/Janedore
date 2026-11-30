@@ -2191,6 +2191,7 @@ let appCartRenderVersion = 0;
 let appCartNeedsRender = true;
 let appCartPromoFeedback = null;
 let appCartPromoPending = false;
+let appCartPromoRequestVersion = 0;
 let appAppliedDiscount = null;
 const appCartVendorCache = new Map();
 const appCartHydratedProductIds = new Set();
@@ -2382,6 +2383,7 @@ async function appCartApplyPromoCode() {
   const items = appProductCartItems();
   document.body.classList.remove('app-cart-empty-state');
   const subtotal = appCartSubtotal(items);
+  const requestVersion = ++appCartPromoRequestVersion;
   appCartPromoPending = true;
   appCartPromoFeedback = null;
   appRenderCart();
@@ -2394,6 +2396,7 @@ async function appCartApplyPromoCode() {
       body:JSON.stringify({code:code})
     });
     const data = await response.json().catch(function() { return {}; });
+    if (requestVersion !== appCartPromoRequestVersion) return;
     if (!response.ok) throw new Error(data.error || 'We couldn’t verify this code. Please try again.');
     if (!data.found) throw new Error('This discount code is not valid.');
     const discount = data.discount || {};
@@ -2415,6 +2418,7 @@ async function appCartApplyPromoCode() {
     appCartPromoFeedback = {message:'Discount applied: ' + appAppliedDiscount.description, type:'success'};
     appRenderCart();
   } catch (error) {
+    if (requestVersion !== appCartPromoRequestVersion) return;
     appCartPromoPending = false;
     const message = error && error.name === 'TypeError'
       ? 'Could not reach the discount service. Please check your connection and try again.'
@@ -2633,6 +2637,17 @@ function appRenderCart(skipHydration) {
   const stepper = document.querySelector('.app-checkout-steps');
   appUpdateCartIndicator();
   if (!items.length) {
+    // A discount belongs to the current bag, not to future shopping sessions.
+    // Clear it as soon as the last item is removed so a new bag cannot inherit it.
+    if (appAppliedDiscount) {
+      appAppliedDiscount = null;
+      appCartSaveDiscount();
+    }
+    if (appCartPromoPending) {
+      appCartPromoRequestVersion++;
+      appCartPromoPending = false;
+    }
+    appCartPromoFeedback = null;
     document.body.classList.add('app-cart-empty-state');
     if (stepper) stepper.hidden = true;
     const stickyCheckout = document.getElementById('app-cart-sticky-checkout');
