@@ -69,6 +69,10 @@
     <div class="sidebar-section-label">Main</div>
     <button class="sidebar-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="sidebar-icon"><i class="ph-light ph-chart-line"></i></span>Home</button>
     <button class="sidebar-btn" data-tab="orders" onclick="switchTab('orders')"><span class="sidebar-icon"><i class="ph-light ph-folders"></i></span>Orders</button>
+    <div class="sidebar-subnav">
+      <button class="sidebar-sub-btn" onclick="window._orderTab='draft';switchTab('orders')">Draft orders</button>
+      <button class="sidebar-sub-btn" onclick="window._orderTab='abandoned';switchTab('orders')">Abandoned checkouts</button>
+    </div>
     <button class="sidebar-btn" data-tab="returns" onclick="switchTab('returns')"><span class="sidebar-icon"><i class="ph-light ph-arrow-u-up-left"></i></span>Returns</button>
     <button class="sidebar-btn" data-tab="exchanges" onclick="switchTab('exchanges')"><span class="sidebar-icon"><i class="ph-light ph-arrows-left-right"></i></span>Exchanges</button>
 
@@ -80,6 +84,7 @@
       <button class="sidebar-sub-btn" onclick="window._showToast('Inventory isn\'t available yet')">Inventory</button>
       <button class="sidebar-sub-btn" onclick="window._showToast('Purchase orders isn\'t available yet')">Purchase orders</button>
       <button class="sidebar-sub-btn" onclick="window._showToast('Gift cards isn\'t available yet')">Gift cards</button>
+      <button class="sidebar-sub-btn" onclick="switchTab('vendors')">Brands</button>
     </div>
     <button class="sidebar-btn" data-tab="reviews" onclick="switchTab('reviews')"><span class="sidebar-icon"><i class="ph-light ph-star"></i></span>Reviews</button>
 
@@ -94,6 +99,10 @@
     <button class="sidebar-btn" id="applications-tab-btn" data-tab="applications" onclick="switchTab('applications')" style="display:none;"><span class="sidebar-icon"><i class="ph-light ph-file-text"></i></span>Applications</button>
     <button class="sidebar-btn" id="vendor-requests-tab-btn" data-tab="vendorRequests" onclick="switchTab('vendorRequests')" style="display:none;"><span class="sidebar-icon"><i class="ph-light ph-storefront"></i></span>Vendor Requests</button>
     <button class="sidebar-btn" id="vendors-tab-btn" data-tab="vendors" onclick="switchTab('vendors')" style="display:none;"><span class="sidebar-icon"><i class="ph-light ph-handshake"></i></span>Vendors</button>
+    <div class="sidebar-subnav" id="vendors-sidebar-subnav" style="display:none;">
+      <button class="sidebar-sub-btn" onclick="window._showToast('Approved filter isn\'t available yet')">Approved</button>
+      <button class="sidebar-sub-btn" onclick="window._showToast('Pending filter isn\'t available yet')">Pending</button>
+    </div>
     <button class="sidebar-btn" id="admins-tab-btn" data-tab="admins" onclick="switchTab('admins')" style="display:none;"><span class="sidebar-icon"><i class="ph-light ph-users-three"></i></span>Admins</button>
 
     <div class="sidebar-section-label">Growth</div>
