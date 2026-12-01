@@ -27,7 +27,6 @@
     if (!mc) return;
     role = window._currentUserRole;
     mc.innerHTML =
-      '<div id="customers-stats" style="margin-bottom:12px;"></div>' +
       '<div class="orders-search-row">' +
         '<div class="orders-search-wrap"><i class="ph ph-magnifying-glass"></i>' +
           '<input class="orders-search-input" id="customer-search" placeholder="Search customers" value="' + esc(customerSearchQuery) + '" oninput="window._searchCustomers(this.value)">' +
@@ -77,18 +76,6 @@
 
       window._allOrdersData = orderList;
       window._customersData = Object.values(customerMap);
-      var totalCustomers = window._customersData.length;
-      var totalRevenue = window._customersData.reduce(function(s, c) { return s + c.spent; }, 0);
-      var repeatCustomers = window._customersData.filter(function(c) { return c.orders > 1; }).length;
-      var statsEl = safeEl('customers-stats');
-      if (statsEl) {
-        statsEl.innerHTML =
-          '<div class="dash-stat-grid" style="margin-bottom:0;">' +
-            '<div class="dash-stat-card"><div class="dash-stat-label">Total Customers</div><div class="dash-stat-value">' + totalCustomers + '</div></div>' +
-            '<div class="dash-stat-card"><div class="dash-stat-label">Total Revenue</div><div class="dash-stat-value">' + fmt(totalRevenue) + '</div></div>' +
-            '<div class="dash-stat-card"><div class="dash-stat-label">Repeat Customers</div><div class="dash-stat-value">' + repeatCustomers + '</div></div>' +
-          '</div>';
-      }
       renderCustomerTabs();
       renderCustomersTable(window._customersData);
     }).catch(function(e) {
