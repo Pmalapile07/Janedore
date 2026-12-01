@@ -64,7 +64,7 @@
   window._renderExchangesTab = function () {
     var mc = safeEl('main-content');
     if (!mc) return;
-    mc.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:16px;">Loading...</div>';
+    mc.innerHTML = '';
     api('/api/admin/exchanges').then(function (data) {
       exchanges = data.exchanges || [];
       role = data.role || '';
