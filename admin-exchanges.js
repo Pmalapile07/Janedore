@@ -21,7 +21,7 @@
   var exchanges = [];
   var role = '';
   var myVendorId = null;
-  var filter = 'open';
+  var filter = 'all';
   var searchQuery = '';
   var openId = null;
 
@@ -33,7 +33,15 @@
     dispatched: ['New item dispatched', 'fulfilled'],
     closed:     ['Closed', 'muted']
   };
-  var OPEN = ['submitted', 'approved', 'received'];
+  var EXCHANGE_TABS = [
+    ['all', 'All'],
+    ['submitted', 'Requested'],
+    ['approved', 'Approved'],
+    ['received', 'Received'],
+    ['dispatched', 'Dispatched'],
+    ['declined', 'Declined'],
+    ['closed', 'Closed']
+  ];
 
   function api(path, opts) {
     var user = window._currentUser;
@@ -85,20 +93,20 @@
     var mc = safeEl('main-content');
     if (!mc || window._currentTab !== 'exchanges') return;
     var shown = exchanges.filter(function (x) {
-      var isOpen = OPEN.indexOf(x.status) !== -1;
-      if (!(filter === 'all' || (filter === 'open' ? isOpen : !isOpen))) return false;
+      if (filter !== 'all' && x.status !== filter) return false;
       if (!searchQuery) return true;
       var haystack = [x.exchangeNumber, x.orderNumber, x.customerName, x.customerEmail]
         .concat((x.items || []).map(function (i) { return (i.name || '') + ' ' + (i.brand || ''); }))
         .join(' ').toLowerCase();
       return haystack.indexOf(searchQuery) !== -1;
     });
-    var tabs = [['open', 'Open'], ['done', 'Completed'], ['all', 'All']].map(function (t) {
-      return '<button class="reports-filter' + (filter === t[0] ? ' active' : '') + '" onclick="window._setExchangesFilter(\'' + t[0] + '\')">' + t[1] + '</button>';
+    var tabs = EXCHANGE_TABS.map(function (t) {
+      return '<button class="orders-tab' + (filter === t[0] ? ' active' : '') + '" onclick="window._setExchangesFilter(\\'' + t[0] + '\\')">' + t[1] + '</button>';
     }).join('');
     var list = shown.length ? shown.map(card).join('') :
-      '<div class="empty-state"><div class="empty-state-text">' + (searchQuery ? 'No exchanges match your search.' : filter === 'open'
-        ? 'No open exchanges. When a customer asks to exchange an item, it shows up here and in your email.' : 'Nothing here yet.') + '</div></div>';
+      '<div class="empty-state"><div class="empty-state-text">' +
+        (searchQuery ? 'No exchanges match your search.' : filter === 'all' ? 'No exchange requests yet.' : 'No ' + (EXCHANGE_TABS.filter(function (t) { return t[0] === filter; })[0] || ['', 'matching'])[1].toLowerCase() + ' exchanges.') +
+      '</div></div>';
     mc.innerHTML = '<div class="reports-page returns-admin exchanges-admin">' +
       (role === 'VENDOR' ? '<div class="return-help">Confirm that you can supply the size or colour each customer wants, or dispute it. Janedore makes the final decision. Once approved, mark the original item received when it reaches you, then send the new one and add its tracking.</div>' : '') +
       '<div class="orders-search-row">' +
@@ -108,7 +116,7 @@
         '<button class="orders-sort-btn" type="button" aria-label="Sort exchanges" title="Sort exchanges" onclick="window._sortExchanges()"><i class="ph ph-arrows-down-up"></i></button>' +
         '<button class="orders-filter-btn" type="button" aria-label="Filter exchanges" title="Filter exchanges" onclick="window._setExchangesFilter(\'all\')"><i class="ph ph-funnel-simple"></i></button>' +
       '</div>' +
-      '<div class="reports-filters">' + tabs + '</div>' + list + '</div>';
+      '<div class="orders-tabs returns-tabs">' + tabs + '</div>' + list + '</div>';
   }
 
   function section(title, html) {
