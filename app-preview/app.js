@@ -3046,19 +3046,21 @@ window.addEventListener('popstate', () => {
   }, { passive: true });
 })();
 
-// QR scanner: camera preview plus continuous QR-code detection.
+// Customer scanner: QR codes open brand pages; product barcodes find catalogue items.
 let appQRScanPrevious = null;
 let appQRMediaStream = null;
 let appQRCameraRequest = 0;
-let appQRScanFrame = 0;
 let appQRScanActive = false;
 let appQRLastDetected = '';
-let appQRScanCanvas = null;
-let appQRScanContext = null;
+let appQRReader = null;
+let appQRReaderControls = null;
+
 function appQRStopDetection() {
   appQRScanActive = false;
-  if (appQRScanFrame) cancelAnimationFrame(appQRScanFrame);
-  appQRScanFrame = 0;
+  if (appQRReaderControls) {
+    try { appQRReaderControls.stop(); } catch (_) {}
+    appQRReaderControls = null;
+  }
 }
 function appQRStopCamera() {
   appQRCameraRequest++;
@@ -3072,7 +3074,7 @@ function appQRStopCamera() {
   const frame = document.getElementById('app-qr-camera-frame');
   if (frame) frame.classList.remove('is-live');
 }
-function appQRShowResult(value) {
+function appQRShowResult(value, format) {
   appQRLastDetected = value;
   appQRStopDetection();
   const result = document.getElementById('app-qr-scan-result');
@@ -3080,37 +3082,57 @@ function appQRShowResult(value) {
   const output = document.getElementById('app-qr-scan-result-value');
   const again = document.getElementById('app-qr-scan-again');
   if (result) result.hidden = false;
-  if (label) label.textContent = 'Opening link…';
-  if (output) output.textContent = 'Taking you to the page now.';
+  if (label) label.textContent = format === 'QR_CODE' ? 'QR code detected' : 'Product barcode detected';
+  if (output) output.textContent = format === 'QR_CODE' ? 'Opening the matching brand or page…' : 'Looking for this product on Janedore…';
   if (again) again.hidden = true;
   const status = document.getElementById('app-qr-camera-status');
-  if (status) status.textContent = 'QR code detected. Opening…';
-  appQRHandleDetectedLink(value);
+  if (status) status.textContent = format === 'QR_CODE' ? 'QR code detected.' : 'Product barcode detected.';
+  if (format === 'QR_CODE') appQRHandleDetectedLink(value);
+  else appQRFindProductByBarcode(value);
 }
 async function appQRHandleDetectedLink(value) {
   let destination;
   try {
-    destination = new URL(String(value || '').trim());
+    destination = new URL(String(value || '').trim(), window.location.origin);
     if (!['http:', 'https:'].includes(destination.protocol)) throw new Error('Unsupported link type');
   } catch (error) {
-    appQRShowLinkError('This QR code does not contain a valid web link.');
+    appQRShowLinkError('This QR code is not a valid Janedore brand link.');
     return;
   }
   const currentHost = window.location.hostname.toLowerCase();
   const targetHost = destination.hostname.toLowerCase();
-  const janedoreHost = host => host === 'janedore.co.za' || host.endsWith('.janedore.co.za');
-  const isJanedoreLink = targetHost === currentHost || janedoreHost(targetHost);
-  const hashProductId = isJanedoreLink && destination.hash.startsWith('#product/') ? destination.hash.slice(9) : '';
-  if (hashProductId) {
-    const productId = decodeURIComponent(hashProductId);
-    appCloseQRScan(false);
-    appOpenProduct(productId);
+  const janedoreHost = host => host === currentHost || host === 'janedore.co.za' || host.endsWith('.janedore.co.za');
+  if (!janedoreHost(targetHost)) {
+    appQRShowLinkError('This QR code does not belong to a Janedore brand or page.');
     return;
   }
   const pathSegments = destination.pathname.split('/').filter(Boolean);
-  const pathProductSlug = isJanedoreLink && pathSegments.length === 2 && pathSegments[0].toLowerCase() === 'products' ? pathSegments[1] : '';
-  if (pathProductSlug) {
-    const slug = decodeURIComponent(pathProductSlug);
+  if (pathSegments.length === 2 && pathSegments[0].toLowerCase() === 'brands') {
+    const slug = decodeURIComponent(pathSegments[1]);
+    try {
+      const brands = await appPreloadBrandDirectory();
+      const brand = brands.find(item => String(item.slug || '').toLowerCase() === slug.toLowerCase() || String(item.id || '').toLowerCase() === slug.toLowerCase());
+      if (!brand) {
+        appQRShowLinkError('We couldn’t find this brand on Janedore.');
+        return;
+      }
+      const brandSlug = String(brand.slug || brand.id || slug);
+      appCloseQRScan(false);
+      window.location.assign('/brands/' + encodeURIComponent(brandSlug));
+      return;
+    } catch (error) {
+      appQRShowLinkError('We couldn’t load this brand right now. Please try again.');
+      return;
+    }
+  }
+  const hashProductId = destination.hash.startsWith('#product/') ? destination.hash.slice(9) : '';
+  if (hashProductId) {
+    appCloseQRScan(false);
+    appOpenProduct(decodeURIComponent(hashProductId));
+    return;
+  }
+  if (pathSegments.length === 2 && pathSegments[0].toLowerCase() === 'products') {
+    const slug = decodeURIComponent(pathSegments[1]);
     try {
       const snapshot = await appProductDb.collection('products').where('slug', '==', slug).limit(1).get();
       if (snapshot.empty) {
@@ -3123,78 +3145,45 @@ async function appQRHandleDetectedLink(value) {
       appOpenProduct(productDoc.id);
       return;
     } catch (error) {
-      console.warn('[APP QR] Product link lookup failed:', error.message);
+      console.warn('[APP SCAN] Product QR lookup failed:', error.message);
       appQRShowLinkError('We couldn’t open that product right now. Please try again.');
       return;
     }
   }
-  window.location.assign(destination.href);
+  appQRShowLinkError('This QR code does not contain a recognised Janedore brand or product link.');
+}
+async function appQRFindProductByBarcode(value) {
+  const barcode = String(value || '').replace(/\\s+/g, '').trim();
+  if (!/^\\d{8,14}$/.test(barcode)) {
+    appQRShowLinkError('This barcode format is not supported. Please try another product barcode.');
+    return;
+  }
+  try {
+    const snapshot = await appProductDb.collection('products').where('barcode', '==', barcode).limit(1).get();
+    if (snapshot.empty) {
+      appQRShowLinkError('We couldn’t find this product on Janedore.');
+      return;
+    }
+    const productDoc = snapshot.docs[0];
+    appProductCache.set(String(productDoc.id), {...productDoc.data(), id:productDoc.id});
+    appCloseQRScan(false);
+    appOpenProduct(productDoc.id);
+  } catch (error) {
+    console.warn('[APP SCAN] Product barcode lookup failed:', error.message);
+    appQRShowLinkError('We couldn’t search for this product right now. Please try again.');
+  }
 }
 function appQRShowLinkError(message) {
   const result = document.getElementById('app-qr-scan-result');
   const label = result && result.querySelector('.app-qr-scan-result-label');
   const output = document.getElementById('app-qr-scan-result-value');
   const again = document.getElementById('app-qr-scan-again');
-  if (label) label.textContent = 'Unable to open link';
+  if (label) label.textContent = 'No match found';
   if (output) output.textContent = message;
   if (again) again.hidden = false;
   if (result) result.hidden = false;
   const status = document.getElementById('app-qr-camera-status');
   if (status) status.textContent = message;
-}
-function appQRStartDetection(requestId) {
-  const video = document.getElementById('app-qr-camera-video');
-  const frame = document.getElementById('app-qr-camera-frame');
-  const status = document.getElementById('app-qr-camera-status');
-  if (!video || !frame || !status) return;
-  if (typeof window.jsQR !== 'function') {
-    frame.classList.add('has-error');
-    status.textContent = 'The QR scanner could not load. Check your internet connection and try again.';
-    return;
-  }
-  if (!appQRScanCanvas) {
-    appQRScanCanvas = document.createElement('canvas');
-    appQRScanContext = appQRScanCanvas.getContext('2d', {willReadFrequently:true});
-  }
-  if (!appQRScanContext) {
-    frame.classList.add('has-error');
-    status.textContent = 'QR scanning is not supported by this browser.';
-    return;
-  }
-  appQRScanActive = true;
-  appQRLastDetected = '';
-  const result = document.getElementById('app-qr-scan-result');
-  if (result) result.hidden = true;
-  status.textContent = 'Point your camera at a QR code.';
-  let lastScanAt = 0;
-  const scanFrame = timestamp => {
-    if (!appQRScanActive || requestId !== appQRCameraRequest || !appQRMediaStream) return;
-    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && timestamp - lastScanAt >= 120) {
-      lastScanAt = timestamp;
-      const width = video.videoWidth;
-      const height = video.videoHeight;
-      if (width && height) {
-        appQRScanCanvas.width = width;
-        appQRScanCanvas.height = height;
-        appQRScanContext.drawImage(video, 0, 0, width, height);
-        try {
-          const pixels = appQRScanContext.getImageData(0, 0, width, height);
-          const decoded = window.jsQR(pixels.data, width, height, {inversionAttempts:'dontInvert'});
-          if (decoded && decoded.data) {
-            appQRShowResult(decoded.data);
-            return;
-          }
-        } catch (error) {
-          appQRStopDetection();
-          frame.classList.add('has-error');
-          status.textContent = 'The camera image could not be scanned. Please try again.';
-          return;
-        }
-      }
-    }
-    appQRScanFrame = requestAnimationFrame(scanFrame);
-  };
-  appQRScanFrame = requestAnimationFrame(scanFrame);
 }
 async function appQRStartCamera() {
   const video = document.getElementById('app-qr-camera-video');
@@ -3212,20 +3201,29 @@ async function appQRStartCamera() {
     status.textContent = 'Camera access requires a secure connection (HTTPS) and a supported browser.';
     return;
   }
+  if (!window.ZXingBrowser || !window.ZXingBrowser.BrowserMultiFormatReader) {
+    frame.classList.add('has-error');
+    status.textContent = 'The scanner could not load. Check your internet connection and try again.';
+    return;
+  }
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio:false,
-      video:{facingMode:{ideal:'environment'}}
+    appQRReader = appQRReader || new window.ZXingBrowser.BrowserMultiFormatReader();
+    appQRScanActive = true;
+    status.textContent = 'Point your camera at a brand QR code or product barcode.';
+    const controls = await appQRReader.decodeFromVideoDevice(undefined, video, (decoded, error) => {
+      if (!appQRScanActive || requestId !== appQRCameraRequest) return;
+      if (decoded) {
+        const format = String(decoded.getBarcodeFormat ? decoded.getBarcodeFormat() : '');
+        const text = decoded.getText ? decoded.getText() : '';
+        appQRShowResult(text, format === 'QR_CODE' ? 'QR_CODE' : format);
+      }
     });
     if (requestId !== appQRCameraRequest || document.getElementById('app-qr-scan-view')?.hidden) {
-      stream.getTracks().forEach(track => track.stop());
+      controls.stop();
       return;
     }
-    appQRMediaStream = stream;
-    video.srcObject = stream;
-    await video.play();
+    appQRReaderControls = controls;
     frame.classList.add('is-live');
-    appQRStartDetection(requestId);
   } catch (error) {
     if (requestId !== appQRCameraRequest) return;
     frame.classList.add('has-error');
@@ -3301,15 +3299,15 @@ document.addEventListener('click', event => {
     appQRLastDetected = '';
     const result = document.getElementById('app-qr-scan-result');
     if (result) result.hidden = true;
-    const again = document.getElementById('app-qr-scan-again');
-    if (again) again.hidden = false;
     const status = document.getElementById('app-qr-camera-status');
-    if (status) status.textContent = 'Point your camera at a QR code.';
+    if (status) status.textContent = 'Point your camera at a brand QR code or product barcode.';
     const frame = document.getElementById('app-qr-camera-frame');
     if (frame) frame.classList.remove('has-error');
-    appQRStartDetection(appQRCameraRequest);
+    appQRStartCamera();
   }
 });
+
+// End customer scanner.
 
 // Warm the full All Products catalogue as soon as the app script starts.
 // This runs behind the welcome screen and shares the same in-flight request
