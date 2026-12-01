@@ -102,7 +102,7 @@
       return haystack.indexOf(searchQuery) !== -1;
     });
     var tabs = EXCHANGE_TABS.map(function (t) {
-      return '<button class="orders-tab' + (filter === t[0] ? ' active' : '') + '" onclick="window._setExchangesFilter(\\'' + t[0] + '\\')">' + t[1] + '</button>';
+      return '<button class="orders-tab' + (filter === t[0] ? ' active' : '') + '" onclick="window._setExchangesFilter(\'' + t[0] + '\')">' + t[1] + '</button>';
     }).join('');
     var list = isLoading ? '<div class="empty-state"><div class="empty-state-text">Loading exchanges...</div></div>' : shown.length ? shown.map(card).join('') :
       '<div class="empty-state"><div class="empty-state-text">' +
