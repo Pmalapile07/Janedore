@@ -84,8 +84,6 @@
   function draw() {
     var mc = safeEl('main-content');
     if (!mc || window._currentTab !== 'exchanges') return;
-    var counts = { open: 0, done: 0, all: exchanges.length };
-    exchanges.forEach(function (x) { counts[OPEN.indexOf(x.status) !== -1 ? 'open' : 'done']++; });
     var shown = exchanges.filter(function (x) {
       var isOpen = OPEN.indexOf(x.status) !== -1;
       if (!(filter === 'all' || (filter === 'open' ? isOpen : !isOpen))) return false;
@@ -96,7 +94,7 @@
       return haystack.indexOf(searchQuery) !== -1;
     });
     var tabs = [['open', 'Open'], ['done', 'Completed'], ['all', 'All']].map(function (t) {
-      return '<button class="reports-filter' + (filter === t[0] ? ' active' : '') + '" onclick="window._setExchangesFilter(\'' + t[0] + '\')">' + t[1] + ' <span>' + counts[t[0]] + '</span></button>';
+      return '<button class="reports-filter' + (filter === t[0] ? ' active' : '') + '" onclick="window._setExchangesFilter(\'' + t[0] + '\')">' + t[1] + '</button>';
     }).join('');
     var list = shown.length ? shown.map(card).join('') :
       '<div class="empty-state"><div class="empty-state-text">' + (searchQuery ? 'No exchanges match your search.' : filter === 'open'
