@@ -98,13 +98,6 @@
     var mc = safeEl('main-content');
     if (!mc || window._currentTab !== 'returns') return;
 
-    var counts = {};
-    RETURN_TABS.forEach(function (t) { counts[t[0]] = 0; });
-    returns.forEach(function (r) {
-      var key = STATUS[r.status] ? r.status : null;
-      if (key && counts[key] !== undefined) counts[key]++;
-      counts.all++;
-    });
 
     var shown = returns.filter(function (r) {
       var matchesTab = filter === 'all' || r.status === filter;
@@ -118,7 +111,7 @@
 
     var tabs = RETURN_TABS.map(function (t) {
       return '<button class="orders-tab' + (filter === t[0] ? ' active' : '') + '" onclick="window._setReturnsFilter(\'' + t[0] + '\')">' +
-        t[1] + ' <span>' + (isLoading ? '…' : counts[t[0]]) + '</span></button>';
+        t[1] + '</button>';
     }).join('');
 
     var list = isLoading ? '<div class="empty-state"><div class="empty-state-text">Loading returns...</div></div>' : shown.length ? shown.map(card).join('') :
