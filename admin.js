@@ -404,10 +404,13 @@
     if (moreBtn) moreBtn.classList.toggle('active', which === 'more');
     var searchBtn = document.querySelector('.bnav-search-btn');
     if (searchBtn) searchBtn.classList.toggle('active', which === 'search');
+    var inboxBtn = document.querySelector('.bnav-jai-btn');
+    if (inboxBtn) inboxBtn.classList.toggle('active', which === 'inbox');
   }
   window._setBottomNavActive = setBottomNavActive;
 
   function bnavKeyForTab(tab) {
+    if (tab === 'messages') return 'inbox';
     return (tab === 'dashboard' || tab === 'orders' || tab === 'products') ? tab : 'more';
   }
 
