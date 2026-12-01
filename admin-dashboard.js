@@ -376,7 +376,7 @@
     var el = safeEl('dash-activity');
     if (!el || (!_homeData && !_dashOrdersCache)) return;
     var html = '';
-    var setup = (_homeData.setup || []).filter(function (s) { return SETUP[s.key]; });
+    var setup = ((_homeData && _homeData.setup) || []).filter(function (s) { return SETUP[s.key]; });
     if (setup.length && setup.some(function (s) { return !s.done; })) {
       html += '<div class="dash-sheet-title">Set up your brand page</div>' + setup.map(function (s) {
         return '<button type="button" class="dash-row dash-row-btn' + (s.done ? ' done' : '') + '" onclick="window.switchTab(\'' + SETUP[s.key].tab + '\')">' +
