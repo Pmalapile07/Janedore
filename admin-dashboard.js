@@ -81,7 +81,7 @@
   function activitySheetHTML(inner) {
     return '<div class="dash-sheet">' +
       '<div class="dash-greeting"><span class="dash-greeting-hi" id="dash-greeting-hi">Hi.</span> Here’s your activity</div>' +
-      '<div id="dash-activity">' + (inner || '<div class="dash-activity-loading">Loading…</div>') + '</div>' +
+      '<div id="dash-activity">' + (inner || '') + '</div>' +
     '</div>';
   }
 
@@ -116,6 +116,7 @@
     ordersRef.orderBy('createdAt', 'desc').limit(200).get().then(function (snap) {
       var orders = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
       renderDashOverview(orders, _dashRangeDays);
+      paintActivity();
     }).catch(function (e) {
       console.error('[DASHBOARD OVERVIEW]', e);
       showToast('Could not load dashboard stats', 'error');
@@ -373,7 +374,7 @@
 
   function paintActivity() {
     var el = safeEl('dash-activity');
-    if (!el || !_homeData) return;
+    if (!el || (!_homeData && !_dashOrdersCache)) return;
     var html = '';
     var setup = (_homeData.setup || []).filter(function (s) { return SETUP[s.key]; });
     if (setup.length && setup.some(function (s) { return !s.done; })) {
@@ -383,7 +384,19 @@
           '<span class="dash-row-text">' + SETUP[s.key].label + '</span><i class="ph ph-caret-right dash-row-caret"></i></button>';
       }).join('');
     }
-    var items = (_homeData.activity || []).slice();
+    var items = (_homeData && _homeData.activity || []).slice();
+    // Home's overview query already fetches the same orders used by the
+    // dashboard stats. Render its order count immediately instead of
+    // waiting for the slower, multi-collection activity endpoint.
+    if (_dashOrdersCache) {
+      var openStatuses = ['pending', 'processing', 'packed'];
+      var openPaidOrders = _dashOrdersCache.filter(function (o) {
+        return o.paymentStatus === 'paid' &&
+          openStatuses.indexOf(String(o.status || 'pending').toLowerCase()) !== -1;
+      }).length;
+      items = items.filter(function (a) { return a.key !== 'orders'; });
+      if (openPaidOrders > 0) items.unshift({ key: 'orders', count: openPaidOrders, tab: 'orders' });
+    }
     var unread = window._totalUnreadMessages || 0;
     if (unread) items.push({ key: 'chats', count: unread, tab: 'messages' });
     items = items.filter(function (a) { return a.count > 0 && ACTIVITY[a.key] && canOpen(ACTIVITY[a.key].module); });
