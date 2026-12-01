@@ -65,14 +65,15 @@
     if (actions) actions.innerHTML =
       '<button class="orders-create-btn" onclick="window._renderReturnsTab()" aria-label="Refresh returns" title="Refresh returns"><i class="ph ph-arrows-clockwise"></i></button>' +
       '<button class="orders-actions-btn" onclick="window._exportReturns()" aria-label="Export returns" title="Export returns"><i class="ph ph-download-simple"></i></button>';
-    mc.innerHTML = '';
+    draw(true);
     api('/api/admin/returns').then(function (data) {
       returns = data.returns || [];
       role = data.role || '';
       myVendorId = data.vendorId || null;
       draw();
     }).catch(function (e) {
-      mc.innerHTML = '<div class="empty-state"><div class="empty-state-text">Could not load returns: ' + esc(e.message) + '</div></div>';
+      var list = mc.querySelector('.returns-list');
+      if (list) list.innerHTML = '<div class="empty-state"><div class="empty-state-text">Could not load returns: ' + esc(e.message) + '</div></div>';
     });
   };
 
@@ -93,7 +94,7 @@
     ['closed', 'Closed']
   ];
 
-  function draw() {
+  function draw(isLoading) {
     var mc = safeEl('main-content');
     if (!mc || window._currentTab !== 'returns') return;
 
@@ -117,10 +118,10 @@
 
     var tabs = RETURN_TABS.map(function (t) {
       return '<button class="orders-tab' + (filter === t[0] ? ' active' : '') + '" onclick="window._setReturnsFilter(\'' + t[0] + '\')">' +
-        t[1] + ' <span>' + counts[t[0]] + '</span></button>';
+        t[1] + ' <span>' + (isLoading ? '…' : counts[t[0]]) + '</span></button>';
     }).join('');
 
-    var list = shown.length ? shown.map(card).join('') :
+    var list = isLoading ? '<div class="empty-state"><div class="empty-state-text">Loading returns...</div></div>' : shown.length ? shown.map(card).join('') :
       '<div class="empty-state"><div class="empty-state-text">' +
         (searchQuery ? 'No returns match your search.' : filter === 'all' ? 'No return requests yet.' : 'No ' + (RETURN_TABS.filter(function (t) { return t[0] === filter; })[0] || ['', 'matching'])[1].toLowerCase() + ' returns.') +
       '</div></div>';
