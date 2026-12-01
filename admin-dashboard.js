@@ -108,8 +108,32 @@
       '</div>' +
       activitySheetHTML() +
     '</div>';
+    bindDashChartSwipe();
     loadOverviewStats();
     loadHome();
+  }
+
+  // Swipe left/right across the chart to move between its selectable metrics.
+  // Live is excluded because it is a point-in-time count, not a chart series.
+  function bindDashChartSwipe() {
+    var chartArea = safeEl('dash-overview-chart');
+    if (!chartArea || chartArea.dataset.swipeBound === 'true') return;
+    chartArea.dataset.swipeBound = 'true';
+    var startX = 0, startY = 0;
+    chartArea.addEventListener('pointerdown', function (e) {
+      startX = e.clientX;
+      startY = e.clientY;
+    }, { passive: true });
+    chartArea.addEventListener('pointerup', function (e) {
+      var dx = e.clientX - startX;
+      var dy = e.clientY - startY;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+      var metrics = ['sessions', 'sales', 'orders', 'conversion'];
+      var current = metrics.indexOf(_dashMetric);
+      if (current < 0) current = 1;
+      var next = (current + (dx < 0 ? 1 : metrics.length - 1)) % metrics.length;
+      window._setDashMetric(metrics[next]);
+    }, { passive: true });
   }
 
   function loadOverviewStats() {
