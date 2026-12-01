@@ -15,6 +15,9 @@
   var isSuperAdmin = window._isSuperAdmin;
 
   var role = null;
+  var customerSearchQuery = '';
+  var customerFilter = 'all';
+  var customerSort = 'spent';
 
   /* ─────────────────────────────────────────────────────────
      RENDER CUSTOMERS TAB
@@ -23,13 +26,16 @@
     var mc = safeEl('main-content');
     if (!mc) return;
     role = window._currentUserRole;
-
     mc.innerHTML =
-      '<div class="section-header" style="margin-bottom:12px;">' +
-        '<div class="section-title">Customers</div>' +
-        '<input class="search-input" id="customer-search" placeholder="Search name, email, phone..." oninput="window._filterCustomers()" style="max-width:240px;">' +
-      '</div>' +
       '<div id="customers-stats" style="margin-bottom:12px;"></div>' +
+      '<div class="orders-search-row">' +
+        '<div class="orders-search-wrap"><i class="ph ph-magnifying-glass"></i>' +
+          '<input class="orders-search-input" id="customer-search" placeholder="Search customers" value="' + esc(customerSearchQuery) + '" oninput="window._searchCustomers(this.value)">' +
+        '</div>' +
+        '<button class="orders-sort-btn" type="button" aria-label="Sort customers" title="Sort customers" onclick="window._sortCustomers()"><i class="ph ph-arrows-down-up"></i></button>' +
+        '<button class="orders-filter-btn" type="button" aria-label="Filter customers" title="Filter customers" onclick="window._setCustomersFilter(\'all\')"><i class="ph ph-funnel-simple"></i></button>' +
+      '</div>' +
+      '<div class="orders-tabs returns-tabs" id="customers-tabs"></div>' +
       '<div id="customers-table-wrap"><div class="empty-state"><div class="empty-state-text">Loading customers...</div></div></div>';
 
     ordersRef.orderBy('createdAt', 'desc').limit(500).get().then(function(ords) {
@@ -39,10 +45,8 @@
       ords.docs.forEach(function(d) {
         var o = Object.assign({ id: d.id }, d.data());
         orderList.push(o);
-
         var email = (o.customerEmail || '').toLowerCase().trim();
         if (!email) return;
-
         if (!customerMap[email]) {
           customerMap[email] = {
             name: o.customerName || 'Guest',
@@ -57,16 +61,13 @@
             status: 'active'
           };
         }
-
         var c = customerMap[email];
         c.orders++;
         c.spent += (o.total || o.subtotal || 0);
         c.orderIds.push(o.id);
-
         if (o.customerName && o.customerName !== 'Guest') c.name = o.customerName;
         if (o.customerPhone) c.phone = o.customerPhone;
         if (o.shippingAddress && o.shippingAddress.address) c.shippingAddress = o.shippingAddress;
-
         var orderDate = o.createdAt ? (o.createdAt.toDate ? o.createdAt.toDate() : new Date(o.createdAt)) : null;
         if (orderDate) {
           if (!c.lastOrder || orderDate > c.lastOrder) c.lastOrder = orderDate;
@@ -74,116 +75,98 @@
         }
       });
 
-      // Store full order list for detail view
       window._allOrdersData = orderList;
-
-      window._customersData = Object.values(customerMap).sort(function(a, b) {
-        return b.spent - a.spent;
-      });
-
-      // Stats
+      window._customersData = Object.values(customerMap);
       var totalCustomers = window._customersData.length;
       var totalRevenue = window._customersData.reduce(function(s, c) { return s + c.spent; }, 0);
       var repeatCustomers = window._customersData.filter(function(c) { return c.orders > 1; }).length;
-
       var statsEl = safeEl('customers-stats');
       if (statsEl) {
         statsEl.innerHTML =
           '<div class="dash-stat-grid" style="margin-bottom:0;">' +
-            '<div class="dash-stat-card">' +
-              '<div class="dash-stat-label">Total Customers</div>' +
-              '<div class="dash-stat-value">' + totalCustomers + '</div>' +
-            '</div>' +
-            '<div class="dash-stat-card">' +
-              '<div class="dash-stat-label">Total Revenue</div>' +
-              '<div class="dash-stat-value">' + fmt(totalRevenue) + '</div>' +
-            '</div>' +
-            '<div class="dash-stat-card">' +
-              '<div class="dash-stat-label">Repeat Customers</div>' +
-              '<div class="dash-stat-value">' + repeatCustomers + '</div>' +
-            '</div>' +
+            '<div class="dash-stat-card"><div class="dash-stat-label">Total Customers</div><div class="dash-stat-value">' + totalCustomers + '</div></div>' +
+            '<div class="dash-stat-card"><div class="dash-stat-label">Total Revenue</div><div class="dash-stat-value">' + fmt(totalRevenue) + '</div></div>' +
+            '<div class="dash-stat-card"><div class="dash-stat-label">Repeat Customers</div><div class="dash-stat-value">' + repeatCustomers + '</div></div>' +
           '</div>';
       }
-
+      renderCustomerTabs();
       renderCustomersTable(window._customersData);
     }).catch(function(e) {
       console.error('[CUSTOMERS_TAB]', e);
       var wrap = safeEl('customers-table-wrap');
-      if (wrap) wrap.innerHTML = '<div class="orders-empty-state">' +
-        '<div class="orders-empty-icon"><i class="ph-light ph-users"></i></div>' +
-        '<div class="orders-empty-title">Could not load customers</div>' +
-        '<div class="orders-empty-sub">Check your connection and try again.</div>' +
-        '<button class="btn btn-sm btn-ghost" style="margin-top:8px;" onclick="window._renderCustomersTab()">Retry</button>' +
-      '</div>';
+      if (wrap) wrap.innerHTML = '<div class="orders-empty-state"><div class="orders-empty-icon"><i class="ph-light ph-users"></i></div><div class="orders-empty-title">Could not load customers</div><div class="orders-empty-sub">Check your connection and try again.</div><button class="btn btn-sm btn-ghost" style="margin-top:8px;" onclick="window._renderCustomersTab()">Retry</button></div>';
     });
   };
 
+  var CUSTOMER_TABS = { all: 'All', new: 'New', repeat: 'Repeat' };
+
+  function renderCustomerTabs() {
+    var tabsEl = safeEl('customers-tabs');
+    if (!tabsEl) return;
+    tabsEl.innerHTML = Object.keys(CUSTOMER_TABS).map(function(t) {
+      return '<button class="orders-tab' + (customerFilter === t ? ' active' : '') + '" onclick="window._setCustomersFilter(\'' + t + '\')">' + CUSTOMER_TABS[t] + '</button>';
+    }).join('');
+  }
+
+  window._setCustomersFilter = function(filter) {
+    customerFilter = filter;
+    renderCustomerTabs();
+    if (window._customersData) renderCustomersTable(window._customersData);
+  };
+
+  window._searchCustomers = function(value) {
+    customerSearchQuery = String(value || '').trim().toLowerCase();
+    if (window._customersData) renderCustomersTable(window._customersData);
+    var input = safeEl('customer-search');
+    if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+  };
+
+  window._sortCustomers = function() {
+    customerSort = customerSort === 'spent' ? 'name' : 'spent';
+    if (window._customersData) renderCustomersTable(window._customersData);
+  };
+
   /* ─────────────────────────────────────────────────────────
-     RENDER TABLE
+     RENDER CUSTOMER LIST
   ───────────────────────────────────────────────────────── */
   function renderCustomersTable(customers) {
-    var searchEl = safeEl('customer-search');
-    var search   = searchEl ? (searchEl.value || '').toLowerCase() : '';
-    var filtered = search
-      ? customers.filter(function(c) {
-          return (c.name + c.email + c.phone).toLowerCase().indexOf(search) !== -1;
-        })
-      : customers;
+    var filtered = customers.filter(function(c) {
+      if (customerFilter === 'new' && c.orders > 1) return false;
+      if (customerFilter === 'repeat' && c.orders <= 1) return false;
+      if (!customerSearchQuery) return true;
+      return [c.name, c.email, c.phone].join(' ').toLowerCase().indexOf(customerSearchQuery) !== -1;
+    });
+    filtered.sort(function(a, b) {
+      return customerSort === 'name'
+        ? a.name.localeCompare(b.name)
+        : b.spent - a.spent;
+    });
 
     var wrap = safeEl('customers-table-wrap');
     if (!wrap) return;
-
-    if (customers.length === 0) {
-      wrap.innerHTML = '<div class="orders-empty-state">' +
-        '<div class="orders-empty-icon"><i class="ph-light ph-users"></i></div>' +
-        '<div class="orders-empty-title">No customers yet</div>' +
-        '<div class="orders-empty-sub">Customers will appear here once orders start coming in.</div>' +
-      '</div>';
+    if (!customers.length || !filtered.length) {
+      var emptyTitle = !customers.length ? 'No customers yet' : 'No customers found';
+      var emptySub = !customers.length ? 'Customers will appear here once orders start coming in.' : 'Try another search or customer filter.';
+      wrap.innerHTML = '<div class="orders-empty-state"><div class="orders-empty-icon"><i class="ph-light ph-users"></i></div><div class="orders-empty-title">' + emptyTitle + '</div><div class="orders-empty-sub">' + emptySub + '</div></div>';
       return;
     }
 
-    if (filtered.length === 0) {
-      wrap.innerHTML = '<div class="orders-empty-state">' +
-        '<div class="orders-empty-icon"><i class="ph-light ph-magnifying-glass"></i></div>' +
-        '<div class="orders-empty-title">No matches</div>' +
-        '<div class="orders-empty-sub">Try a different search term.</div>' +
+    wrap.innerHTML = '<div class="orders-list">' + filtered.map(function(c) {
+      var repeat = c.orders > 1;
+      return '<div class="order-row customer-row" onclick="window._openCustomerDetail(\'' + esc(c.email) + '\')">' +
+        '<div class="order-row-main">' +
+          '<div class="order-row-top"><span class="order-row-number">' + esc(c.name || 'Guest') + '</span></div>' +
+          '<div class="order-row-badges">' +
+            '<span class="badge ' + (repeat ? 'badge-paid' : 'badge-muted') + '">' + (repeat ? 'Repeat customer' : 'New customer') + '</span>' +
+          '</div>' +
+        '</div>' +
       '</div>';
-      return;
-    }
-
-    wrap.innerHTML =
-      '<div class="table-wrap"><table class="data-table">' +
-      '<thead><tr>' +
-        '<th>Customer</th>' +
-        '<th>Email</th>' +
-        '<th>Phone</th>' +
-        '<th>Orders</th>' +
-        '<th>Total Spent</th>' +
-        '<th>Last Order</th>' +
-        '<th></th>' +
-      '</tr></thead>' +
-      '<tbody>' +
-      filtered.map(function(c) {
-        var isRepeat = c.orders > 1;
-        return '<tr onclick="window._openCustomerDetail(\'' + esc(c.email) + '\')" style="cursor:pointer;">' +
-          '<td style="font-weight:500;">' +
-            esc(c.name) +
-            (isRepeat ? ' <span class="badge badge-paid" style="font-size:8px;margin-left:4px;">Repeat</span>' : '') +
-          '</td>' +
-          '<td class="cell-muted">' + esc(c.email) + '</td>' +
-          '<td class="cell-muted">' + esc(c.phone || '-') + '</td>' +
-          '<td>' + c.orders + '</td>' +
-          '<td style="font-weight:400;">' + fmt(c.spent) + '</td>' +
-          '<td class="cell-muted">' + fmtDate(c.lastOrder) + '</td>' +
-          '<td onclick="event.stopPropagation()">' +
-            '<button class="btn btn-xs btn-ghost" onclick="window._openCustomerDetail(\'' + esc(c.email) + '\')">View</button>' +
-          '</td>' +
-        '</tr>';
-      }).join('') +
-      '</tbody></table></div>';
+    }).join('') + '</div>';
   }
 
   window._filterCustomers = function() {
+    var input = safeEl('customer-search');
+    customerSearchQuery = input ? String(input.value || '').trim().toLowerCase() : '';
     if (window._customersData) renderCustomersTable(window._customersData);
   };
 
