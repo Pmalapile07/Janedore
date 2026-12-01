@@ -22,6 +22,7 @@
   var role = '';
   var myVendorId = null;
   var filter = 'open';
+  var searchQuery = '';
   var openId = null;
 
   var STATUS = {
@@ -87,16 +88,28 @@
     exchanges.forEach(function (x) { counts[OPEN.indexOf(x.status) !== -1 ? 'open' : 'done']++; });
     var shown = exchanges.filter(function (x) {
       var isOpen = OPEN.indexOf(x.status) !== -1;
-      return filter === 'all' || (filter === 'open' ? isOpen : !isOpen);
+      if (!(filter === 'all' || (filter === 'open' ? isOpen : !isOpen))) return false;
+      if (!searchQuery) return true;
+      var haystack = [x.exchangeNumber, x.orderNumber, x.customerName, x.customerEmail]
+        .concat((x.items || []).map(function (i) { return (i.name || '') + ' ' + (i.brand || ''); }))
+        .join(' ').toLowerCase();
+      return haystack.indexOf(searchQuery) !== -1;
     });
     var tabs = [['open', 'Open'], ['done', 'Completed'], ['all', 'All']].map(function (t) {
       return '<button class="reports-filter' + (filter === t[0] ? ' active' : '') + '" onclick="window._setExchangesFilter(\'' + t[0] + '\')">' + t[1] + ' <span>' + counts[t[0]] + '</span></button>';
     }).join('');
     var list = shown.length ? shown.map(card).join('') :
-      '<div class="empty-state"><div class="empty-state-text">' + (filter === 'open'
+      '<div class="empty-state"><div class="empty-state-text">' + (searchQuery ? 'No exchanges match your search.' : filter === 'open'
         ? 'No open exchanges. When a customer asks to exchange an item, it shows up here and in your email.' : 'Nothing here yet.') + '</div></div>';
     mc.innerHTML = '<div class="reports-page returns-admin exchanges-admin">' +
       (role === 'VENDOR' ? '<div class="return-help">Confirm that you can supply the size or colour each customer wants, or dispute it. Janedore makes the final decision. Once approved, mark the original item received when it reaches you, then send the new one and add its tracking.</div>' : '') +
+      '<div class="orders-search-row">' +
+        '<div class="orders-search-wrap"><i class="ph ph-magnifying-glass"></i>' +
+          '<input class="orders-search-input" id="exchange-search" placeholder="Search exchanges" value="' + esc(searchQuery) + '" oninput="window._searchExchanges(this.value)">' +
+        '</div>' +
+        '<button class="orders-sort-btn" type="button" aria-label="Sort exchanges" title="Sort exchanges" onclick="window._sortExchanges()"><i class="ph ph-arrows-down-up"></i></button>' +
+        '<button class="orders-filter-btn" type="button" aria-label="Filter exchanges" title="Filter exchanges" onclick="window._setExchangesFilter(\'all\')"><i class="ph ph-funnel-simple"></i></button>' +
+      '</div>' +
       '<div class="reports-filters">' + tabs + '</div>' + list + '</div>';
   }
 
@@ -208,6 +221,13 @@
   }
 
   window._setExchangesFilter = function (f) { filter = f; draw(); };
+  window._searchExchanges = function (value) {
+    searchQuery = String(value || '').trim().toLowerCase();
+    draw();
+    var input = safeEl('exchange-search');
+    if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+  };
+  window._sortExchanges = function () { exchanges.reverse(); draw(); };
   window._toggleExchange = function (id) { openId = openId === id ? null : id; draw(); };
 
   var CONFIRM = {
