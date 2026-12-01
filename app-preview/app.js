@@ -3210,7 +3210,8 @@ async function appQRStartCamera() {
     appQRReader = appQRReader || new window.ZXingBrowser.BrowserMultiFormatReader();
     appQRScanActive = true;
     status.textContent = 'Point your camera at a brand QR code or product barcode.';
-    const controls = await appQRReader.decodeFromVideoDevice(undefined, video, (decoded, error) => {
+    const controls = await appQRReader.decodeFromVideoDevice(undefined, video, (decoded, error, controls) => {
+      if (controls && !appQRReaderControls) appQRReaderControls = controls;
       if (!appQRScanActive || requestId !== appQRCameraRequest) return;
       if (decoded) {
         const rawFormat = decoded.getBarcodeFormat ? decoded.getBarcodeFormat() : null;
