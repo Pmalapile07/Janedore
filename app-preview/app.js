@@ -3213,9 +3213,10 @@ async function appQRStartCamera() {
     const controls = await appQRReader.decodeFromVideoDevice(undefined, video, (decoded, error) => {
       if (!appQRScanActive || requestId !== appQRCameraRequest) return;
       if (decoded) {
-        const format = String(decoded.getBarcodeFormat ? decoded.getBarcodeFormat() : '');
+        const rawFormat = decoded.getBarcodeFormat ? decoded.getBarcodeFormat() : null;
+        const isQrCode = !!(window.ZXingBrowser.BarcodeFormat && rawFormat === window.ZXingBrowser.BarcodeFormat.QR_CODE);
         const text = decoded.getText ? decoded.getText() : '';
-        appQRShowResult(text, format === 'QR_CODE' ? 'QR_CODE' : format);
+        appQRShowResult(text, isQrCode ? 'QR_CODE' : String(rawFormat || 'BARCODE'));
       }
     });
     if (requestId !== appQRCameraRequest || document.getElementById('app-qr-scan-view')?.hidden) {
