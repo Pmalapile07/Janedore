@@ -240,10 +240,18 @@
   window._searchReturns = function (value) { searchQuery = String(value || '').trim().toLowerCase(); draw(); var input = safeEl('return-search'); if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); } };
   window._sortReturns = function () { returns.reverse(); draw(); };
   window._exportReturns = function () {
-    var rows = [['Return','Order','Customer','Email','Status','Date']].concat(returns.map(function (r) { return [r.returnNumber || '', r.orderNumber || '', r.customerName || '', r.customerEmail || '', STATUS[r.status] ? STATUS[r.status][0] : r.status, r.createdAt || '']; }));
-    var csv = rows.map(function (row) { return row.map(function (v) { return '\"' + String(v == null ? '' : v).replace(/\"/g, '\"\"') + '\"'; }).join(','); }).join('\\r\\n');
+    var rows = [['Return','Order','Customer','Email','Status','Date']].concat(returns.map(function (r) {
+      return [r.returnNumber || '', r.orderNumber || '', r.customerName || '', r.customerEmail || '', STATUS[r.status] ? STATUS[r.status][0] : r.status, r.createdAt || ''];
+    }));
+    var csv = rows.map(function (row) {
+      return row.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\r\n');
     var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    var link = document.createElement('a'); link.href = url; link.download = 'janedore-returns.csv'; link.click(); URL.revokeObjectURL(url);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'janedore-returns.csv';
+    link.click();
+    URL.revokeObjectURL(url);
   };
   window._toggleReturn = function (id) { openId = openId === id ? null : id; draw(); };
 
