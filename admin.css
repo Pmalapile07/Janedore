@@ -146,6 +146,7 @@ input, select, textarea { font-size:16px !important; }
    padding (below) so the edge icons (Home/More) and Search/Jai show
    the same breathing room around their selected circle. */
 .bnav-search-btn,.bnav-jai-btn{position:relative;pointer-events:all;flex-shrink:0;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:0.5px solid var(--border);box-shadow:var(--shadow-nav);font-size:21px;color:var(--text2);cursor:pointer;transition:background var(--duration-fast);}
+.bnav-jai-btn i{font-size:21px;line-height:1;}
 .bnav-search-btn:active,.bnav-jai-btn:active{background:var(--surface2);}
 .bnav-search-btn.active{color:var(--text);}
 .bnav-search-btn.active::before,.bnav-jai-btn.active::before{content:'';position:absolute;inset:3px;border-radius:50%;background:rgba(0,0,0,0.1);}
