@@ -74,10 +74,20 @@
 
     <div class="sidebar-section-label">Products</div>
     <button class="sidebar-btn" data-tab="products" onclick="switchTab('products')"><span class="sidebar-icon"><i class="ph-light ph-barcode"></i></span>Products</button>
+    <div class="sidebar-subnav">
+      <button class="sidebar-sub-btn" onclick="switchTab('categories')">Categories</button>
+      <button class="sidebar-sub-btn" onclick="switchTab('collections')">Collections</button>
+      <button class="sidebar-sub-btn" onclick="window._showToast('Inventory isn\\'t available yet')">Inventory</button>
+      <button class="sidebar-sub-btn" onclick="window._showToast('Purchase orders isn\\'t available yet')">Purchase orders</button>
+      <button class="sidebar-sub-btn" onclick="window._showToast('Gift cards isn\\'t available yet')">Gift cards</button>
+    </div>
     <button class="sidebar-btn" data-tab="reviews" onclick="switchTab('reviews')"><span class="sidebar-icon"><i class="ph-light ph-star"></i></span>Reviews</button>
 
     <div class="sidebar-section-label">Customers</div>
     <button class="sidebar-btn" data-tab="customers" onclick="switchTab('customers')"><span class="sidebar-icon"><i class="ph-light ph-folder-simple-user"></i></span>Customers</button>
+    <div class="sidebar-subnav">
+      <button class="sidebar-sub-btn" onclick="window._showToast('Segments isn\\'t available yet')">Segments</button>
+    </div>
     <button class="sidebar-btn" data-tab="messages" onclick="switchTab('messages')"><span class="sidebar-icon"><i class="ph-light ph-chat"></i></span>Inbox</button>
     <button class="sidebar-btn" id="reports-tab-btn" data-tab="reports" onclick="switchTab('reports')" style="display:none;"><span class="sidebar-icon"><i class="ph-light ph-flag"></i></span>Reports</button>
 
@@ -97,6 +107,9 @@
     <button class="sidebar-btn" id="online-store-tab-btn" data-tab="onlineStore" onclick="switchTab('onlineStore')" style="display:none;"><span class="sidebar-icon"><i class="ph-light ph-storefront"></i></span>Online Store</button>
 
     <button class="sidebar-btn" data-tab="analytics" onclick="switchTab('analytics')"><span class="sidebar-icon"><i class="ph-light ph-chart-bar"></i></span>Analytics</button>
+    <div class="sidebar-subnav">
+      <button class="sidebar-sub-btn" onclick="window._showToast('Live View isn\\'t available yet')">Live view</button>
+    </div>
     <button class="sidebar-btn" id="settings-tab-btn" data-tab="settings" onclick="switchTab('settings')" style="display:none;"><span class="sidebar-icon"><i class="ph-light ph-gear"></i></span>Settings</button>
     <button class="sidebar-btn" id="seo-tab-btn" data-tab="seo" onclick="switchTab('seo')" style="display:none;"><span class="sidebar-icon"><i class="ph-light ph-magnifying-glass"></i></span>SEO</button>
 
