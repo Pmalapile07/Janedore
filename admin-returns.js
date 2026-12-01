@@ -65,7 +65,7 @@
     if (actions) actions.innerHTML =
       '<button class="orders-create-btn" onclick="window._renderReturnsTab()" aria-label="Refresh returns" title="Refresh returns"><i class="ph ph-arrows-clockwise"></i></button>' +
       '<button class="orders-actions-btn" onclick="window._exportReturns()" aria-label="Export returns" title="Export returns"><i class="ph ph-download-simple"></i></button>';
-    mc.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:16px;">Loading...</div>';
+    mc.innerHTML = '';
     api('/api/admin/returns').then(function (data) {
       returns = data.returns || [];
       role = data.role || '';
