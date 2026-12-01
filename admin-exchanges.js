@@ -72,14 +72,15 @@
   window._renderExchangesTab = function () {
     var mc = safeEl('main-content');
     if (!mc) return;
-    mc.innerHTML = '';
+    draw(true);
     api('/api/admin/exchanges').then(function (data) {
       exchanges = data.exchanges || [];
       role = data.role || '';
       myVendorId = data.vendorId || null;
       draw();
     }).catch(function (e) {
-      mc.innerHTML = '<div class="empty-state"><div class="empty-state-text">Could not load exchanges: ' + esc(e.message) + '</div></div>';
+      var list = mc.querySelector('.exchanges-list');
+      if (list) list.innerHTML = '<div class="empty-state"><div class="empty-state-text">Could not load exchanges: ' + esc(e.message) + '</div></div>';
     });
   };
 
@@ -89,7 +90,7 @@
       .map(function (i) { return { id: i.vendorId, brand: i.brand || 'JANEDORE' }; });
   }
 
-  function draw() {
+  function draw(isLoading) {
     var mc = safeEl('main-content');
     if (!mc || window._currentTab !== 'exchanges') return;
     var shown = exchanges.filter(function (x) {
@@ -103,7 +104,7 @@
     var tabs = EXCHANGE_TABS.map(function (t) {
       return '<button class="orders-tab' + (filter === t[0] ? ' active' : '') + '" onclick="window._setExchangesFilter(\\'' + t[0] + '\\')">' + t[1] + '</button>';
     }).join('');
-    var list = shown.length ? shown.map(card).join('') :
+    var list = isLoading ? '<div class="empty-state"><div class="empty-state-text">Loading exchanges...</div></div>' : shown.length ? shown.map(card).join('') :
       '<div class="empty-state"><div class="empty-state-text">' +
         (searchQuery ? 'No exchanges match your search.' : filter === 'all' ? 'No exchange requests yet.' : 'No ' + (EXCHANGE_TABS.filter(function (t) { return t[0] === filter; })[0] || ['', 'matching'])[1].toLowerCase() + ' exchanges.') +
       '</div></div>';
@@ -116,7 +117,7 @@
         '<button class="orders-sort-btn" type="button" aria-label="Sort exchanges" title="Sort exchanges" onclick="window._sortExchanges()"><i class="ph ph-arrows-down-up"></i></button>' +
         '<button class="orders-filter-btn" type="button" aria-label="Filter exchanges" title="Filter exchanges" onclick="window._setExchangesFilter(\'all\')"><i class="ph ph-funnel-simple"></i></button>' +
       '</div>' +
-      '<div class="orders-tabs returns-tabs">' + tabs + '</div>' + list + '</div>';
+      '<div class="orders-tabs returns-tabs">' + tabs + '</div>' + '<div class="exchanges-list">' + list + '</div></div>';
   }
 
   function section(title, html) {
