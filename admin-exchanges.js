@@ -95,7 +95,7 @@
     var list = shown.length ? shown.map(card).join('') :
       '<div class="empty-state"><div class="empty-state-text">' + (filter === 'open'
         ? 'No open exchanges. When a customer asks to exchange an item, it shows up here and in your email.' : 'Nothing here yet.') + '</div></div>';
-    mc.innerHTML = '<div class="reports-page returns-admin">' +
+    mc.innerHTML = '<div class="reports-page returns-admin exchanges-admin">' +
       (role === 'VENDOR' ? '<div class="return-help">Confirm that you can supply the size or colour each customer wants, or dispute it. Janedore makes the final decision. Once approved, mark the original item received when it reaches you, then send the new one and add its tracking.</div>' : '') +
       '<div class="reports-filters">' + tabs + '</div>' + list + '</div>';
   }
