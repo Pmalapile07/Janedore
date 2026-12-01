@@ -131,16 +131,31 @@ input, select, textarea { font-size:16px !important; }
 #main-content{padding:var(--space-4) var(--space-4) 0;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));max-width:880px;margin:0 auto;}
 
 /* ── BOTTOM NAV ────────────────────────────────────────────────────────────── */
-/* One fixed, glassmorphic six-item navigation bar, with icon labels. */
-#bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:600;display:flex;align-items:center;justify-content:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0));pointer-events:none;}
-.bottom-nav-pill{pointer-events:all;width:100%;max-width:460px;min-width:0;background:rgba(255,255,255,0.72);-webkit-backdrop-filter:blur(22px) saturate(1.65);backdrop-filter:blur(22px) saturate(1.65);border:0.5px solid rgba(255,255,255,0.86);border-radius:22px;padding:4px;display:flex;align-items:stretch;justify-content:space-between;gap:2px;box-shadow:0 4px 18px rgba(0,0,0,0.12),inset 0 0.5px 0 rgba(255,255,255,0.95);}
-.bnav-btn{position:relative;pointer-events:all;flex:1 1 0;min-width:0;height:54px;padding:5px 1px 4px;border:0;border-radius:15px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted2);font-family:var(--font);font-size:18px;cursor:pointer;transition:background var(--duration-fast),color var(--duration-fast);}
-.bnav-btn i{line-height:1;font-size:19px;flex:0 0 auto;}
-.bnav-label{display:block;font-size:9px;line-height:1.1;font-weight:500;letter-spacing:-.01em;white-space:nowrap;}
-.bnav-btn:active{background:rgba(0,0,0,0.06);}
-.bnav-btn.active{background:rgba(255,255,255,0.58);border:0.5px solid rgba(255,255,255,0.78);box-shadow:inset 0 1px 3px rgba(255,255,255,0.7),0 1px 4px rgba(0,0,0,0.06);color:var(--text);}
-.bnav-search-btn.active,.bnav-jai-btn.active{color:var(--text);}
-.bnav-badge{position:absolute;top:3px;right:calc(50% - 17px);background:#e53935;color:#fff;font-size:8px;font-weight:700;min-width:14px;height:14px;border-radius:var(--space-2);display:none;align-items:center;justify-content:center;padding:0 3px;border:1.5px solid #fff;}
+/* Three separate floating chips, Shopify-style: a lone search button,
+   a center pill of the four main tabs, and a lone Jai button — all on
+   a white background instead of the old single dark pill. */
+/* z-index above both the More sheet (301) and the search overlay
+   (500) — those now run full-screen behind it rather than leaving a
+   gap, so the nav has to float on top to stay visible/tappable over
+   either. */
+#bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:600;display:flex;align-items:center;justify-content:center;gap:var(--space-3);padding:var(--space-2) var(--space-4);padding-bottom:calc(var(--space-2) + env(safe-area-inset-bottom,0));pointer-events:none;}
+/* Search/Jai already have their own always-on white circle (border +
+   shadow), unlike the pill tabs below which have none until active —
+   so "selected" here is a ::before overlay rather than swapping the
+   button's own background directly. inset matches the pill's own
+   padding (below) so the edge icons (Home/More) and Search/Jai show
+   the same breathing room around their selected circle. */
+.bnav-search-btn,.bnav-jai-btn{position:relative;pointer-events:all;flex-shrink:0;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.68);-webkit-backdrop-filter:blur(22px) saturate(1.65);backdrop-filter:blur(22px) saturate(1.65);border:0.5px solid rgba(255,255,255,0.82);box-shadow:0 4px 18px rgba(0,0,0,0.12),inset 0 0.5px 0 rgba(255,255,255,0.95);font-size:21px;color:var(--text2);cursor:pointer;transition:background var(--duration-fast);}
+.bnav-jai-btn i{font-size:21px;line-height:1;}
+.bnav-search-btn:active,.bnav-jai-btn:active{background:var(--surface2);}
+.bnav-search-btn.active{color:var(--text);}
+.bnav-search-btn.active::before,.bnav-jai-btn.active::before{content:'';position:absolute;inset:3px;border-radius:50%;background:rgba(255,255,255,0.42);border:0.5px solid rgba(255,255,255,0.72);box-shadow:inset 0 1px 3px rgba(255,255,255,0.55),0 1px 4px rgba(0,0,0,0.06);}
+.bottom-nav-pill{pointer-events:all;background:rgba(255,255,255,0.68);-webkit-backdrop-filter:blur(22px) saturate(1.65);backdrop-filter:blur(22px) saturate(1.65);border:0.5px solid rgba(255,255,255,0.82);border-radius:27px;padding:3px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 18px rgba(0,0,0,0.12),inset 0 0.5px 0 rgba(255,255,255,0.95);}
+.bnav-btn{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:none;border:none;cursor:pointer;transition:background var(--duration-fast),color var(--duration-fast);position:relative;font-size:21px;color:var(--muted2);}
+.bnav-btn i{line-height:1;}
+.bnav-btn:active{background:rgba(0,0,0,0.1);}
+.bnav-btn.active{background:rgba(255,255,255,0.52);border:0.5px solid rgba(255,255,255,0.72);box-shadow:inset 0 1px 3px rgba(255,255,255,0.65),0 1px 4px rgba(0,0,0,0.06);color:var(--text);}
+.bnav-badge{position:absolute;top:2px;right:2px;background:#e53935;color:#fff;font-size:8px;font-weight:700;min-width:14px;height:14px;border-radius:var(--space-2);display:none;align-items:center;justify-content:center;padding:0 3px;border:1.5px solid #fff;}
 
 /* ── ADMIN SEARCH ──────────────────────────────────────────────────────────── */
 /* Full-screen overlay opened from the bottom nav's search button —
