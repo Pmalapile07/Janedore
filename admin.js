@@ -400,7 +400,7 @@
         icon.classList.toggle('ph-bold', !isActive);
       }
     });
-    var moreBtn = document.querySelector('.bottom-nav-pill .bnav-btn:not([data-tab])');
+    var moreBtn = document.querySelector('.bnav-menu-btn');
     if (moreBtn) moreBtn.classList.toggle('active', which === 'more');
     var searchBtn = document.querySelector('.bnav-search-btn');
     if (searchBtn) searchBtn.classList.toggle('active', which === 'search');
