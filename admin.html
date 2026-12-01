@@ -137,7 +137,7 @@
       <button class="bnav-btn" data-tab="products" onclick="switchTab('products')" aria-label="Products"><i class="ph-bold ph-tag" style="display:inline-block;transform:scaleX(-1);"></i></button>
       <button class="bnav-btn" onclick="openMoreMenu()" aria-label="More"><i class="ph-bold ph-list"></i><span class="bnav-badge" id="bnav-msg-badge"></span></button>
     </div>
-    <button class="bnav-jai-btn" onclick="window._showToast('Jai is coming soon')" aria-label="Jai"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -11 512 512" role="img" aria-label="JAI robotic cat icon" width="36" height="36"><g fill="none" stroke="#000" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M100 190 V70 L200 140 Q256 128 312 140 L412 70 V350 Q412 420 342 420 H170 Q100 420 100 350 Z"/><path d="M256 342 V366"/><path d="M222 366 Q239 388 256 366 Q273 388 290 366"/><path d="M30 285 L100 297"/><path d="M30 335 L100 323"/><path d="M482 285 L412 297"/><path d="M482 335 L412 323"/></g><rect x="148" y="222" width="84" height="64" rx="16" fill="#000"/><rect x="280" y="222" width="84" height="64" rx="16" fill="#000"/><circle cx="190" cy="254" r="12" fill="#fff"/><circle cx="322" cy="254" r="12" fill="#fff"/><path d="M234 318 H278 L256 344 Z" fill="#000"/><circle cx="136" cy="382" r="7" fill="#000"/><circle cx="376" cy="382" r="7" fill="#000"/></svg></button>
+    <button class="bnav-jai-btn" data-tab="messages" onclick="switchTab('messages')" aria-label="Inbox"><i class="ph ph-chat"></i><span class="bnav-badge" id="bnav-msg-badge"></span></button>
   </div>
 
   <div id="admin-search-overlay">
@@ -195,7 +195,7 @@
       <button class="more-menu-subitem" onclick="closeMoreMenu();window._showToast('Segments isn\'t available yet')">Segments</button>
     </div>
 
-    <button class="more-menu-item" data-tab="messages" onclick="closeMoreMenu();switchTab('messages')"><div class="more-menu-icon"><i class="ph-bold ph-chat"></i></div><div style="flex:1"><div class="more-menu-item-label">Inbox</div></div><span class="bnav-badge" id="more-msg-badge" style="position:static;border:none;margin-right:2px;"></span><span class="more-menu-arrow"><i class="ph-bold ph-caret-right"></i></span></button>
+
     <button class="more-menu-item" data-tab="applications" id="applications-more-item" onclick="closeMoreMenu();switchTab('applications')" style="display:none;"><div class="more-menu-icon"><i class="ph-bold ph-file-text"></i></div><div style="flex:1"><div class="more-menu-item-label">Applications</div></div><span class="more-menu-arrow"><i class="ph-bold ph-caret-right"></i></span></button>
     <button class="more-menu-item" data-tab="vendorRequests" id="vendor-requests-more-item" onclick="closeMoreMenu();switchTab('vendorRequests')" style="display:none;"><div class="more-menu-icon"><i class="ph-bold ph-storefront"></i></div><div style="flex:1"><div class="more-menu-item-label">Vendor Requests</div></div><span class="more-menu-arrow"><i class="ph-bold ph-caret-right"></i></span></button>
     <button class="more-menu-item" data-tab="reports" id="reports-more-item" onclick="closeMoreMenu();switchTab('reports')" style="display:none;"><div class="more-menu-icon"><i class="ph-bold ph-flag"></i></div><div style="flex:1"><div class="more-menu-item-label">Reports</div></div><span class="more-menu-arrow"><i class="ph-bold ph-caret-right"></i></span></button>
