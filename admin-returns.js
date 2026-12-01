@@ -100,8 +100,8 @@
     var counts = {};
     RETURN_TABS.forEach(function (t) { counts[t[0]] = 0; });
     returns.forEach(function (r) {
-      var key = STATUS[r.status] ? r.status : 'all';
-      if (counts[key] !== undefined) counts[key]++;
+      var key = STATUS[r.status] ? r.status : null;
+      if (key && counts[key] !== undefined) counts[key]++;
       counts.all++;
     });
 
@@ -116,7 +116,7 @@
     });
 
     var tabs = RETURN_TABS.map(function (t) {
-      return '<button class="orders-tab' + (filter === t[0] ? ' active' : '') + '" onclick="window._setReturnsFilter(\\'' + t[0] + '\\')">' +
+      return '<button class="orders-tab' + (filter === t[0] ? ' active' : '') + '" onclick="window._setReturnsFilter(\'' + t[0] + '\')">' +
         t[1] + ' <span>' + counts[t[0]] + '</span></button>';
     }).join('');
 
@@ -132,7 +132,7 @@
           '<input class="orders-search-input" id="return-search" placeholder="Search returns" value="' + esc(searchQuery) + '" oninput="window._searchReturns(this.value)">' +
         '</div>' +
         '<button class="orders-sort-btn" type="button" aria-label="Sort returns" title="Sort returns" onclick="window._sortReturns()"><i class="ph ph-arrows-down-up"></i></button>' +
-        '<button class="orders-filter-btn" type="button" aria-label="Filter returns" title="Filter returns" onclick="window._setReturnsFilter(\\'all\\')"><i class="ph ph-funnel-simple"></i></button>' +
+        '<button class="orders-filter-btn" type="button" aria-label="Filter returns" title="Filter returns" onclick="window._setReturnsFilter(\'all\')"><i class="ph ph-funnel-simple"></i></button>' +
       '</div>' +
       '<div class="orders-tabs returns-tabs">' + tabs + '</div>' +
       '<div class="returns-list">' + list + '</div></div>';
@@ -236,7 +236,8 @@
     return body ? section('Your decision', body) : '';
   }
 
-  window._setReturnsFilter = function (f) { filter = f; draw(); };\n  window._searchReturns = function (value) { searchQuery = String(value || '').trim().toLowerCase(); draw(); var input = safeEl('return-search'); if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); } };\n  window._sortReturns = function () { returns.reverse(); draw(); };\n  window._exportReturns = function () {\n    var rows = [['Return','Order','Customer','Email','Status','Date']].concat(returns.map(function (r) { return [r.returnNumber || '', r.orderNumber || '', r.customerName || '', r.customerEmail || '', STATUS[r.status] ? STATUS[r.status][0] : r.status, r.createdAt || '']; }));\n    var csv = rows.map(function (row) { return row.map(function (v) { return '\"' + String(v == null ? '' : v).replace(/\"/g, '\"\"') + '\"'; }).join(','); }).join('\\r\\n');\n    var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));\n    var link = document.createElement('a'); link.href = url; link.download = 'janedore-returns.csv'; link.click(); URL.revokeObjectURL(url);\n  };
+  window._setReturnsFilter = function (f) { filter = f; draw(); };
+  window._searchReturns = function (value) { searchQuery = String(value || '').trim().toLowerCase(); draw(); var input = safeEl('return-search'); if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); } };\n  window._sortReturns = function () { returns.reverse(); draw(); };\n  window._exportReturns = function () {\n    var rows = [['Return','Order','Customer','Email','Status','Date']].concat(returns.map(function (r) { return [r.returnNumber || '', r.orderNumber || '', r.customerName || '', r.customerEmail || '', STATUS[r.status] ? STATUS[r.status][0] : r.status, r.createdAt || '']; }));\n    var csv = rows.map(function (row) { return row.map(function (v) { return '\"' + String(v == null ? '' : v).replace(/\"/g, '\"\"') + '\"'; }).join(','); }).join('\\r\\n');\n    var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));\n    var link = document.createElement('a'); link.href = url; link.download = 'janedore-returns.csv'; link.click(); URL.revokeObjectURL(url);\n  };
   window._toggleReturn = function (id) { openId = openId === id ? null : id; draw(); };
 
   var CONFIRM = {
