@@ -194,6 +194,7 @@
       '<div id="orders-toolbar-wrap"></div>' +
       '<div id="orders-table-wrap"></div>';
 
+    renderOrdersUI([], true);
     loadOrders();
   };
 
@@ -212,12 +213,6 @@
     }
 
     var wrap = safeEl('orders-table-wrap');
-    if (wrap) {
-      wrap.innerHTML =
-        '<div class="empty-state">' +
-          '<div class="empty-state-text">Loading orders...</div>' +
-        '</div>';
-    }
 
     function finishLoad(orders) {
       window._ordersData = orders;
@@ -367,7 +362,7 @@
 
   // ─── RENDER UI ───────────────────────────────────────────────
 
-  function renderOrdersUI(orders) {
+  function renderOrdersUI(orders, isLoading) {
     var toolbarWrap = safeEl('orders-toolbar-wrap');
     var tableWrap   = safeEl('orders-table-wrap');
     if (!toolbarWrap || !tableWrap) return;
@@ -423,7 +418,7 @@
       '<div class="orders-tabs" id="orders-tabs"></div>';
 
     renderOrderTabs();
-    renderOrdersTable(orders);
+    renderOrdersTable(orders, isLoading);
   }
 
   var ORDER_TAB_LABELS = {
@@ -484,7 +479,7 @@
 
   // ─── RENDER TABLE ────────────────────────────────────────────
 
-  function renderOrdersTable(orders) {
+  function renderOrdersTable(orders, isLoading) {
     var statusFilterEl  = safeEl('order-status-filter');
     var paymentFilterEl = safeEl('order-payment-filter');
     var searchEl        = safeEl('order-search');
@@ -526,6 +521,11 @@
 
     var wrap = safeEl('orders-table-wrap');
     if (!wrap) return;
+
+    if (isLoading) {
+      wrap.innerHTML = '<div class="empty-state"><div class="empty-state-text">Loading orders...</div></div>';
+      return;
+    }
 
     if (filtered.length === 0) {
       wrap.innerHTML = renderEmptyState();
