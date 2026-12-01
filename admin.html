@@ -171,9 +171,6 @@
       <button class="more-menu-subitem" onclick="closeMoreMenu();window._orderTab='abandoned';switchTab('orders')">Abandoned checkouts</button>
     </div>
 
-    <button class="more-menu-item" data-tab="returns" onclick="closeMoreMenu();switchTab('returns')"><div class="more-menu-icon"><i class="ph-bold ph-arrow-u-up-left"></i></div><div style="flex:1"><div class="more-menu-item-label">Returns</div></div><span class="more-menu-arrow"><i class="ph-bold ph-caret-right"></i></span></button>
-    <button class="more-menu-item" data-tab="exchanges" onclick="closeMoreMenu();switchTab('exchanges')"><div class="more-menu-icon"><i class="ph-bold ph-arrows-left-right"></i></div><div style="flex:1"><div class="more-menu-item-label">Exchanges</div></div><span class="more-menu-arrow"><i class="ph-bold ph-caret-right"></i></span></button>
-
     <div class="more-menu-item has-children" data-tab="products">
       <button class="more-menu-item-main" onclick="closeMoreMenu();switchTab('products')"><div class="more-menu-icon"><i class="ph-bold ph-tag"></i></div><div style="flex:1"><div class="more-menu-item-label">Products</div></div></button>
       <button class="more-menu-arrow-btn" onclick="toggleMoreAccordion('products', this)" aria-label="Expand Products"><span class="more-menu-arrow"><i class="ph-bold ph-caret-right"></i></span></button>
@@ -186,6 +183,9 @@
       <button class="more-menu-subitem" onclick="closeMoreMenu();window._showToast('Gift cards isn\'t available yet')">Gift cards</button>
       <button class="more-menu-subitem" onclick="closeMoreMenu();switchTab('vendors')">Brands</button>
     </div>
+
+    <button class="more-menu-item" data-tab="returns" onclick="closeMoreMenu();switchTab('returns')"><div class="more-menu-icon"><i class="ph-bold ph-arrow-u-up-left"></i></div><div style="flex:1"><div class="more-menu-item-label">Returns</div></div><span class="more-menu-arrow"><i class="ph-bold ph-caret-right"></i></span></button>
+    <button class="more-menu-item" data-tab="exchanges" onclick="closeMoreMenu();switchTab('exchanges')"><div class="more-menu-icon"><i class="ph-bold ph-arrows-left-right"></i></div><div style="flex:1"><div class="more-menu-item-label">Exchanges</div></div><span class="more-menu-arrow"><i class="ph-bold ph-caret-right"></i></span></button>
 
     <div class="more-menu-item has-children" data-tab="customers">
       <button class="more-menu-item-main" onclick="closeMoreMenu();switchTab('customers')"><div class="more-menu-icon"><i class="ph-fill ph-user-list"></i></div><div style="flex:1"><div class="more-menu-item-label">Customers</div></div></button>
