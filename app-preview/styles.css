@@ -388,9 +388,10 @@ body.app-product-open .app-product-content{padding-bottom:calc(110px + env(safe-
 .app-added-toast-close{position:relative;z-index:2;cursor:pointer}
 
 
-/* In the cart, place the main navigation directly above the sticky checkout panel. */
-body.app-cart-open .bottom-nav{display:grid!important;bottom:calc(112px + env(safe-area-inset-bottom,0px) + 8px)}
-body.app-cart-open .app-cart-view{padding-bottom:calc(208px + env(safe-area-inset-bottom,0px))}
+/* In the cart, keep the bottom navigation at the screen edge, below the sticky checkout panel. */
+body.app-cart-open .bottom-nav{display:grid!important;bottom:0;z-index:900}
+body.app-cart-open .app-cart-sticky-checkout{bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:950}
+body.app-cart-open .app-cart-view{padding-bottom:calc(182px + env(safe-area-inset-bottom,0px))}
 body.app-cart-open .app-cart-content{padding-bottom:28px}
 
 /* App bag progress mirrors the website's three compact header circles. */
