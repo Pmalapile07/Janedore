@@ -1335,7 +1335,7 @@ async function appShopLoadProducts() {
 }
 // Load the shared active product catalogue so each discovered brand can show its own products.
 appShopLoadProducts();
-function appOpenHomeCollection(category) {
+function appOpenHomeCollection(category, pushHistory = true) {
   appHomeSelectedCategory = category || 'all';
   const collectionName = document.getElementById('app-shop-collection-name');
   if (collectionName) {
@@ -1368,11 +1368,18 @@ function appOpenHomeCollection(category) {
   tabMemory.collectionScrollY = 0;
   appTabMemories.set(appActiveTab,tabMemory);
   appPersistScrollMemories();
+  if (pushHistory) {
+    history.pushState(
+      {appCollection:true, category:appHomeSelectedCategory},
+      '',
+      location.pathname + location.search + '#collection/' + encodeURIComponent(appHomeSelectedCategory)
+    );
+  }
   appShopLoadProducts();
   appShopRenderProducts();
   appRestoreScrollPosition(0);
 }
-document.getElementById('app-shop-collection-back')?.addEventListener('click', () => {
+function appRestoreCollectionReturn() {
   const destination = appCollectionReturn;
   appCollectionReturn = null;
   if (!destination || !destination.tabName) {
@@ -1384,6 +1391,13 @@ document.getElementById('app-shop-collection-back')?.addEventListener('click', (
   const destinationButton = navItems.find(item => item.dataset.tab === destination.tabName);
   if (destinationButton) appSelectNavigationTab(destination.tabName, destinationButton);
   appShowTabPage(destination.tabName);
+}
+document.getElementById('app-shop-collection-back')?.addEventListener('click', () => {
+  if (history.state && history.state.appCollection) {
+    history.back();
+    return;
+  }
+  appRestoreCollectionReturn();
 });
 
 // Every Shop tile opens the shared collection screen with its own filter.
@@ -2950,9 +2964,24 @@ function appAddCurrentProductToBag() {
     }, 1400);
   }
 }
-window.addEventListener('popstate', () => {
+window.addEventListener('popstate', event => {
   if (document.getElementById('app-qr-scan-view') && !document.getElementById('app-qr-scan-view').hidden) { appCloseQRScan(true); return; }
   if (appCartView && !appCartView.hidden) { appCartClose(true); return; }
+
+  const collectionPage = document.getElementById('app-shop-page');
+  if (event.state && event.state.appCollection) {
+    // Browser Forward reopens the collection without adding another history entry.
+    if (!collectionPage || collectionPage.hidden) {
+      appOpenHomeCollection(event.state.category || 'all', false);
+    }
+    return;
+  }
+  if (collectionPage && !collectionPage.hidden && appCollectionReturn) {
+    // Browser Back and the collection's own arrow share this return path.
+    appRestoreCollectionReturn();
+    return;
+  }
+
   if (location.hash.startsWith('#product/')) appOpenProduct(decodeURIComponent(location.hash.slice(9)),false);
   else if (appProductView && !appProductView.hidden) appProductClose();
 });
