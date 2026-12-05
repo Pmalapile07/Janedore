@@ -165,6 +165,8 @@ let appActiveTab = initialNavItem ? initialNavItem.dataset.tab : 'Home';
 // starts clean, while tab navigation within this runtime still restores positions.
 const appTabMemories = new Map();
 let appCollectionMemory = {type:'all-products',scrollY:0};
+// Remember the exact tab screen and scroll position that opened the current collection.
+let appCollectionReturn = null;
 if (!appCollectionMemory.type) appCollectionMemory.type = 'all-products';
 // Each bottom tab owns its last screen and its own scroll position.
 // Screens are restored independently: tab root, collection, or product detail.
@@ -1346,6 +1348,11 @@ function appOpenHomeCollection(category) {
   }
   if (appProductView && !appProductView.hidden) appProductView.hidden = true;
   appSaveCurrentTabMemory();
+  const sourceMemory = appTabMemories.get(appActiveTab) || appDefaultTabMemory();
+  appCollectionReturn = {
+    tabName: appActiveTab,
+    memory: {...sourceMemory}
+  };
   const collectionPage = document.getElementById('app-shop-page');
   if (!collectionPage) return;
   tabViews.forEach(view => { view.hidden = true; });
@@ -1366,7 +1373,17 @@ function appOpenHomeCollection(category) {
   appRestoreScrollPosition(0);
 }
 document.getElementById('app-shop-collection-back')?.addEventListener('click', () => {
-  document.querySelector('.bottom-nav [data-tab="Home"]')?.click();
+  const destination = appCollectionReturn;
+  appCollectionReturn = null;
+  if (!destination || !destination.tabName) {
+    appShowTabPage(appActiveTab || 'Home');
+    return;
+  }
+  // Restore the page that opened this collection, not a hard-coded Home screen.
+  appTabMemories.set(destination.tabName, {...destination.memory});
+  const destinationButton = navItems.find(item => item.dataset.tab === destination.tabName);
+  if (destinationButton) appSelectNavigationTab(destination.tabName, destinationButton);
+  appShowTabPage(destination.tabName);
 });
 
 // Every Shop tile opens the shared collection screen with its own filter.
