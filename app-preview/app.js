@@ -1206,29 +1206,32 @@ function appShopDate(product) {
 function appShopRenderProducts() {
   const grid = document.getElementById('app-shop-product-grid');
   if (!grid) return;
-  // The Shop bottom tab is its own all-products destination. Homepage
-  // category selection must never filter or otherwise change this catalogue.
-  const selectedCategory = 'all';
-  const products = appShopProducts.filter(product => {
+  const selectedCategory = String(appHomeSelectedCategory || 'all').toLowerCase();
+  const taxonomy = window.JDTaxonomy;
+  let products = appShopProducts.filter(product => {
+    const productCategory = String(product.category || '').toLowerCase();
+    const productDepartment = String(product.department || product.productType || '').toLowerCase();
+    const department = taxonomy ? taxonomy.departmentOf(productCategory) : null;
     if (selectedCategory === 'all') return true;
     if (selectedCategory === 'sale') {
       const price = Number(product.price) || 0;
       const salePrice = Number(product.salePrice);
       return Number.isFinite(salePrice) && salePrice > 0 && salePrice < price;
     }
-    if (selectedCategory === 'brands') return !!String(product.brand || product.vendorName || '').trim();
-    if (selectedCategory === 'designers') return !!String(product.designer || product.designerName || '').trim();
-    const categoryText = String(product.category || product.department || product.productType || '').trim().toLowerCase();
-    const aliases = {
-      clothing:['clothing','apparel','fashion','clothes'],
-      accessories:['accessories','accessory','bags','jewellery','jewelry'],
-      beauty:['beauty','skincare','skin care','makeup','cosmetics'],
-      fragrance:['fragrance','fragrances','scent','scents','perfume','perfumes'],
-      kids:['kids','kid','children','childrens','children’s'],
-      homeware:['homeware','home','home goods','home decor','decor']
-    };
-    return (aliases[selectedCategory] || [selectedCategory]).some(term => categoryText.includes(term));
+    if (selectedCategory === 'new-in') return true;
+    if (selectedCategory === 'gift-cards') return false;
+    if (selectedCategory === 'lifestyle' || selectedCategory === 'streetwear') return false;
+    if (selectedCategory === 'women' || selectedCategory === 'men') {
+      return !taxonomy || taxonomy.forGender(product, selectedCategory);
+    }
+    if (taxonomy && taxonomy.department(selectedCategory)) {
+      return department === selectedCategory || productCategory === selectedCategory || productDepartment === selectedCategory;
+    }
+    const aliases = {fragrances:'parfum', fragrance:'parfum', jewellery:'jewelry'};
+    const target = aliases[selectedCategory] || selectedCategory;
+    return productCategory === target || productDepartment === target;
   });
+  if (selectedCategory === 'new-in') products = products.slice().sort((a,b) => appShopDate(b)-appShopDate(a));
   if (!products.length) {
     grid.innerHTML = '<p class="app-new-in-empty">No products match these filters.</p>';
     return;
@@ -1331,38 +1334,69 @@ async function appShopLoadProducts() {
 // Load the shared active product catalogue so each discovered brand can show its own products.
 appShopLoadProducts();
 function appOpenHomeCollection(category) {
-  if (category) appHomeSelectedCategory = category;
-  else appHomeSelectedCategory = 'all';
+  appHomeSelectedCategory = category || 'all';
   const collectionName = document.getElementById('app-shop-collection-name');
   if (collectionName) {
-    const rawName = String(appHomeSelectedCategory || 'all').replace(/[-_]+/g, ' ').trim().toLowerCase();
-    const label = rawName === 'all' ? 'all products' : rawName;
+    const key = String(appHomeSelectedCategory).toLowerCase();
+    const labels = {'all':'all products','new-in':'new in','sale':'sale','gift-cards':'gift cards','parfum':'fragrances','jewelry':'jewellery'};
+    const label = labels[key] || (window.JDTaxonomy ? window.JDTaxonomy.label(key) : key.replace(/[-_]+/g, ' ').replace(/\\b\\w/g, c => c.toUpperCase()));
     collectionName.textContent = label;
     const searchHint = collectionName.closest('.app-shop-search-hint');
     if (searchHint) searchHint.setAttribute('aria-label', 'Search ' + label);
   }
   if (appProductView && !appProductView.hidden) appProductView.hidden = true;
   appSaveCurrentTabMemory();
-  const homeView = tabViews.find(view => view.dataset.view === 'Home');
   const collectionPage = document.getElementById('app-shop-page');
-  if (!homeView || !collectionPage) return;
-  // The collection is a separate screen, not content appended below Home.
+  if (!collectionPage) return;
   tabViews.forEach(view => { view.hidden = true; });
   collectionPage.hidden = false;
   const appHeader = document.querySelector('.app-header');
   if (appHeader) appHeader.hidden = true;
   appCollectionMemory.type = 'all-products';
-  appHomeScreen = 'collection';
-  const homeMemory = appTabMemories.get('Home') || appDefaultTabMemory();
-  homeMemory.screen = 'collection';
-  homeMemory.collectionScrollY = appCollectionMemory.scrollY || 0;
-  appTabMemories.set('Home',homeMemory);
+  appCollectionMemory.category = appHomeSelectedCategory;
+  appCollectionMemory.scrollY = 0;
+  if (appActiveTab === 'Home') appHomeScreen = 'collection';
+  const tabMemory = appTabMemories.get(appActiveTab) || appDefaultTabMemory();
+  tabMemory.screen = 'collection';
+  tabMemory.collectionScrollY = 0;
+  appTabMemories.set(appActiveTab,tabMemory);
   appPersistScrollMemories();
   appShopLoadProducts();
+  appShopRenderProducts();
   appRestoreScrollPosition(0);
 }
 document.getElementById('app-shop-collection-back')?.addEventListener('click', () => {
   document.querySelector('.bottom-nav [data-tab="Home"]')?.click();
+});
+
+// Every Shop tile opens the shared collection screen with its own filter.
+// Brands keeps its existing A–Z directory destination.
+document.querySelector('.app-shop-category-grid')?.addEventListener('click', event => {
+  const tile = event.target.closest('.app-shop-category-tile, .app-shop-sale-tile, .app-shop-scent-tile, .app-shop-gift-cards');
+  if (!tile) return;
+  if (tile.classList.contains('app-shop-brands-tile')) return;
+  const label = tile.querySelector('span')?.textContent?.trim() || tile.textContent.trim();
+  const key = ({
+    'New In':'new-in',
+    'Women':'women',
+    'Men':'men',
+    'Kids':'kids',
+    'Homeware':'homeware',
+    'Shoes':'shoes',
+    'Bags':'bags',
+    'Accessories':'accessories',
+    'Jewellery':'jewelry',
+    'Beauty':'beauty',
+    'Fragrances':'parfum',
+    'Lifestyle':'lifestyle',
+    'Activewear':'activewear',
+    'Streetwear':'streetwear',
+    'Sale':'sale',
+    'Gift Cards':'gift-cards'
+  })[label];
+  if (!key) return;
+  event.preventDefault();
+  appOpenHomeCollection(key);
 });
 
 
