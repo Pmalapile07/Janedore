@@ -1233,7 +1233,7 @@ function appShopRenderProducts() {
   });
   if (selectedCategory === 'new-in') products = products.slice().sort((a,b) => appShopDate(b)-appShopDate(a));
   if (!products.length) {
-    grid.innerHTML = '<p class="app-new-in-empty">No products match these filters.</p>';
+    grid.innerHTML = '<p class="app-new-in-empty">No products available in this collection yet.</p>';
     return;
   }
   grid.innerHTML = products.map(product => {
@@ -1339,7 +1339,7 @@ function appOpenHomeCollection(category) {
   if (collectionName) {
     const key = String(appHomeSelectedCategory).toLowerCase();
     const labels = {'all':'all products','new-in':'new in','sale':'sale','gift-cards':'gift cards','parfum':'fragrances','jewelry':'jewellery'};
-    const label = labels[key] || (window.JDTaxonomy ? window.JDTaxonomy.label(key) : key.replace(/[-_]+/g, ' ').replace(/\\b\\w/g, c => c.toUpperCase()));
+    const label = labels[key] || (window.JDTaxonomy ? window.JDTaxonomy.label(key) : key.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()));
     collectionName.textContent = label;
     const searchHint = collectionName.closest('.app-shop-search-hint');
     if (searchHint) searchHint.setAttribute('aria-label', 'Search ' + label);
