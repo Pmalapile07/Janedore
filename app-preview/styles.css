@@ -817,7 +817,7 @@ body.app-shop-brands-open .app-brands-az-letter.is-disabled{color:#cfcfcf}
   left:50%;
   top:-5px;
   width:40px;
-  height:4px;
+  height:2px;
   background:#809ADD;
   transform:translateX(-50%);
   pointer-events:none;
