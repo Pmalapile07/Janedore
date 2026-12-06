@@ -24,36 +24,76 @@
   // [slug, name, kind of sizes (blank: one size)]
   var DEPARTMENTS = [
     { slug: 'clothing', name: 'Clothing', sizeSystem: 'clothing', categories: [
-      ['dresses', 'Dresses', 'clothing'], ['tops', 'Tops', 'clothing'], ['shirts', 'Shirts & blouses', 'clothing'],
-      ['t-shirts', 'T-shirts', 'clothing'], ['knitwear', 'Knitwear', 'clothing'], ['pants', 'Pants', 'clothing'],
-      ['jeans', 'Jeans', 'clothing'], ['shorts', 'Shorts', 'clothing'], ['skirts', 'Skirts', 'clothing'],
-      ['jackets', 'Jackets & coats', 'clothing'], ['suits', 'Suits & blazers', 'clothing'], ['sets', 'Sets & co-ords', 'clothing'],
-      ['jumpsuits', 'Jumpsuits', 'clothing'], ['activewear', 'Activewear', 'clothing'], ['swimwear', 'Swimwear', 'clothing'],
+      ['dresses', 'Dresses', 'clothing'], ['mini-dresses', 'Mini dresses', 'clothing', 'dresses'],
+      ['midi-dresses', 'Midi dresses', 'clothing', 'dresses'], ['maxi-dresses', 'Maxi dresses', 'clothing', 'dresses'],
+      ['occasion-dresses', 'Occasion dresses', 'clothing', 'dresses'],
+      ['tops', 'Tops', 'clothing'], ['shirts', 'Shirts & blouses', 'clothing', 'tops'],
+      ['t-shirts', 'T-shirts', 'clothing', 'tops'], ['vests', 'Vests & tank tops', 'clothing', 'tops'],
+      ['bodysuits', 'Bodysuits', 'clothing', 'tops'], ['knitwear', 'Knitwear', 'clothing'],
+      ['pants', 'Pants', 'clothing'], ['jeans', 'Jeans', 'clothing'], ['trousers', 'Trousers', 'clothing', 'pants'],
+      ['leggings', 'Leggings', 'clothing', 'pants'], ['joggers', 'Joggers', 'clothing', 'pants'],
+      ['shorts', 'Shorts', 'clothing'], ['skirts', 'Skirts', 'clothing'],
+      ['jackets', 'Jackets & coats', 'clothing'], ['blazers', 'Blazers', 'clothing', 'jackets'],
+      ['sets', 'Sets & co-ords', 'clothing'], ['jumpsuits', 'Jumpsuits & playsuits', 'clothing'],
+      ['activewear', 'Activewear', 'clothing'], ['swimwear', 'Swimwear', 'clothing'],
       ['lingerie', 'Lingerie & sleepwear', 'clothing']
     ] },
     { slug: 'accessories', name: 'Accessories', categories: [
-      ['shoes', 'Shoes', 'shoes'], ['bags', 'Bags', ''], ['jewelry', 'Jewellery', ''], ['sunglasses', 'Sunglasses', ''],
-      ['belts', 'Belts', ''], ['hats', 'Hats & caps', ''], ['scarves', 'Scarves', ''], ['hair-accessories', 'Hair accessories', ''],
+      ['shoes', 'Shoes', 'shoes'], ['sneakers', 'Sneakers', 'shoes', 'shoes'],
+      ['heels', 'Heels', 'shoes', 'shoes'], ['flats', 'Flats', 'shoes', 'shoes'],
+      ['boots', 'Boots', 'shoes', 'shoes'], ['sandals', 'Sandals', 'shoes', 'shoes'],
+      ['slides', 'Slides', 'shoes', 'shoes'], ['wedges', 'Wedges', 'shoes', 'shoes'],
+      ['loafers', 'Loafers', 'shoes', 'shoes'], ['formal-shoes', 'Formal shoes', 'shoes', 'shoes'],
+      ['sports-shoes', 'Sports shoes', 'shoes', 'shoes'], ['flip-flops', 'Flip-flops', 'shoes', 'shoes'],
+      ['bags', 'Bags', ''], ['handbags', 'Handbags', '', 'bags'], ['shoulder-bags', 'Shoulder bags', '', 'bags'],
+      ['crossbody-bags', 'Crossbody bags', '', 'bags'], ['tote-bags', 'Tote bags', '', 'bags'],
+      ['clutches', 'Clutches', '', 'bags'], ['backpacks', 'Backpacks', '', 'bags'],
+      ['travel-bags', 'Travel bags', '', 'bags'], ['laptop-bags', 'Laptop bags', '', 'bags'],
+      ['jewelry', 'Jewellery', ''], ['earrings', 'Earrings', '', 'jewelry'],
+      ['necklaces', 'Necklaces', '', 'jewelry'], ['rings', 'Rings', '', 'jewelry'],
+      ['bracelets', 'Bracelets', '', 'jewelry'], ['bangles', 'Bangles', '', 'jewelry'],
+      ['anklets', 'Anklets', '', 'jewelry'], ['jewelry-sets', 'Jewellery sets', '', 'jewelry'],
+      ['sunglasses', 'Sunglasses', ''], ['belts', 'Belts', ''], ['hats', 'Hats & caps', ''],
+      ['scarves', 'Scarves', ''], ['hair-accessories', 'Hair accessories', ''],
       ['wallets', 'Wallets & purses', ''], ['watches', 'Watches', '']
     ] },
     { slug: 'homeware', name: 'Homeware', categories: [
-      ['tableware', 'Tableware', ''], ['drinkware', 'Drinkware', ''], ['kitchen', 'Kitchen', ''], ['candles', 'Candles', ''],
-      ['home-fragrance', 'Home fragrance', ''], ['decor', 'Décor', ''], ['vases', 'Vases', ''], ['bedding', 'Bedding', ''],
-      ['bath', 'Bath & towels', ''], ['cushions', 'Cushions & throws', ''], ['lighting', 'Lighting', ''],
-      ['wall-art', 'Wall art', ''], ['storage', 'Storage', '']
+      ['tableware', 'Tableware', ''], ['plates-bowls', 'Plates & bowls', '', 'tableware'],
+      ['cutlery', 'Cutlery', '', 'tableware'], ['serveware', 'Serveware', '', 'tableware'],
+      ['drinkware', 'Drinkware', ''], ['mugs-cups', 'Mugs & cups', '', 'drinkware'],
+      ['glasses', 'Glasses', '', 'drinkware'], ['kitchen', 'Kitchen', ''],
+      ['cookware', 'Cookware', '', 'kitchen'], ['kitchen-accessories', 'Kitchen accessories', '', 'kitchen'],
+      ['candles', 'Candles', ''], ['home-fragrance', 'Home fragrance', ''],
+      ['diffusers', 'Diffusers', '', 'home-fragrance'], ['room-sprays', 'Room sprays', '', 'home-fragrance'],
+      ['decor', 'Décor', ''], ['vases', 'Vases', '', 'decor'], ['mirrors', 'Mirrors', '', 'decor'],
+      ['bedding', 'Bedding', ''], ['duvet-covers', 'Duvet covers', '', 'bedding'],
+      ['bath', 'Bath & towels', ''], ['cushions', 'Cushions & throws', ''],
+      ['lighting', 'Lighting', ''], ['wall-art', 'Wall art', ''], ['storage', 'Storage', '']
     ] },
     { slug: 'lifestyle', name: 'Lifestyle', categories: [
-      ['travel', 'Travel', ''], ['wellness', 'Wellness', ''], ['tech-accessories', 'Tech accessories', ''], ['leisure', 'Leisure', '']
+      ['travel', 'Travel', ''], ['wellness', 'Wellness', ''],
+      ['tech-accessories', 'Tech accessories', ''], ['leisure', 'Leisure', '']
     ] },
     { slug: 'beauty', name: 'Beauty', categories: [
       // 'parfum' is the slug Scent products were already saved with.
-      ['parfum', 'Fragrances', ''], ['skincare', 'Skincare', ''], ['makeup', 'Makeup', ''], ['hair-care', 'Hair care', ''],
-      ['bath-body', 'Bath & body', ''], ['nails', 'Nails', ''], ['beauty-tools', 'Beauty tools', '']
+      ['parfum', 'Fragrances', ''], ['perfume', 'Perfume', '', 'parfum'],
+      ['body-mists', 'Body mists', '', 'parfum'], ['skincare', 'Skincare', ''],
+      ['cleansers', 'Cleansers', '', 'skincare'], ['moisturisers', 'Moisturisers', '', 'skincare'],
+      ['serums', 'Serums', '', 'skincare'], ['sunscreen', 'Sunscreen', '', 'skincare'],
+      ['makeup', 'Makeup', ''], ['face-makeup', 'Face', '', 'makeup'],
+      ['eye-makeup', 'Eyes', '', 'makeup'], ['lip-makeup', 'Lips', '', 'makeup'],
+      ['hair-care', 'Hair care', ''], ['hair-styling', 'Hair styling', '', 'hair-care'],
+      ['bath-body', 'Bath & body', ''], ['body-care', 'Body care', '', 'bath-body'],
+      ['nails', 'Nails', ''], ['beauty-tools', 'Beauty tools', '']
     ] },
     { slug: 'kids', name: 'Kids', sizeSystem: 'kids', categories: [
-      ['girls', 'Girls’ clothing', 'kids'], ['boys', 'Boys’ clothing', 'kids'], ['baby', 'Baby (0–24 months)', 'kids'],
-      ['kids-shoes', 'Kids’ shoes', 'kids-shoes'], ['kids-accessories', 'Kids’ accessories', ''], ['kids-care', 'Head to toe', ''],
-      ['nursery', 'Nursery', '']
+      ['girls', 'Girls’ clothing', 'kids'], ['boys', 'Boys’ clothing', 'kids'],
+      ['baby', 'Baby clothing (0–24 months)', 'kids'], ['kids-shoes', 'Kids’ shoes', 'kids-shoes'],
+      ['kids-accessories', 'Kids’ accessories', ''], ['kids-care', 'Kids’ care', ''],
+      ['nursery', 'Nursery', ''], ['toys-play', 'Toys & play', ''],
+      ['baby-care', 'Baby care', '', 'kids-care'], ['feeding', 'Feeding', '', 'kids-care'],
+      ['educational-toys', 'Educational toys', '', 'toys-play'],
+      ['soft-toys', 'Soft toys', '', 'toys-play'], ['games-puzzles', 'Games & puzzles', '', 'toys-play']
     ] }
   ];
 
@@ -70,7 +110,7 @@
   var order = 0;
   DEPARTMENTS.forEach(function (d) {
     d.categories = d.categories.map(function (c) {
-      var cat = { slug: c[0], name: c[1], department: d.slug, sizeSystem: c[2] || null, order: ++order };
+      var cat = { slug: c[0], name: c[1], department: d.slug, sizeSystem: c[2] || null, parent: c[3] || null, order: ++order };
       categories[cat.slug] = cat;
       return cat;
     });
