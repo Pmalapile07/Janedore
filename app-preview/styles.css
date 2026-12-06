@@ -390,6 +390,8 @@ body.app-product-open .app-product-content{padding-bottom:calc(110px + env(safe-
 
 /* Keep the bottom navigation hidden while the cart is open. */
 body.app-cart-open .bottom-nav{display:none!important}
+/* Keep the main navigation available on the empty-bag screen only. */
+body.app-cart-open.app-cart-empty-state .bottom-nav{display:grid!important}
 
 /* App bag progress mirrors the website's three compact header circles. */
 .app-checkout-steps{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;margin-left:auto;padding:0;background:transparent}
