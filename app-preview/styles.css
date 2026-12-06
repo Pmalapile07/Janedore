@@ -975,3 +975,7 @@ body.app-account-active .app-header{display:none!important}
 .bottom-nav .nav-item.selected{color:#000!important}
 .bottom-nav .nav-item.selected i,.bottom-nav .nav-item.selected .home-mark,.bottom-nav .nav-item.selected .nav-label{color:#000!important;fill:currentColor!important}
 .bottom-nav .nav-item.selected::after{content:none!important;display:none!important}
+
+/* Bottom navigation: icon-only layout, with labels removed visually. */
+.bottom-nav .nav-item .nav-label{display:none!important}
+.bottom-nav .nav-item{gap:0}
