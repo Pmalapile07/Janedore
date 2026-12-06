@@ -70,6 +70,10 @@
       ['bath', 'Bath & towels', ''], ['cushions', 'Cushions & throws', ''],
       ['lighting', 'Lighting', ''], ['wall-art', 'Wall art', ''], ['storage', 'Storage', '']
     ] },
+    { slug: 'lifestyle', name: 'Lifestyle', categories: [
+      ['travel', 'Travel', ''], ['wellness', 'Wellness', ''],
+      ['tech-accessories', 'Tech accessories', ''], ['leisure', 'Leisure', '']
+    ] },
     { slug: 'beauty', name: 'Beauty', categories: [
       // 'parfum' is the slug Scent products were already saved with.
       ['parfum', 'Fragrance', ''], ['perfume', 'Perfume', '', 'parfum'],
