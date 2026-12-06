@@ -1261,23 +1261,26 @@ function appShopRenderCollectionPills(baseProducts) {
     });
   } else {
     const department = taxonomy.department(selectedCategory) ||
-      taxonomy.departmentOf(selectedCategory) && taxonomy.department(taxonomy.departmentOf(selectedCategory));
-    if (department) addSubcategories(department);
+      (taxonomy.departmentOf(selectedCategory) && taxonomy.department(taxonomy.departmentOf(selectedCategory)));
+    if (department) {
+      addDepartment(department);
+      addSubcategories(department);
+    }
+    if (!options.some(option => option.type === 'category' && option.slug === selectedCategory)) {
+      const current = department && department.categories.find(category => category.slug === selectedCategory);
+      if (current && available.has(current.slug)) options.unshift({type:'category',slug:current.slug,name:current.name});
+    }
   }
 
   container.replaceChildren();
-  const allButton = document.createElement('button');
-  allButton.type = 'button';
-  allButton.className = 'app-shop-category-pill' + (appShopSubcategoryFilter === 'all' ? ' is-selected' : '');
-  allButton.dataset.appCategoryFilter = 'all';
-  allButton.textContent = 'All';
-  container.appendChild(allButton);
-
   options.forEach(option => {
     const value = option.type + ':' + option.slug;
+    const selectedByCollection = appShopSubcategoryFilter === 'all' &&
+      ((option.type === 'department' && selectedCategory === option.slug) ||
+       (option.type === 'category' && selectedCategory === option.slug));
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'app-shop-category-pill' + (appShopSubcategoryFilter === value ? ' is-selected' : '');
+    button.className = 'app-shop-category-pill' + (appShopSubcategoryFilter === value || selectedByCollection ? ' is-selected' : '');
     button.dataset.appCategoryFilter = value;
     button.textContent = option.name;
     container.appendChild(button);
@@ -1308,6 +1311,11 @@ function appShopRenderDropdowns(baseProducts) {
       (appShopBrandFilter === choice.value ? ' aria-current="true"' : '') + '>' + appProductEscape(choice.label) + '</button>'
     ).join('');
   }
+  const sortLabels = {featured:'Featured',newest:'Newest','price-low':'Price: low to high','price-high':'Price: high to low'};
+  const sortLabel = document.getElementById('app-shop-sort-label');
+  const filterLabel = document.getElementById('app-shop-filter-label');
+  if (sortLabel) sortLabel.textContent = sortLabels[appShopSortMode] || 'Featured';
+  if (filterLabel) filterLabel.textContent = appShopBrandFilter === 'all' ? 'Filter' : appShopBrandFilter.toLocaleLowerCase();
 }
 
 
@@ -1414,8 +1422,13 @@ if (appShopPillBar) {
     }
     const categoryChoice = event.target.closest('[data-app-category-filter]');
     if (categoryChoice) {
-      appShopSubcategoryFilter = categoryChoice.dataset.appCategoryFilter || 'all';
-      appShopRenderProducts();
+      const selected = categoryChoice.dataset.appCategoryFilter || 'all';
+      if (selected === 'all') {
+        appOpenHomeCollection('all');
+      } else {
+        appShopSubcategoryFilter = selected;
+        appShopRenderProducts();
+      }
     }
   });
   document.addEventListener('click', event => {
