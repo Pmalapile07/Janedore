@@ -1025,3 +1025,14 @@ body.app-account-active .app-header{display:none!important}
 .bottom-nav .nav-item .nav-label{display:none!important}
 .bottom-nav .nav-item.selected::after{display:none!important;content:none!important}
 @media(min-width:600px){.bottom-nav{bottom:42px!important}}
+
+
+/* Refine the selected navigation oval and enlarge the four Phosphor icons. */
+.bottom-nav .nav-indicator{
+  width:70px!important;
+  height:50px!important;
+  border-radius:999px!important;
+}
+.bottom-nav .nav-item i{
+  font-size:24.5px!important;
+}
