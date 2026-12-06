@@ -2652,6 +2652,9 @@ function appCartOpen() {
   // The bag now opens from the header; keep the current bottom tab selected.
   document.body.classList.remove('app-product-open');
   document.body.classList.add('app-cart-open');
+  // The cart can reopen without a render, so always sync the empty-state
+  // navigation state from the live cart contents on every open.
+  document.body.classList.toggle('app-cart-empty-state', appProductCartItems().length === 0);
   appCartView.hidden = false;
   // Keep the existing cart DOM when returning from another tab. Only rebuild
   // it when the cart contents have actually changed or it has never rendered.
@@ -2869,18 +2872,15 @@ if (appCartContent) {
       return;
     }
     if (event.target.closest('#app-cart-shop')) {
-      appCartClose(false);
-      appHomeScreen = 'home';
-      const homeMemory = appTabMemories.get('Home') || {scrollY:0, productId:null, productScrollY:0};
-      homeMemory.scrollY = 0;
-      homeMemory.productId = null;
-      homeMemory.productScrollY = 0;
-      appTabMemories.set('Home', homeMemory);
-      appCollectionMemory.scrollY = 0;
-      appPersistScrollMemories();
-      const homeButton = navItems.find(item => item.dataset.tab === 'Home');
-      if (homeButton) appSelectNavigationTab('Home', homeButton);
-      appShowTabPage('Home');
+      // Replace the cart history entry with the All Products collection so
+      // Continue shopping never restores a remembered product detail screen.
+      appCartClose(true);
+      appOpenHomeCollection('all', false);
+      history.replaceState(
+        {appCollection:true, category:'all'},
+        '',
+        location.pathname + location.search + '#collection/all'
+      );
       window.scrollTo({top:0,behavior:'instant'});
     }
     if (event.target.closest('#app-cart-promo-apply')) appCartApplyPromoCode();
