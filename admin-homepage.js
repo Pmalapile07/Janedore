@@ -24,7 +24,7 @@
     var list = [];
     window.JDTaxonomy.DEPARTMENTS.forEach(function (d) {
       list.push({ slug: d.slug, label: d.name });
-      d.categories.forEach(function (c) { list.push({ slug: c.slug, label: d.name + ' › ' + c.name }); });
+      d.categories.forEach(function (c) { var parent = c.parent ? window.JDTaxonomy.category(c.parent) : null; list.push({ slug: c.slug, label: d.name + (parent ? ' › ' + parent.name : '') + ' › ' + c.name }); });
     });
     return list;
   })();
