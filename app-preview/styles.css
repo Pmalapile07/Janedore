@@ -540,6 +540,8 @@ body.app-cart-open.app-cart-empty-state .bottom-nav{display:grid!important}
 .app-shop-pill-scroll{display:flex;align-items:center;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:0 12px 10px;white-space:nowrap}
 .app-shop-pill-scroll::-webkit-scrollbar{display:none}
 .app-shop-control-pill,.app-shop-category-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:35px;padding:0 13px;border:0;border-radius:999px;background:#F4F4F4;color:#111;font:500 11px Inter,Arial,sans-serif;white-space:nowrap}
+.app-shop-category-pill{text-transform:none;letter-spacing:normal;font-size:11px}
+.app-shop-dropdown button[data-app-brand]{text-transform:lowercase;letter-spacing:normal;font-size:12px}
 .app-shop-control-pill i{font-size:12px;line-height:1}
 .app-shop-category-pills{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .app-shop-category-pill.is-selected{background:#111;color:#fff}
