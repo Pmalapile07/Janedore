@@ -1242,6 +1242,8 @@ function appShopRenderCollectionPills(baseProducts) {
   const taxonomy = window.JDTaxonomy;
   if (!container || !taxonomy || !Array.isArray(taxonomy.DEPARTMENTS)) return;
   const selectedCategory = String(appHomeSelectedCategory || 'all').toLowerCase();
+  const allToggle = document.getElementById('app-shop-all-toggle');
+  if (allToggle) allToggle.classList.toggle('is-selected', selectedCategory === 'all' && appShopSubcategoryFilter === 'all');
   const available = new Set(baseProducts.map(product => String(product.category || '').toLowerCase()).filter(Boolean));
   const options = [];
   const addDepartment = department => {
