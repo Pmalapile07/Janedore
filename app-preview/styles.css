@@ -779,7 +779,7 @@ body.app-shop-brands-open .app-brands-az-letter.is-disabled{color:#cfcfcf}
   bottom:0;
   transform:translateX(-50%);
   width:min(100%,430px);
-  height:calc(62px + env(safe-area-inset-bottom,0px));
+  height:calc(64px + env(safe-area-inset-bottom,0px));
   padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px));
   background:#fff;
   border:0;
@@ -800,6 +800,18 @@ body.app-shop-brands-open .app-brands-az-letter.is-disabled{color:#cfcfcf}
   justify-self:stretch;
   align-self:center;
   padding:4px 0;
+}
+/* Blue active-tab progress marker, matching the 4px added-to-bag bar. */
+.bottom-nav .nav-item.selected::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:calc(-5px - env(safe-area-inset-bottom,0px));
+  width:21.5px;
+  height:4px;
+  background:#809ADD;
+  transform:translateX(-50%);
+  pointer-events:none;
 }
 @media(min-width:600px){
   .bottom-nav{bottom:0}
