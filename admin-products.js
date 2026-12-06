@@ -90,7 +90,9 @@
     var none = !current ? '<option value="" selected disabled>Pick a category</option>' : '';
     return none + old + T.DEPARTMENTS.map(function (d) {
       return '<optgroup label="' + esc(d.name) + '">' + d.categories.map(function (c) {
-        return '<option value="' + esc(c.slug) + '"' + (c.slug === current ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+        var parent = c.parent ? T.category(c.parent) : null;
+        var label = parent ? parent.name + ' › ' + c.name : c.name;
+        return '<option value="' + esc(c.slug) + '"' + (c.slug === current ? ' selected' : '') + '>' + esc(label) + '</option>';
       }).join('') + '</optgroup>';
     }).join('');
   }
