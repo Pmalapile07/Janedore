@@ -30,7 +30,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0..1,0&icon_names=favorite&display=block" rel="stylesheet">
   <script src="https://unpkg.com/@phosphor-icons/web" defer></script>
-  <link rel="stylesheet" href="styles.css?v=20261206-nav-progress-4">
+  <link rel="stylesheet" href="styles.css?v=20261206-collection-pills-1">
 </head>
 <body class="app-launch-welcome">
   <section class="app-welcome" id="app-welcome" aria-label="Welcome to JANEDORE">
@@ -244,9 +244,14 @@
           </div>
         </div>
       </header>
-      <div class="app-shop-toolbar">
-        <button type="button" id="app-shop-sort-toggle"><span>SORT</span></button>
-        <button type="button" id="app-shop-filter-toggle"><span>FILTER</span></button>
+      <div class="app-shop-pill-bar">
+        <div class="app-shop-pill-scroll" role="group" aria-label="Sort, filter and browse collections">
+          <button type="button" class="app-shop-control-pill" id="app-shop-sort-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="app-shop-sort-menu"><span>Sort</span><i class="ph ph-caret-down" aria-hidden="true"></i></button>
+          <button type="button" class="app-shop-control-pill" id="app-shop-filter-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="app-shop-filter-menu"><span>Filter</span><i class="ph ph-caret-down" aria-hidden="true"></i></button>
+          <div class="app-shop-category-pills" id="app-shop-category-pills" role="group" aria-label="Collections"></div>
+        </div>
+        <div class="app-shop-dropdown" id="app-shop-sort-menu" role="menu" aria-label="Sort products" hidden></div>
+        <div class="app-shop-dropdown app-shop-filter-dropdown" id="app-shop-filter-menu" role="menu" aria-label="Filter by brand" hidden></div>
       </div>
       <div class="app-shop-grid" id="app-shop-product-grid" aria-live="polite"><p class="app-new-in-empty">Loading products…</p></div>
     </main>
@@ -450,6 +455,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script src="../taxonomy.js"></script>
   <script src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
-  <script src="app.js?v=20261206-cart-empty-all-products-1"></script>
+  <script src="app.js?v=20261206-collection-pills-1"></script>
 </body>
 </html>
