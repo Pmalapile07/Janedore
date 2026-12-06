@@ -1036,3 +1036,55 @@ body.app-account-active .app-header{display:none!important}
 .bottom-nav .nav-item i{
   font-size:24.5px!important;
 }
+
+
+/* Search scanner: a quiet, liquid dot-matrix animation instead of a camera glyph. */
+.app-search-qr-trigger{
+  flex:0 0 30px!important;
+  width:30px!important;
+  height:30px!important;
+  border-radius:50%!important;
+  background:#111!important;
+  color:#fff!important;
+}
+.app-search-dot-matrix{
+  display:grid;
+  grid-template-columns:repeat(5,2.5px);
+  grid-template-rows:repeat(5,2.5px);
+  gap:2px;
+  width:20.5px;
+  height:20.5px;
+  align-content:center;
+  justify-content:center;
+}
+.app-search-dot-matrix>span{
+  display:block;
+  width:2.5px;
+  height:2.5px;
+  border-radius:50%;
+  background:#fff;
+  opacity:.48;
+  transform:scale(.72);
+  animation:app-search-dot-liquid 1.45s ease-in-out infinite;
+}
+.app-search-dot-matrix>span:nth-child(5n+1){animation-delay:0ms}
+.app-search-dot-matrix>span:nth-child(5n+2){animation-delay:65ms}
+.app-search-dot-matrix>span:nth-child(5n+3){animation-delay:130ms}
+.app-search-dot-matrix>span:nth-child(5n+4){animation-delay:195ms}
+.app-search-dot-matrix>span:nth-child(5n){animation-delay:260ms}
+@keyframes app-search-dot-liquid{
+  0%,100%{opacity:.42;transform:scale(.72)}
+  48%{opacity:1;transform:scale(1.18)}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-search-dot-matrix>span{animation:none;opacity:.9;transform:none}
+}
+
+/* Keep every bottom-navigation icon black, selected or not. */
+.bottom-nav .nav-item,
+.bottom-nav .nav-item i,
+.bottom-nav .nav-item .home-mark,
+.bottom-nav .nav-item.selected{
+  color:#000!important;
+}
+.bottom-nav .nav-item .home-mark{fill:currentColor!important}
