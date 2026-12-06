@@ -1223,6 +1223,13 @@ function appShopBaseProducts() {
     if (taxonomy && taxonomy.department(selectedCategory)) {
       return department === selectedCategory || productCategory === selectedCategory || productDepartment === selectedCategory;
     }
+    if (taxonomy && taxonomy.category(selectedCategory)) {
+      let current = taxonomy.category(productCategory);
+      while (current) {
+        if (current.slug === selectedCategory) return true;
+        current = current.parent ? taxonomy.category(current.parent) : null;
+      }
+    }
     const aliases = {fragrances:'parfum', fragrance:'parfum', jewellery:'jewelry'};
     const target = aliases[selectedCategory] || selectedCategory;
     return productCategory === target || productDepartment === target;
@@ -1244,33 +1251,33 @@ function appShopRenderCollectionPills(baseProducts) {
   const selectedCategory = String(appHomeSelectedCategory || 'all').toLowerCase();
   const allToggle = document.getElementById('app-shop-all-toggle');
   if (allToggle) allToggle.classList.toggle('is-selected', selectedCategory === 'all' && appShopSubcategoryFilter === 'all');
-  const available = new Set(baseProducts.map(product => String(product.category || '').toLowerCase()).filter(Boolean));
   const options = [];
-  const addDepartment = department => {
-    if (!baseProducts.some(product => appShopProductInDepartment(product, department.slug))) return;
-    options.push({type:'department',slug:department.slug,name:department.name});
-  };
-  const addSubcategories = department => {
-    department.categories.forEach(category => {
-      if (available.has(category.slug)) options.push({type:'category',slug:category.slug,name:category.name});
+  const categories = taxonomy.DEPARTMENTS.flatMap(department => department.categories);
+  const childrenOf = slug => categories.filter(category => category.parent === slug);
+  const addTopLevelCategories = department => {
+    department.categories.filter(category => !category.parent).forEach(category => {
+      options.push({
+        type: childrenOf(category.slug).length ? 'collection' : 'category',
+        slug: category.slug,
+        name: category.name
+      });
     });
   };
 
   if (selectedCategory === 'all' || selectedCategory === 'sale' || selectedCategory === 'new-in' || selectedCategory === 'women' || selectedCategory === 'men') {
     taxonomy.DEPARTMENTS.forEach(department => {
-      addDepartment(department);
-      addSubcategories(department);
+      options.push({type:'department',slug:department.slug,name:department.name});
+      addTopLevelCategories(department);
     });
   } else {
-    const department = taxonomy.department(selectedCategory) ||
-      (taxonomy.departmentOf(selectedCategory) && taxonomy.department(taxonomy.departmentOf(selectedCategory)));
+    const department = taxonomy.department(selectedCategory);
+    const selectedTaxonomyCategory = taxonomy.category(selectedCategory);
     if (department) {
-      addDepartment(department);
-      addSubcategories(department);
-    }
-    if (!options.some(option => option.type === 'category' && option.slug === selectedCategory)) {
-      const current = department && department.categories.find(category => category.slug === selectedCategory);
-      if (current && available.has(current.slug)) options.unshift({type:'category',slug:current.slug,name:current.name});
+      addTopLevelCategories(department);
+    } else if (selectedTaxonomyCategory) {
+      childrenOf(selectedCategory).forEach(category => {
+        options.push({type:'category',slug:category.slug,name:category.name});
+      });
     }
   }
 
@@ -1279,6 +1286,7 @@ function appShopRenderCollectionPills(baseProducts) {
     const value = option.type + ':' + option.slug;
     const selectedByCollection = appShopSubcategoryFilter === 'all' &&
       ((option.type === 'department' && selectedCategory === option.slug) ||
+       (option.type === 'collection' && selectedCategory === option.slug) ||
        (option.type === 'category' && selectedCategory === option.slug));
     const button = document.createElement('button');
     button.type = 'button';
@@ -1428,8 +1436,15 @@ if (appShopPillBar) {
       if (selected === 'all') {
         appOpenHomeCollection('all');
       } else {
-        appShopSubcategoryFilter = selected;
-        appShopRenderProducts();
+        const parts = selected.split(':');
+        const type = parts[0];
+        const slug = parts.slice(1).join(':');
+        if (type === 'department' || type === 'collection') {
+          appOpenHomeCollection(slug);
+        } else {
+          appShopSubcategoryFilter = selected;
+          appShopRenderProducts();
+        }
       }
     }
   });
