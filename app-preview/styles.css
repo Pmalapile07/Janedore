@@ -969,7 +969,7 @@ body.app-account-active .app-header{display:none!important}
 
 
 /* Bottom navigation: inactive icon and label share the search-field grey. */
-.bottom-nav .nav-item{color:#888!important}
+.bottom-nav .nav-item{color:#000!important}
 .bottom-nav .nav-item i,.bottom-nav .nav-item .home-mark{color:inherit!important;fill:currentColor!important}
 .bottom-nav .nav-item .nav-label{color:inherit!important}
 .bottom-nav .nav-item.selected{color:#000!important}
