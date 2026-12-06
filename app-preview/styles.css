@@ -806,7 +806,7 @@ body.app-shop-brands-open .app-brands-az-letter.is-disabled{color:#cfcfcf}
   content:"";
   position:absolute;
   left:50%;
-  bottom:calc(-5px - env(safe-area-inset-bottom,0px));
+  bottom:-5px;
   width:21.5px;
   height:4px;
   background:#809ADD;
