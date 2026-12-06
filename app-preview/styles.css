@@ -966,3 +966,10 @@ body.app-account-active .app-header{display:none!important}
 #app-cart-discount-code::after{content:" - "}
 #app-cart-discount-benefit{color:#000;text-transform:uppercase}
 .app-cart-sheet-breakdown .app-cart-discount-summary-row>strong{color:#D62828}
+
+
+/* Bottom navigation: inactive items are faint grey; the selected item stays black. */
+.bottom-nav .nav-item{color:#c4c4c4!important}
+.bottom-nav .nav-item.selected{color:#000!important}
+.bottom-nav .nav-item i,.bottom-nav .nav-item .home-mark{color:inherit!important;fill:currentColor!important}
+.bottom-nav .nav-item.selected::after{content:none!important;display:none!important}
