@@ -246,8 +246,9 @@
       </header>
       <div class="app-shop-pill-bar">
         <div class="app-shop-pill-scroll" role="group" aria-label="Sort, filter and browse collections">
-          <button type="button" class="app-shop-control-pill" id="app-shop-sort-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="app-shop-sort-menu"><span>Sort</span><i class="ph ph-caret-down" aria-hidden="true"></i></button>
-          <button type="button" class="app-shop-control-pill" id="app-shop-filter-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="app-shop-filter-menu"><span>Filter</span><i class="ph ph-caret-down" aria-hidden="true"></i></button>
+          <button type="button" class="app-shop-category-pill app-shop-all-pill" id="app-shop-all-toggle" data-app-category-filter="all">All</button>
+          <button type="button" class="app-shop-control-pill" id="app-shop-sort-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="app-shop-sort-menu"><span id="app-shop-sort-label">Featured</span><i class="ph ph-caret-down" aria-hidden="true"></i></button>
+          <button type="button" class="app-shop-control-pill" id="app-shop-filter-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="app-shop-filter-menu"><span id="app-shop-filter-label">Filter</span><i class="ph ph-caret-down" aria-hidden="true"></i></button>
           <div class="app-shop-category-pills" id="app-shop-category-pills" role="group" aria-label="Collections"></div>
         </div>
         <div class="app-shop-dropdown" id="app-shop-sort-menu" role="menu" aria-label="Sort products" hidden></div>
