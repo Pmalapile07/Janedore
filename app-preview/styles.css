@@ -801,13 +801,13 @@ body.app-shop-brands-open .app-brands-az-letter.is-disabled{color:#cfcfcf}
   align-self:center;
   padding:4px 0;
 }
-/* Blue active-tab progress marker, matching the 4px added-to-bag bar. */
+/* Blue active-tab progress marker above the selected icon. */
 .bottom-nav .nav-item.selected::after{
   content:"";
   position:absolute;
   left:50%;
-  bottom:-5px;
-  width:21.5px;
+  top:-5px;
+  width:30px;
   height:4px;
   background:#809ADD;
   transform:translateX(-50%);
