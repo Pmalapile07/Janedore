@@ -979,3 +979,49 @@ body.app-account-active .app-header{display:none!important}
 /* Bottom navigation: icon-only layout, with labels removed visually. */
 .bottom-nav .nav-item .nav-label{display:none!important}
 .bottom-nav .nav-item{gap:0}
+
+/* Floating pill navigation with icon-only tabs. */
+.bottom-nav{
+  position:fixed!important;
+  z-index:900!important;
+  left:50%!important;
+  bottom:calc(14px + env(safe-area-inset-bottom))!important;
+  transform:translateX(-50%)!important;
+  width:min(calc(100% - 32px),398px)!important;
+  height:66px!important;
+  padding:5px 7px!important;
+  box-sizing:border-box;
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  border:1px solid rgba(255,255,255,.58)!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.18)!important;
+  backdrop-filter:blur(36px) saturate(200%)!important;
+  -webkit-backdrop-filter:blur(36px) saturate(200%)!important;
+  box-shadow:0 5px 26px rgba(0,0,0,.07),inset 0 1px 0 rgba(255,255,255,.7)!important;
+  isolation:isolate;
+}
+.bottom-nav .nav-indicator{
+  display:block!important;
+  width:58px!important;
+  height:54px!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.78)!important;
+  border:1px solid rgba(255,255,255,.82)!important;
+  box-shadow:0 2px 10px rgba(0,0,0,.045),inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+.bottom-nav .nav-item{
+  width:100%!important;
+  height:54px!important;
+  border-radius:999px!important;
+  justify-self:stretch!important;
+  align-self:center!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0!important;
+  gap:0!important;
+}
+.bottom-nav .nav-item .nav-label{display:none!important}
+.bottom-nav .nav-item.selected::after{display:none!important;content:none!important}
+@media(min-width:600px){.bottom-nav{bottom:42px!important}}
