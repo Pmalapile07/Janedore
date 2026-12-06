@@ -1150,3 +1150,7 @@ body.app-account-active .app-header{display:none!important}
 @media(prefers-reduced-motion:reduce){
   .app-qr-scan-dot-matrix>span{animation:none;opacity:.55;transform:none}
 }
+
+
+/* Keep the floating bottom navigation above the full-screen QR scanner. */
+body.app-qr-scan-open .bottom-nav{display:grid!important;z-index:1100!important}
