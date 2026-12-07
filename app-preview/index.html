@@ -255,37 +255,49 @@
         <div class="app-shop-refine-body" id="app-shop-refine-body">
           <details class="app-refine-group">
             <summary class="app-refine-accordion-trigger">Department <i class="ph ph-caret-down app-refine-chevron" aria-hidden="true"></i></summary>
-            <div class="app-refine-accordion-content"><div class="app-refine-chip-list" id="app-refine-departments"></div></div>
+            <div class="app-refine-accordion-content"><div class="app-refine-check-list" id="app-refine-departments"></div></div>
           </details>
           <details class="app-refine-group">
             <summary class="app-refine-accordion-trigger">Category <i class="ph ph-caret-down app-refine-chevron" aria-hidden="true"></i></summary>
-            <div class="app-refine-accordion-content">
-              <div class="app-refine-select-wrap"><select id="app-refine-category"><option value="all">All categories</option></select></div>
-              <div class="app-refine-subcategory-wrap" id="app-refine-subcategory-group" hidden><label for="app-refine-subcategory">Subcategory</label><div class="app-refine-select-wrap"><select id="app-refine-subcategory"><option value="all">All subcategories</option></select></div></div>
-            </div>
+            <div class="app-refine-accordion-content"><div class="app-refine-check-list" id="app-refine-category-list"></div></div>
+          </details>
+          <details class="app-refine-group" id="app-refine-subcategory-accordion" hidden>
+            <summary class="app-refine-accordion-trigger">Subcategory <i class="ph ph-caret-down app-refine-chevron" aria-hidden="true"></i></summary>
+            <div class="app-refine-accordion-content"><div class="app-refine-check-list" id="app-refine-subcategory-list"></div></div>
           </details>
           <details class="app-refine-group">
             <summary class="app-refine-accordion-trigger">Brand <i class="ph ph-caret-down app-refine-chevron" aria-hidden="true"></i></summary>
-            <div class="app-refine-accordion-content"><div class="app-refine-chip-list" id="app-refine-brands"></div></div>
+            <div class="app-refine-accordion-content"><div class="app-refine-check-list" id="app-refine-brands"></div></div>
           </details>
           <details class="app-refine-group">
             <summary class="app-refine-accordion-trigger">Size <i class="ph ph-caret-down app-refine-chevron" aria-hidden="true"></i></summary>
-            <div class="app-refine-accordion-content"><div class="app-refine-chip-list" id="app-refine-sizes"></div></div>
+            <div class="app-refine-accordion-content"><div class="app-refine-check-list" id="app-refine-sizes"></div></div>
           </details>
           <details class="app-refine-group">
             <summary class="app-refine-accordion-trigger">Colour <i class="ph ph-caret-down app-refine-chevron" aria-hidden="true"></i></summary>
-            <div class="app-refine-accordion-content"><div class="app-refine-chip-list" id="app-refine-colours"></div></div>
+            <div class="app-refine-accordion-content"><div class="app-refine-check-list" id="app-refine-colours"></div></div>
+          </details>
+          <details class="app-refine-group">
+            <summary class="app-refine-accordion-trigger">Material <i class="ph ph-caret-down app-refine-chevron" aria-hidden="true"></i></summary>
+            <div class="app-refine-accordion-content"><div class="app-refine-check-list" id="app-refine-materials"></div></div>
           </details>
           <details class="app-refine-group">
             <summary class="app-refine-accordion-trigger app-refine-price-summary"><span>Price</span><span id="app-refine-price-label"></span><i class="ph ph-caret-down app-refine-chevron" aria-hidden="true"></i></summary>
             <div class="app-refine-accordion-content">
-              <div class="app-refine-price-inputs"><label>Min <input type="number" id="app-refine-price-min" min="0" inputmode="numeric"></label><label>Max <input type="number" id="app-refine-price-max" min="0" inputmode="numeric"></label></div>
-              <div class="app-refine-range-inputs"><label>Minimum price<input type="range" id="app-refine-price-min-range"></label><label>Maximum price<input type="range" id="app-refine-price-max-range"></label></div>
+              <div class="app-refine-price-inputs">
+                <label><span>Minimum</span><span class="app-refine-price-value"><span>R</span><input type="number" id="app-refine-price-min" min="89" max="10000" inputmode="numeric" aria-label="Minimum price"></span></label>
+                <label><span>Maximum</span><span class="app-refine-price-value"><span>R</span><input type="number" id="app-refine-price-max" min="89" max="10000" inputmode="numeric" aria-label="Maximum price"></span></label>
+              </div>
+              <div class="app-refine-dual-range" id="app-refine-dual-range">
+                <div class="app-refine-dual-track"><span id="app-refine-range-fill"></span></div>
+                <input type="range" id="app-refine-price-min-range" min="89" max="10000" step="1" aria-label="Minimum price slider">
+                <input type="range" id="app-refine-price-max-range" min="89" max="10000" step="1" aria-label="Maximum price slider">
+              </div>
             </div>
           </details>
           <details class="app-refine-group">
             <summary class="app-refine-accordion-trigger">Sort by <i class="ph ph-caret-down app-refine-chevron" aria-hidden="true"></i></summary>
-            <div class="app-refine-accordion-content"><div class="app-refine-chip-list" id="app-refine-sort"></div></div>
+            <div class="app-refine-accordion-content"><div class="app-refine-check-list" id="app-refine-sort"></div></div>
           </details>
         </div>
         <footer class="app-shop-refine-footer"><button type="button" id="app-refine-clear">Clear all</button><button type="button" id="app-refine-apply">Show results</button></footer>
