@@ -1434,6 +1434,18 @@ function appShopRefineRenderChoices(baseProducts) {
   makeList('app-refine-materials',materials.map(v=>({value:v,label:v})),filters.materials||[],'material');
   const sortChoices=[['featured','Featured'],['newest','Newest'],['price-low','Price: low to high'],['price-high','Price: high to low']];
   makeList('app-refine-sort',sortChoices.map(([value,label])=>({value,label})),[appShopRefineSortDraft],'sort');
+  const setSummary=(id,values)=>{const node=document.getElementById(id);if(node)node.textContent=values.filter(Boolean).join(' · ');};
+  const departmentLabels={women:'Women',men:'Men',kids:'Kids',homeware:'Homeware'};
+  const categoryLabel=roots.find(item=>item.value===filters.category)?.label;
+  const subcategoryLabel=children.find(item=>item.value===filters.subcategory)?.label;
+  setSummary('app-refine-department-summary',filters.department==='all'?[]:[departmentLabels[filters.department]||filters.department]);
+  setSummary('app-refine-category-summary',categoryLabel?[categoryLabel]:[]);
+  setSummary('app-refine-subcategory-summary',subcategoryLabel?[subcategoryLabel]:[]);
+  setSummary('app-refine-brand-summary',filters.brands||[]);
+  setSummary('app-refine-size-summary',filters.sizes||[]);
+  setSummary('app-refine-colour-summary',filters.colours||[]);
+  setSummary('app-refine-material-summary',filters.materials||[]);
+  setSummary('app-refine-sort-summary',appShopRefineSortDraft==='featured'?[]:[(sortChoices.find(choice=>choice[0]===appShopRefineSortDraft)||[])[1]]);
   const minInput=document.getElementById('app-refine-price-min'),maxInput=document.getElementById('app-refine-price-max'),minRange=document.getElementById('app-refine-price-min-range'),maxRange=document.getElementById('app-refine-price-max-range'),label=document.getElementById('app-refine-price-label');
   const minValue=Math.max(89,Math.min(10000,Number(filters.minPrice)||89)),maxValue=Math.max(minValue,Math.min(10000,Number(filters.maxPrice)||10000));
   if(minInput)minInput.value=String(minValue);if(maxInput)maxInput.value=String(maxValue);
