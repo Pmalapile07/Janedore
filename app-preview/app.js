@@ -1397,9 +1397,11 @@ function appShopRenderProducts() {
   // Bring the active category to the leading edge while keeping All, Featured
   // and Filter in the same horizontal scroll track.
   const pillScroll = document.querySelector('.app-shop-pill-scroll');
-  const activePill = document.querySelector('#app-shop-category-pills .app-shop-category-pill.is-selected');
+  const activePill = [...document.querySelectorAll('#app-shop-category-pills .app-shop-category-pill')]
+    .find(pill => (pill.dataset.appCategoryFilter || '').split(':').slice(1).join(':') === appShopPillActiveCategory);
   if (pillScroll && activePill) {
     requestAnimationFrame(() => {
+      if (!pillScroll.isConnected || !activePill.isConnected) return;
       const scrollRect = pillScroll.getBoundingClientRect();
       const pillRect = activePill.getBoundingClientRect();
       const targetLeft = pillScroll.scrollLeft + pillRect.left - scrollRect.left - 12;
