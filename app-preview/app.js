@@ -1418,11 +1418,11 @@ function appShopRefineRenderChoices(baseProducts) {
     return '<button type="button" class="app-refine-check-row'+(active?' is-selected':'')+'" data-refine-category="'+appProductEscape(item.value)+'" aria-pressed="'+active+'"><span>'+appProductEscape(item.label)+'</span><span class="app-refine-check-box" aria-hidden="true"><i class="ph ph-check"></i></span></button>';
   }).join('')||'<p class="app-refine-no-options">No categories available</p>';
   if(subAccordion&&subList){
-    subAccordion.hidden=!children.length;
-    subList.innerHTML=children.map(item=>{
+    subAccordion.hidden=false;
+    subList.innerHTML=children.length?children.map(item=>{
       const active=filters.subcategory===item.value;
       return '<button type="button" class="app-refine-check-row'+(active?' is-selected':'')+'" data-refine-subcategory="'+appProductEscape(item.value)+'" aria-pressed="'+active+'"><span>'+appProductEscape(item.label)+'</span><span class="app-refine-check-box" aria-hidden="true"><i class="ph ph-check"></i></span></button>';
-    }).join('');
+    }).join(''):'<p class="app-refine-no-options">Choose a category to see subcategories</p>';
   }
   const brands=[...new Set(baseProducts.map(p=>String(p.brand||p.vendorName||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   makeList('app-refine-brands',brands.map(v=>({value:v,label:v})),filters.brands,'brand');
