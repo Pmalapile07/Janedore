@@ -2902,33 +2902,17 @@ function appRenderCart(skipHydration) {
   const originalSubtotal = appCartOriginalSubtotal(items);
   const saleSavings = appCartSaleSavings(items);
   const discountAmount = appCartDiscountAmount(items, subtotal);
-  const stickyCount = document.getElementById('app-cart-sticky-count');
-  const stickySubtotal = document.getElementById('app-cart-sticky-subtotal');
-  const totalItemCount = items.reduce(function(total, item) { return total + Math.max(1, Number(item.qty) || 1); }, 0);
   const discountedSubtotal = Math.max(0, subtotal - discountAmount);
-  if (stickyCount) stickyCount.textContent = 'TOTAL TO PAY';
-  if (stickySubtotal) stickySubtotal.textContent = appCartFormat(discountedSubtotal);
-  const stickyItems = document.getElementById('app-cart-sticky-items');
-  const stickyVat = document.getElementById('app-cart-sticky-vat');
-  if (stickyItems) stickyItems.textContent = appCartFormat(discountedSubtotal);
-  const stickyOriginalItems = document.getElementById('app-cart-sticky-original-items');
-  const stickySaleSavings = document.getElementById('app-cart-sticky-sale-savings');
-  if (stickyOriginalItems) stickyOriginalItems.textContent = appCartFormat(originalSubtotal);
   const totalSavings = saleSavings + discountAmount;
-  if (stickySaleSavings) stickySaleSavings.textContent = totalSavings > 0
+  const stickyDiscount = document.getElementById('app-cart-sticky-discount');
+  const stickyDiscountValue = document.getElementById('app-cart-sticky-discount-value');
+  const stickyTotalValue = document.getElementById('app-cart-sticky-total-value');
+  const hasFreeDeliveryDiscount = !!(appAppliedDiscount && appAppliedDiscount.type === 'free_shipping');
+  if (stickyDiscount) stickyDiscount.hidden = totalSavings <= 0 && !hasFreeDeliveryDiscount;
+  if (stickyDiscountValue) stickyDiscountValue.textContent = totalSavings > 0
     ? '-' + appCartFormat(totalSavings)
-    : (appAppliedDiscount && appAppliedDiscount.type === 'free_shipping' ? 'Free delivery' : '-' + appCartFormat(0));
-  const stickySavingsRow = stickySaleSavings ? stickySaleSavings.closest('.app-cart-sale-savings') : null;
-  if (stickySavingsRow) stickySavingsRow.hidden = totalSavings <= 0 && !appAppliedDiscount;
-  const discountToggle = document.getElementById('app-cart-discount-toggle');
-  const discountCode = document.getElementById('app-cart-discount-code');
-  const discountBenefit = document.getElementById('app-cart-discount-benefit');
-  const discountDetail = document.getElementById('app-cart-discount-code-detail');
-  if (discountToggle) discountToggle.hidden = !appAppliedDiscount;
-  if (discountCode) discountCode.textContent = appAppliedDiscount ? appAppliedDiscount.code || 'Code' : '';
-  if (discountBenefit) discountBenefit.textContent = appAppliedDiscount ? appCartDiscountDescription(appAppliedDiscount) : '';
-  if (discountDetail && !appAppliedDiscount) discountDetail.hidden = true;
-  if (stickyVat) stickyVat.textContent = appCartFormat(discountedSubtotal * 15 / 115);
+    : (hasFreeDeliveryDiscount ? 'Free delivery' : '');
+  if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(discountedSubtotal);
   const cards = items.map(function(item, index) {
     const quantity = Math.max(1, Number(item.qty) || 1);
     const image = typeof item.thumbnail === 'string' && /^https:\/\//i.test(item.thumbnail) ? item.thumbnail : '';
@@ -2958,9 +2942,22 @@ function appRenderCart(skipHydration) {
       '<div class="app-cart-item-price' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? ' is-sale' : '') + '">' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? '<s>' + appCartFormat(Number(item.price) * quantity) + '</s><strong>' + appCartFormat(Number(item.salePrice) * quantity) + '</strong>' : appCartFormat(appCartUnitPrice(item) * quantity)) + '</div></article>';
   }).join('');
   const deliveryBanner = appCartDeliveryBanner(items);
+  const discountLabel = appAppliedDiscount && appAppliedDiscount.code
+    ? 'Discount (' + appProductEscape(appAppliedDiscount.code) + ')'
+    : 'Discount';
+  const discountSummaryRow = totalSavings > 0 || hasFreeDeliveryDiscount
+    ? '<div class="app-cart-order-summary-row app-cart-order-discount"><span>' + discountLabel + '</span><strong>' + (totalSavings > 0 ? '-' + appCartFormat(totalSavings) : 'Free delivery') + '</strong></div>'
+    : '';
+  const orderSummary = '<section class="app-cart-order-summary"><h2>Order summary</h2>' +
+    '<div class="app-cart-order-summary-row"><span>Cart total</span><strong>' + appCartFormat(originalSubtotal) + '</strong></div>' +
+    discountSummaryRow +
+    '<div class="app-cart-order-summary-row"><span>Order total</span><strong>' + appCartFormat(discountedSubtotal) + '</strong></div>' +
+    '<div class="app-cart-order-summary-row"><span>Delivery</span><strong>At checkout</strong></div>' +
+    '</section>';
   const recentSection = '<section class="app-cart-recent" id="app-cart-recent" hidden><h2>Recently viewed</h2><div class="app-cart-recent-track" id="app-cart-recent-track"></div><div class="app-new-in-progress app-cart-recent-progress" id="app-cart-recent-progress" role="progressbar" aria-label="Recently viewed slider position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="app-new-in-progress-fill"></span></div></section>';
   appCartContent.innerHTML = (deliveryBanner ? '<div class="app-cart-delivery-slot" id="app-cart-delivery-slot">' + deliveryBanner + '</div>' : '') +
     '<div class="app-cart-items">' + cards + '</div>' +
+    orderSummary +
     appCartPromoHtml() +
     recentSection;
   if (stepper) stepper.hidden = false;
