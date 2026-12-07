@@ -2899,18 +2899,14 @@ function appRenderCart(skipHydration) {
     return;
   }
   const subtotal = appCartSubtotal(items);
-  const originalSubtotal = appCartOriginalSubtotal(items);
-  const saleSavings = appCartSaleSavings(items);
   const discountAmount = appCartDiscountAmount(items, subtotal);
-  const discountedSubtotal = Math.max(0, subtotal - discountAmount);
-  const totalSavings = saleSavings + discountAmount;
   const stickyDiscount = document.getElementById('app-cart-sticky-discount');
   const stickyDiscountValue = document.getElementById('app-cart-sticky-discount-value');
   const stickyTotalValue = document.getElementById('app-cart-sticky-total-value');
   const hasFreeDeliveryDiscount = !!(appAppliedDiscount && appAppliedDiscount.type === 'free_shipping');
-  if (stickyDiscount) stickyDiscount.hidden = totalSavings <= 0 && !hasFreeDeliveryDiscount;
-  if (stickyDiscountValue) stickyDiscountValue.textContent = totalSavings > 0
-    ? '-' + appCartFormat(totalSavings)
+  if (stickyDiscount) stickyDiscount.hidden = discountAmount <= 0 && !hasFreeDeliveryDiscount;
+  if (stickyDiscountValue) stickyDiscountValue.textContent = discountAmount > 0
+    ? '-' + appCartFormat(discountAmount)
     : (hasFreeDeliveryDiscount ? 'Free delivery' : '');
   if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(subtotal);
   const cards = items.map(function(item, index) {
