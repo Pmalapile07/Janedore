@@ -243,13 +243,14 @@
       </header>
       <div class="app-shop-pill-bar">
         <div class="app-shop-pill-scroll" role="group" aria-label="Sort, filter and browse collections">
+          <button type="button" class="app-shop-control-pill app-shop-refine-toggle" id="app-shop-refine-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="app-shop-refine-menu"><i class="ph ph-funnel-simple" aria-hidden="true"></i><span>Refine</span></button>
           <button type="button" class="app-shop-category-pill app-shop-all-pill" id="app-shop-all-toggle" data-app-category-filter="all">All</button>
-          <button type="button" class="app-shop-control-pill" id="app-shop-sort-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="app-shop-sort-menu"><span id="app-shop-sort-label">Featured</span><i class="ph ph-caret-down" aria-hidden="true"></i></button>
-          <button type="button" class="app-shop-control-pill" id="app-shop-filter-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="app-shop-filter-menu"><span id="app-shop-filter-label">Filter</span><i class="ph ph-caret-down" aria-hidden="true"></i></button>
           <div class="app-shop-category-pills" id="app-shop-category-pills" role="group" aria-label="Collections"></div>
         </div>
-        <div class="app-shop-dropdown" id="app-shop-sort-menu" role="menu" aria-label="Sort products" hidden></div>
-        <div class="app-shop-dropdown app-shop-filter-dropdown" id="app-shop-filter-menu" role="menu" aria-label="Filter by brand" hidden></div>
+        <div class="app-shop-refine-menu" id="app-shop-refine-menu" role="group" aria-label="Sort and filter" hidden>
+          <section class="app-shop-refine-section"><h3>Sort by</h3><div class="app-shop-refine-options" id="app-shop-sort-menu" role="group" aria-label="Sort products"></div></section>
+          <section class="app-shop-refine-section"><h3>Filter by brand</h3><div class="app-shop-refine-options" id="app-shop-filter-menu" role="group" aria-label="Filter by brand"></div></section>
+        </div>
       </div>
       <div class="app-shop-grid" id="app-shop-product-grid" aria-live="polite"><p class="app-new-in-empty">Loading products…</p></div>
     </main>
