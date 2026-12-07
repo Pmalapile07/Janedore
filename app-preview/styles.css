@@ -1158,3 +1158,15 @@ body.app-qr-scan-open .bottom-nav{display:grid!important;z-index:1100!important}
 
 /* Checkout action: centered floating black pill. */
 .app-cart-sticky-checkout>#app-cart-checkout{width:100%;max-width:360px;height:48px;min-height:48px;flex:0 0 48px;align-self:center;margin:8px auto 0;padding:0 28px;border:0;border-radius:999px;background:#111;color:#fff;font:600 13px/1 Inter,Arial,sans-serif;letter-spacing:.01em;text-transform:uppercase;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+
+/* Keep the order breakdown above the delivery progress in the sticky cart panel. */
+.app-cart-sticky-checkout{background:rgba(244,244,244,.98)}
+.app-cart-sticky-checkout:has(.app-cart-sticky-delivery-slot:not([hidden])){height:calc(166px + env(safe-area-inset-bottom,0px))}
+.app-cart-sticky-checkout.is-expanded:has(.app-cart-sticky-delivery-slot:not([hidden])){height:calc(40vh + env(safe-area-inset-bottom,0px));height:calc(40dvh + env(safe-area-inset-bottom,0px))}
+.app-cart-sticky-delivery-slot{display:block;flex:0 0 auto;width:100%;margin:2px 0 7px}
+.app-cart-sticky-delivery-slot[hidden]{display:none!important}
+.app-cart-sticky-delivery-slot .app-cart-delivery-banner{margin:0;padding:9px 12px;background:#E5E5E5;color:#555}
+.app-cart-sticky-delivery-slot .app-cart-delivery-banner>i{color:#555;font-size:17px}
+.app-cart-sticky-delivery-slot .app-cart-delivery-copy p{margin:0 0 7px;color:#555;font-size:11px}
+.app-cart-sticky-delivery-slot .app-cart-delivery-track{height:4px;background:#BDBDBD}
+.app-cart-sticky-delivery-slot .app-cart-delivery-track span{background:#111}
