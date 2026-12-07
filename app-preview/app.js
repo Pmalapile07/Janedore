@@ -1573,7 +1573,7 @@ refineSheet?.addEventListener('click',event=>{
   const choice=event.target.closest('[data-refine-brand],[data-refine-size],[data-refine-colour],[data-refine-material],[data-refine-sort]');
   if(choice){
     const attr=choice.hasAttribute('data-refine-brand')?'brands':choice.hasAttribute('data-refine-size')?'sizes':choice.hasAttribute('data-refine-colour')?'colours':choice.hasAttribute('data-refine-material')?'materials':'sort';
-    const key='refine'+attr.charAt(0).toUpperCase()+attr.slice(1),value=choice.dataset[key];
+    const dataKey=attr==='brands'?'brand':attr==='sizes'?'size':attr==='colours'?'colour':attr==='materials'?'material':'sort',value=choice.getAttribute('data-refine-'+dataKey);
     if(attr==='sort')appShopRefineSortDraft=value;
     else{const list=appShopRefineDraft[attr]||(appShopRefineDraft[attr]=[]),index=list.indexOf(value);if(index>=0)list.splice(index,1);else list.push(value);}
     appShopRefineRenderChoices(appShopBaseProducts());return;
