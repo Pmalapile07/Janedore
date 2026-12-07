@@ -1569,9 +1569,12 @@ refineSheet?.addEventListener('click',event=>{
 document.getElementById('app-refine-category')?.addEventListener('change',event=>{appShopRefineDraft.category=event.target.value;appShopRefineDraft.subcategory='all';appShopRefineRenderChoices(appShopBaseProducts())});
 document.getElementById('app-refine-subcategory')?.addEventListener('change',event=>{appShopRefineDraft.subcategory=event.target.value;appShopRefineUpdateCount(appShopBaseProducts())});
 ['app-refine-price-min','app-refine-price-max'].forEach(id=>document.getElementById(id)?.addEventListener('input',()=>{
-  appShopRefineDraft.minPrice=document.getElementById('app-refine-price-min').value;
-  appShopRefineDraft.maxPrice=document.getElementById('app-refine-price-max').value;
-  appShopRefineRenderChoices(appShopBaseProducts());
+  const minInput=document.getElementById('app-refine-price-min'),maxInput=document.getElementById('app-refine-price-max');
+  const minRange=document.getElementById('app-refine-price-min-range'),maxRange=document.getElementById('app-refine-price-max-range');
+  appShopRefineDraft.minPrice=minInput.value;appShopRefineDraft.maxPrice=maxInput.value;
+  if(minInput.value!==''&&minRange)minRange.value=minInput.value;
+  if(maxInput.value!==''&&maxRange)maxRange.value=maxInput.value;
+  appShopRefineUpdateCount(appShopBaseProducts());
 }));
 ['app-refine-price-min-range','app-refine-price-max-range'].forEach(id=>document.getElementById(id)?.addEventListener('input',()=>{
   const minRange=document.getElementById('app-refine-price-min-range'),maxRange=document.getElementById('app-refine-price-max-range');
