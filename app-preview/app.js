@@ -1200,6 +1200,7 @@ let appShopLoading = null;
 let appShopSortMode = 'featured';
 let appShopBrandFilter = 'all';
 let appShopSubcategoryFilter = 'all';
+let appShopPillActiveCategory = 'all';
 
 function appShopBaseProducts() {
   const selectedCategory = String(appHomeSelectedCategory || 'all').toLowerCase();
@@ -1244,55 +1245,106 @@ function appShopProductInDepartment(product, departmentSlug) {
     category === departmentSlug || productDepartment === departmentSlug;
 }
 
+function appShopProductInCategory(product, categorySlug) {
+  const taxonomy = window.JDTaxonomy;
+  let current = taxonomy && taxonomy.category(String(product.category || '').toLowerCase());
+  while (current) {
+    if (current.slug === categorySlug) return true;
+    current = current.parent ? taxonomy.category(current.parent) : null;
+  }
+  return String(product.category || '').toLowerCase() === categorySlug;
+}
+
+function appShopRestorePillState(category, activeCategory, pushHistory) {
+  appHomeSelectedCategory = String(category || 'all').toLowerCase();
+  appShopPillActiveCategory = String(activeCategory || appHomeSelectedCategory).toLowerCase();
+  appShopSubcategoryFilter = appShopPillActiveCategory === appHomeSelectedCategory
+    ? 'all'
+    : 'category:' + appShopPillActiveCategory;
+  const collectionName = document.getElementById('app-shop-collection-name');
+  if (collectionName) {
+    const key = appShopPillActiveCategory;
+    const labels = {'all':'all products','new-in':'new in','sale':'sale','gift-cards':'gift cards','parfum':'fragrances','jewelry':'jewellery'};
+    const label = labels[key] || (window.JDTaxonomy ? window.JDTaxonomy.label(key) : key.replace(/[-_]+/g, ' '));
+    collectionName.textContent = label;
+    const hint = collectionName.closest('.app-shop-search-hint');
+    if (hint) hint.setAttribute('aria-label', 'Search ' + label);
+  }
+  if (pushHistory) {
+    history.pushState({appCollection:true,category:appHomeSelectedCategory,activeCategory:appShopPillActiveCategory}, '', location.pathname + location.search + '#collection/' + encodeURIComponent(appHomeSelectedCategory) + '/' + encodeURIComponent(appShopPillActiveCategory));
+  }
+  appShopRenderProducts();
+}
+
 function appShopRenderCollectionPills(baseProducts) {
   const container = document.getElementById('app-shop-category-pills');
   const taxonomy = window.JDTaxonomy;
   if (!container || !taxonomy || !Array.isArray(taxonomy.DEPARTMENTS)) return;
-  const selectedCategory = String(appHomeSelectedCategory || 'all').toLowerCase();
+  const rootSlug = String(appHomeSelectedCategory || 'all').toLowerCase();
+  const activeSlug = String(appShopPillActiveCategory || rootSlug).toLowerCase();
   const allToggle = document.getElementById('app-shop-all-toggle');
-  if (allToggle) allToggle.classList.toggle('is-selected', selectedCategory === 'all' && appShopSubcategoryFilter === 'all');
-  const options = [];
+  if (allToggle) allToggle.classList.toggle('is-selected', rootSlug === 'all' && appShopSubcategoryFilter === 'all');
   const categories = taxonomy.DEPARTMENTS.flatMap(department => department.categories);
   const childrenOf = slug => categories.filter(category => category.parent === slug);
-  const addTopLevelCategories = department => {
-    department.categories.filter(category => !category.parent).forEach(category => {
-      options.push({
-        type: childrenOf(category.slug).length ? 'collection' : 'category',
-        slug: category.slug,
-        name: category.name
-      });
-    });
-  };
+  const options = [];
+  const isBroadCollection = ['all','sale','new-in','women','men'].includes(rootSlug);
 
-  if (selectedCategory === 'all' || selectedCategory === 'sale' || selectedCategory === 'new-in' || selectedCategory === 'women' || selectedCategory === 'men') {
+  if (isBroadCollection) {
     taxonomy.DEPARTMENTS.forEach(department => {
       options.push({type:'department',slug:department.slug,name:department.name});
-      addTopLevelCategories(department);
+      department.categories.filter(category => !category.parent).forEach(category => {
+        options.push({type:childrenOf(category.slug).length ? 'collection' : 'category',slug:category.slug,name:category.name});
+      });
     });
   } else {
-    const department = taxonomy.department(selectedCategory);
-    const selectedTaxonomyCategory = taxonomy.category(selectedCategory);
-    if (department) {
-      addTopLevelCategories(department);
-    } else if (selectedTaxonomyCategory) {
-      childrenOf(selectedCategory).forEach(category => {
-        options.push({type:'category',slug:category.slug,name:category.name});
+    const rootDepartment = taxonomy.department(rootSlug);
+    const rootCategory = taxonomy.category(rootSlug);
+    if (rootDepartment) {
+      options.push({type:'department',slug:rootSlug,name:rootDepartment.name});
+    } else if (rootCategory) {
+      options.push({type:childrenOf(rootSlug).length ? 'collection' : 'category',slug:rootSlug,name:rootCategory.name});
+    }
+
+    // Keep the selected parent visible while moving down the taxonomy tree.
+    const activeCategory = taxonomy.category(activeSlug);
+    const ancestors = [];
+    let parentSlug = activeCategory && activeCategory.parent;
+    while (parentSlug && parentSlug !== rootSlug) {
+      const parent = taxonomy.category(parentSlug);
+      if (!parent) break;
+      ancestors.unshift(parent);
+      parentSlug = parent.parent;
+    }
+    ancestors.forEach(category => {
+      if (!options.some(option => option.slug === category.slug)) {
+        options.push({type:childrenOf(category.slug).length ? 'collection' : 'category',slug:category.slug,name:category.name});
+      }
+    });
+    if (activeSlug !== rootSlug && activeCategory && !options.some(option => option.slug === activeSlug)) {
+      options.push({type:childrenOf(activeSlug).length ? 'collection' : 'category',slug:activeSlug,name:activeCategory.name});
+    }
+    childrenOf(activeSlug).forEach(category => {
+      if (!options.some(option => option.slug === category.slug)) {
+        options.push({type:childrenOf(category.slug).length ? 'collection' : 'category',slug:category.slug,name:category.name});
+      }
+    });
+    if (rootDepartment) {
+      rootDepartment.categories.filter(category => !category.parent).forEach(category => {
+        if (!options.some(option => option.slug === category.slug)) {
+          options.push({type:childrenOf(category.slug).length ? 'collection' : 'category',slug:category.slug,name:category.name});
+        }
       });
     }
   }
 
   container.replaceChildren();
   options.forEach(option => {
-    const value = option.type + ':' + option.slug;
-    const selectedByCollection = appShopSubcategoryFilter === 'all' &&
-      ((option.type === 'department' && selectedCategory === option.slug) ||
-       (option.type === 'collection' && selectedCategory === option.slug) ||
-       (option.type === 'category' && selectedCategory === option.slug));
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'app-shop-category-pill' + (appShopSubcategoryFilter === value || selectedByCollection ? ' is-selected' : '');
-    button.dataset.appCategoryFilter = value;
+    button.className = 'app-shop-category-pill' + ((option.slug === rootSlug || option.slug === activeSlug) ? ' is-selected' : '');
+    button.dataset.appCategoryFilter = option.type + ':' + option.slug;
     button.textContent = option.name;
+    button.setAttribute('aria-pressed', String(option.slug === rootSlug || option.slug === activeSlug));
     container.appendChild(button);
   });
 }
@@ -1351,7 +1403,7 @@ function appShopRenderProducts() {
     const slug = parts.slice(1).join(':');
     products = products.filter(product => type === 'department'
       ? appShopProductInDepartment(product, slug)
-      : String(product.category || '').toLowerCase() === slug);
+      : appShopProductInCategory(product, slug));
   }
   if (appShopBrandFilter !== 'all') {
     products = products.filter(product => String(product.brand || product.vendorName || '').trim() === appShopBrandFilter);
@@ -1434,16 +1486,18 @@ if (appShopPillBar) {
     if (categoryChoice) {
       const selected = categoryChoice.dataset.appCategoryFilter || 'all';
       if (selected === 'all') {
-        appOpenHomeCollection('all');
+        appShopRestorePillState('all', 'all', true);
       } else {
         const parts = selected.split(':');
         const type = parts[0];
         const slug = parts.slice(1).join(':');
-        if (type === 'department' || type === 'collection') {
-          appOpenHomeCollection(slug);
+        if (type === 'department') {
+          appShopRestorePillState(slug, slug, true);
         } else {
-          appShopSubcategoryFilter = selected;
-          appShopRenderProducts();
+          const root = appHomeSelectedCategory;
+          const active = (['all','sale','new-in','women','men'].includes(root) || root === 'all') ? slug : slug;
+          const nextRoot = (['all','sale','new-in','women','men'].includes(root) || root === 'all') ? slug : root;
+          appShopRestorePillState(nextRoot, active, true);
         }
       }
     }
@@ -1544,6 +1598,7 @@ async function appShopLoadProducts() {
 appShopLoadProducts();
 function appOpenHomeCollection(category, pushHistory = true) {
   appHomeSelectedCategory = category || 'all';
+  appShopPillActiveCategory = appHomeSelectedCategory;
   appShopSubcategoryFilter = 'all';
   appShopBrandFilter = 'all';
   appShopSortMode = 'featured';
@@ -1580,7 +1635,7 @@ function appOpenHomeCollection(category, pushHistory = true) {
   appPersistScrollMemories();
   if (pushHistory) {
     history.pushState(
-      {appCollection:true, category:appHomeSelectedCategory},
+      {appCollection:true, category:appHomeSelectedCategory, activeCategory:appShopPillActiveCategory},
       '',
       location.pathname + location.search + '#collection/' + encodeURIComponent(appHomeSelectedCategory)
     );
@@ -3093,10 +3148,11 @@ window.addEventListener('popstate', event => {
 
   const collectionPage = document.getElementById('app-shop-page');
   if (event.state && event.state.appCollection) {
-    // Browser Forward reopens the collection without adding another history entry.
+    // Back/Forward between collection pills restores the exact parent and active category.
     if (!collectionPage || collectionPage.hidden) {
       appOpenHomeCollection(event.state.category || 'all', false);
     }
+    appShopRestorePillState(event.state.category || 'all', event.state.activeCategory || event.state.category || 'all', false);
     return;
   }
   if (collectionPage && !collectionPage.hidden && appCollectionReturn) {
