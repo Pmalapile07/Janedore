@@ -1410,7 +1410,8 @@ function appShopRefineRenderChoices(baseProducts) {
     const selected = filters.category;
     categorySelect.innerHTML = '<option value="all">All categories</option>'+roots.map(c=>'<option value="'+c.slug+'"'+(selected===c.slug?' selected':'')+'>'+appProductEscape(c.name)+'</option>').join('');
     const parent = taxonomy.category(selected);
-    const children = parent ? parent.department.categories.filter(c=>c.parent===selected) : [];
+    const parentDepartment = parent && taxonomy.department(parent.department);
+    const children = parentDepartment ? parentDepartment.categories.filter(c=>c.parent===selected) : [];
     if (subGroup && subSelect) {
       subGroup.hidden = !children.length;
       subSelect.innerHTML = '<option value="all">All subcategories</option>'+children.map(c=>'<option value="'+c.slug+'"'+(filters.subcategory===c.slug?' selected':'')+'>'+appProductEscape(c.name)+'</option>').join('');
