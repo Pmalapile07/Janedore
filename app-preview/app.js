@@ -2827,21 +2827,6 @@ function appCartRenderRecentlyViewed(renderVersion) {
     console.warn('[APP BAG] Recently viewed products could not be refreshed:', error && error.message);
   });
 }
-let appCartSheetAutoCollapseTimer = null;
-function appSetCartSheetExpanded(expanded) {
-  const stickySheet = document.getElementById('app-cart-sticky-checkout');
-  const sheetHandle = document.getElementById('app-cart-sheet-handle');
-  if (!stickySheet || !sheetHandle) return;
-  stickySheet.classList.toggle('is-expanded', expanded);
-  sheetHandle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-  sheetHandle.setAttribute('aria-label', expanded ? 'Collapse order summary' : 'Expand order summary');
-  const breakdown = document.getElementById('app-cart-sheet-breakdown');
-  if (breakdown) breakdown.setAttribute('aria-hidden', expanded ? 'false' : 'true');
-  if (!expanded && appCartSheetAutoCollapseTimer !== null) {
-    window.clearTimeout(appCartSheetAutoCollapseTimer);
-    appCartSheetAutoCollapseTimer = null;
-  }
-}
 function appCartOpen() {
   if (!appCartView) return;
   const alreadyOpen = !appCartView.hidden;
@@ -2994,13 +2979,9 @@ function appRenderCart(skipHydration) {
       '<div class="app-cart-item-price' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? ' is-sale' : '') + '">' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? '<s>' + appCartFormat(Number(item.price) * quantity) + '</s><strong>' + appCartFormat(Number(item.salePrice) * quantity) + '</strong>' : appCartFormat(appCartUnitPrice(item) * quantity)) + '</div></article>';
   }).join('');
   const deliveryBanner = appCartDeliveryBanner(items);
-  const stickyDeliverySlot = document.getElementById('app-cart-sticky-delivery-slot');
-  if (stickyDeliverySlot) {
-    stickyDeliverySlot.innerHTML = deliveryBanner;
-    stickyDeliverySlot.hidden = !deliveryBanner;
-  }
   const recentSection = '<section class="app-cart-recent" id="app-cart-recent" hidden><h2>Recently viewed</h2><div class="app-cart-recent-track" id="app-cart-recent-track"></div><div class="app-new-in-progress app-cart-recent-progress" id="app-cart-recent-progress" role="progressbar" aria-label="Recently viewed slider position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="app-new-in-progress-fill"></span></div></section>';
-  appCartContent.innerHTML = '<div class="app-cart-items">' + cards + '</div>' +
+  appCartContent.innerHTML = (deliveryBanner ? '<div class="app-cart-delivery-slot" id="app-cart-delivery-slot">' + deliveryBanner + '</div>' : '') +
+    '<div class="app-cart-items">' + cards + '</div>' +
     appCartPromoHtml() +
     recentSection;
   if (stepper) stepper.hidden = false;
@@ -3014,49 +2995,8 @@ function appRenderCart(skipHydration) {
   }
 }
 if (appCartView) {
-  let sheetPointerStartY = null;
-  let sheetPointerDragged = false;
-  let suppressSheetHandleClick = false;
-  const sheetHandle = document.getElementById('app-cart-sheet-handle');
-  const stickySheet = document.getElementById('app-cart-sticky-checkout');
-
-  if (sheetHandle) {
-    sheetHandle.addEventListener('pointerdown', function(event) {
-      if (appCartSheetAutoCollapseTimer !== null) {
-        window.clearTimeout(appCartSheetAutoCollapseTimer);
-        appCartSheetAutoCollapseTimer = null;
-      }
-      sheetPointerStartY = event.clientY;
-      sheetPointerDragged = false;
-      if (sheetHandle.setPointerCapture) sheetHandle.setPointerCapture(event.pointerId);
-    });
-    sheetHandle.addEventListener('pointerup', function(event) {
-      if (sheetPointerStartY === null) return;
-      const deltaY = event.clientY - sheetPointerStartY;
-      sheetPointerStartY = null;
-      if (Math.abs(deltaY) > 12) {
-        sheetPointerDragged = true;
-        suppressSheetHandleClick = true;
-        appSetCartSheetExpanded(deltaY < 0);
-      }
-    });
-    sheetHandle.addEventListener('pointercancel', function() { sheetPointerStartY = null; });
-  }
   appCartView.addEventListener('click', function(event) {
     if (event.target.closest('#app-cart-back')) { appCartClose(false); return; }
-    const discountToggle = event.target.closest('#app-cart-discount-toggle');
-    if (discountToggle) {
-      const detail = document.getElementById('app-cart-discount-code-detail');
-      const expanded = discountToggle.getAttribute('aria-expanded') === 'true';
-      discountToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-      if (detail) detail.hidden = expanded;
-      return;
-    }
-    if (event.target.closest('#app-cart-sheet-handle')) {
-      if (suppressSheetHandleClick) { suppressSheetHandleClick = false; return; }
-      appSetCartSheetExpanded(!stickySheet.classList.contains('is-expanded'));
-      return;
-    }
     if (event.target.closest('#app-cart-checkout')) { window.location.href = '/checkout'; return; }
   });
 }
