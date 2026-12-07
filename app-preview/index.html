@@ -56,7 +56,7 @@
         <div class="app-search-field">
           
           <span id="app-search-label" aria-label="Search products and brands">Search products and brands</span>
-          <button class="app-search-qr-trigger" type="button" aria-label="Scan code"><i class="ph ph-scan" aria-hidden="true"></i></button>
+          <button class="app-search-qr-trigger" type="button" aria-label="Scan code"><i class="ph ph-barcode" aria-hidden="true"></i></button>
         </div>
       </div>
     </header>
@@ -237,7 +237,7 @@
           <button class="app-shop-collection-back" id="app-shop-collection-back" type="button" aria-label="Back"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
           <div class="app-search-field">
             <span class="app-shop-search-hint" aria-label="Search all products"><span class="app-shop-search-muted">Search </span><span class="app-shop-search-emphasis"><span id="app-shop-collection-name">all products</span><sup class="app-shop-search-asterisk"><i class="ph ph-asterisk" aria-hidden="true"></i></sup></span></span>
-            <button class="app-search-qr-trigger" type="button" aria-label="Scan code"><i class="ph ph-scan" aria-hidden="true"></i></button>
+            <button class="app-search-qr-trigger" type="button" aria-label="Scan code"><i class="ph ph-barcode" aria-hidden="true"></i></button>
           </div>
         </div>
       </header>
@@ -247,10 +247,23 @@
           <button type="button" class="app-shop-category-pill app-shop-all-pill" id="app-shop-all-toggle" data-app-category-filter="all">All</button>
           <div class="app-shop-category-pills" id="app-shop-category-pills" role="group" aria-label="Collections"></div>
         </div>
-        <div class="app-shop-refine-menu" id="app-shop-refine-menu" role="group" aria-label="Sort and filter" hidden>
-          <section class="app-shop-refine-section"><h3>Sort by</h3><div class="app-shop-refine-options" id="app-shop-sort-menu" role="group" aria-label="Sort products"></div></section>
-          <section class="app-shop-refine-section"><h3>Filter by brand</h3><div class="app-shop-refine-options" id="app-shop-filter-menu" role="group" aria-label="Filter by brand"></div></section>
+      </div>
+      <div class="app-shop-refine-backdrop" id="app-shop-refine-backdrop" hidden></div>
+      <section class="app-shop-refine-sheet" id="app-shop-refine-menu" role="dialog" aria-modal="true" aria-labelledby="app-shop-refine-title" hidden>
+        <div class="app-shop-refine-drag-zone" id="app-shop-refine-drag-zone"><span class="app-shop-refine-drag-handle"></span></div>
+        <header class="app-shop-refine-header"><h2 id="app-shop-refine-title">Refine</h2><button type="button" id="app-shop-refine-close" aria-label="Close filters"><i class="ph ph-x"></i></button></header>
+        <div class="app-shop-refine-body" id="app-shop-refine-body">
+          <section class="app-refine-group"><h3>Department</h3><div class="app-refine-chip-list" id="app-refine-departments"></div></section>
+          <section class="app-refine-group"><h3>Category</h3><div class="app-refine-select-wrap"><select id="app-refine-category"><option value="all">All categories</option></select></div></section>
+          <section class="app-refine-group" id="app-refine-subcategory-group" hidden><h3>Subcategory</h3><div class="app-refine-select-wrap"><select id="app-refine-subcategory"><option value="all">All subcategories</option></select></div></section>
+          <section class="app-refine-group"><h3>Brand</h3><div class="app-refine-chip-list" id="app-refine-brands"></div></section>
+          <section class="app-refine-group"><h3>Size</h3><div class="app-refine-chip-list" id="app-refine-sizes"></div></section>
+          <section class="app-refine-group"><h3>Colour</h3><div class="app-refine-chip-list" id="app-refine-colours"></div></section>
+          <section class="app-refine-group"><div class="app-refine-price-heading"><h3>Price</h3><span id="app-refine-price-label"></span></div><div class="app-refine-price-inputs"><label>Min <input type="number" id="app-refine-price-min" min="0" inputmode="numeric"></label><label>Max <input type="number" id="app-refine-price-max" min="0" inputmode="numeric"></label></div></section>
+          <section class="app-refine-group"><h3>Sort by</h3><div class="app-refine-chip-list" id="app-refine-sort"></div></section>
         </div>
+        <footer class="app-shop-refine-footer"><button type="button" id="app-refine-clear">Clear all</button><button type="button" id="app-refine-apply">Show results</button></footer>
+      </section>
       </div>
       <div class="app-shop-grid" id="app-shop-product-grid" aria-live="polite"><p class="app-new-in-empty">Loading products…</p></div>
     </main>
@@ -368,7 +381,7 @@
           <button class="app-shop-collection-back app-product-search-back" id="app-product-search-back" type="button" aria-label="Back"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
           <div class="app-search-field">
             <span class="app-shop-search-hint" aria-label="Search anything"><span class="app-shop-search-muted">Search </span><span class="app-shop-search-emphasis">anything</span></span>
-            <button class="app-search-qr-trigger" type="button" aria-label="Scan code"><i class="ph ph-scan" aria-hidden="true"></i></button>
+            <button class="app-search-qr-trigger" type="button" aria-label="Scan code"><i class="ph ph-barcode" aria-hidden="true"></i></button>
           </div>
           <button class="app-product-actions-trigger app-product-header-cart" id="app-product-header-cart" type="button" aria-label="Shopping bag"><i class="ph ph-shopping-cart" aria-hidden="true"></i><span class="app-product-cart-count" aria-hidden="true" hidden></span></button>
         </div>
@@ -455,6 +468,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script src="../taxonomy.js?v=20261206-subcategories-1"></script>
   <script src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
-  <script src="app.js?v=20261207-refine-pill"></script>
+  <script src="app.js?v=20261207-refine-sheet"></script>
 </body>
 </html>
