@@ -1355,8 +1355,7 @@ function appShopRenderCollectionPills(baseProducts) {
 
 function appShopRefineDepartmentOptions() {
   return [
-    ['all','All'],['women','Women'],['men','Men'],['kids','Kids'],['homeware','Homeware'],
-    ['clothing','Clothing'],['accessories','Accessories'],['beauty','Beauty'],['lifestyle','Lifestyle']
+    ['women','Women'],['men','Men'],['kids','Kids'],['homeware','Homeware']
   ];
 }
 function appShopRefineProductDepartment(product) {
@@ -1402,8 +1401,9 @@ function appShopRefineRenderChoices(baseProducts) {
   if (departmentBox) departmentBox.innerHTML = appShopRefineDepartmentOptions().map(([value,label]) => '<button type="button" class="app-refine-chip'+(filters.department===value?' is-selected':'')+'" data-refine-department="'+value+'" aria-pressed="'+(filters.department===value)+'">'+label+'</button>').join('');
   if (taxonomy && categorySelect) {
     let departments = taxonomy.DEPARTMENTS.filter(d => {
-      if (filters.department === 'kids' || filters.department === 'homeware' || ['clothing','accessories','beauty','lifestyle'].includes(filters.department)) return d.slug === filters.department;
-      return !['kids','homeware'].includes(d.slug);
+      if (filters.department === 'kids' || filters.department === 'homeware') return d.slug === filters.department;
+      if (filters.department === 'women' || filters.department === 'men') return !['kids','homeware'].includes(d.slug);
+      return true;
     });
     const roots = [];
     departments.forEach(d => d.categories.filter(c => !c.parent).forEach(c => roots.push({slug:c.slug,name:c.name})));
@@ -1554,7 +1554,7 @@ document.getElementById('app-shop-refine-close')?.addEventListener('click',refin
 refineBackdrop?.addEventListener('click',refineClose);
 refineSheet?.addEventListener('click',event=>{
   const department=event.target.closest('[data-refine-department]');
-  if(department){appShopRefineDraft.department=department.dataset.refineDepartment;appShopRefineDraft.category='all';appShopRefineDraft.subcategory='all';appShopRefineRenderChoices(appShopBaseProducts());return;}
+  if(department){const selected=department.dataset.refineDepartment;appShopRefineDraft.department=appShopRefineDraft.department===selected?'all':selected;appShopRefineDraft.category='all';appShopRefineDraft.subcategory='all';appShopRefineRenderChoices(appShopBaseProducts());return;}
   const category=document.getElementById('app-refine-category');
   const subcategory=document.getElementById('app-refine-subcategory');
   const chip=event.target.closest('[data-refine-brand],[data-refine-size],[data-refine-colour],[data-refine-sort]');
