@@ -1199,7 +1199,7 @@ let appShopLoaded = false;
 let appShopLoading = null;
 let appShopSortMode = 'featured';
 let appShopBrandFilter = 'all';
-let appShopRefineFilters = {department:'all',category:'all',subcategory:'all',brands:[],sizes:[],colours:[],materials:[],minPrice:'89',maxPrice:'10000'};
+let appShopRefineFilters = {department:'all',category:'all',subcategory:'all',brands:[],sizes:[],colours:[],materials:[],minPrice:'39',maxPrice:'10000'};
 let appShopRefineDraft = null;
 let appShopRefineSortDraft = 'featured';
 
@@ -1447,10 +1447,10 @@ function appShopRefineRenderChoices(baseProducts) {
   setSummary('app-refine-material-summary',filters.materials||[]);
   setSummary('app-refine-sort-summary',appShopRefineSortDraft==='featured'?[]:[(sortChoices.find(choice=>choice[0]===appShopRefineSortDraft)||[])[1]]);
   const minInput=document.getElementById('app-refine-price-min'),maxInput=document.getElementById('app-refine-price-max'),minRange=document.getElementById('app-refine-price-min-range'),maxRange=document.getElementById('app-refine-price-max-range'),label=document.getElementById('app-refine-price-label');
-  const minValue=Math.max(89,Math.min(10000,Number(filters.minPrice)||89)),maxValue=Math.max(minValue,Math.min(10000,Number(filters.maxPrice)||10000));
+  const minValue=Math.max(39,Math.min(10000,Number(filters.minPrice)||39)),maxValue=Math.max(minValue,Math.min(10000,Number(filters.maxPrice)||10000));
   if(minInput)minInput.value=String(minValue);if(maxInput)maxInput.value=String(maxValue);
-  if(minRange){minRange.min='89';minRange.max='10000';minRange.step='1';minRange.value=String(minValue)}
-  if(maxRange){maxRange.min='89';maxRange.max='10000';maxRange.step='1';maxRange.value=String(maxValue)}
+  if(minRange){minRange.min='39';minRange.max='10000';minRange.step='1';minRange.value=String(minValue)}
+  if(maxRange){maxRange.min='39';maxRange.max='10000';maxRange.step='1';maxRange.value=String(maxValue)}
   if(label)label.textContent='R'+minValue.toLocaleString('en-ZA')+' – R'+maxValue.toLocaleString('en-ZA');
   appShopRefineUpdateRangeFill();appShopRefineUpdateCount(baseProducts);
 }
@@ -1593,7 +1593,7 @@ refineSheet?.addEventListener('click',event=>{
 });
 const syncRefinePrice=(source)=>{
   const minInput=document.getElementById('app-refine-price-min'),maxInput=document.getElementById('app-refine-price-max'),minRange=document.getElementById('app-refine-price-min-range'),maxRange=document.getElementById('app-refine-price-max-range');
-  let min=Math.max(89,Math.min(10000,Math.round(Number(minInput.value)||89))),max=Math.max(89,Math.min(10000,Math.round(Number(maxInput.value)||10000)));
+  let min=Math.max(39,Math.min(10000,Math.round(Number(minInput.value)||89))),max=Math.max(39,Math.min(10000,Math.round(Number(maxInput.value)||10000)));
   if(min>max){if(source==='min')max=min;else min=max;}
   minInput.value=String(min);maxInput.value=String(max);minRange.value=String(min);maxRange.value=String(max);
   appShopRefineDraft.minPrice=String(min);appShopRefineDraft.maxPrice=String(max);
@@ -1610,7 +1610,7 @@ const syncRefinePrice=(source)=>{
   appShopRefineUpdateRangeFill();appShopRefineUpdateCount(appShopBaseProducts());
 }));
 document.getElementById('app-refine-clear')?.addEventListener('click',()=>{
-  appShopRefineDraft={department:'all',category:'all',subcategory:'all',brands:[],sizes:[],colours:[],materials:[],minPrice:'89',maxPrice:'10000'};
+  appShopRefineDraft={department:'all',category:'all',subcategory:'all',brands:[],sizes:[],colours:[],materials:[],minPrice:'39',maxPrice:'10000'};
   appShopRefineSortDraft='featured';appShopRefineRenderChoices(appShopBaseProducts());
 });
 document.getElementById('app-refine-apply')?.addEventListener('click',()=>{
