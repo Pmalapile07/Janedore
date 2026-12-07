@@ -1464,9 +1464,6 @@ if (appShopPillBar) {
       refineToggle.setAttribute('aria-expanded', String(!!opening));
       return;
     }
-    const sortMenu = document.getElementById('app-shop-sort-menu');
-    const filterMenu = document.getElementById('app-shop-filter-menu');
-    const refineMenu = document.getElementById('app-shop-refine-menu');
     const sortChoice = event.target.closest('[data-app-sort]');
     if (sortChoice) {
       appShopSortMode = sortChoice.dataset.appSort || 'featured';
