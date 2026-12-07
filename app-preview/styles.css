@@ -1154,3 +1154,7 @@ body.app-account-active .app-header{display:none!important}
 
 /* Keep the floating bottom navigation above the full-screen QR scanner. */
 body.app-qr-scan-open .bottom-nav{display:grid!important;z-index:1100!important}
+
+
+/* Checkout action: centered floating black pill. */
+.app-cart-sticky-checkout>#app-cart-checkout{width:100%;max-width:360px;height:48px;min-height:48px;flex:0 0 48px;align-self:center;margin:8px auto 0;padding:0 28px;border:0;border-radius:999px;background:#111;color:#fff;font:600 13px/1 Inter,Arial,sans-serif;letter-spacing:.01em;text-transform:uppercase;box-shadow:0 4px 14px rgba(0,0,0,.12)}
