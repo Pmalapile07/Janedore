@@ -858,7 +858,7 @@ body.app-shop-brands-open .app-brands-az-letter.is-disabled{color:#cfcfcf}
 
 /* QR scanner destination — initial screen structure only. */
 .app-search-qr-trigger{display:none;flex:0 0 24px;width:24px;height:24px;margin-left:auto;padding:0;border:0;background:transparent;color:#000;align-items:center;justify-content:center;cursor:pointer}
-.app-search-qr-trigger .ph-scan{display:block;font-size:24px;line-height:1;color:inherit}
+.app-search-qr-trigger .ph-barcode{display:block;font-size:24px;line-height:1;color:inherit}
 body.app-search-qr-visible .app-search-qr-trigger{display:flex}
 .app-qr-scan-view{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;width:100%;height:100dvh;min-height:100dvh;overflow:hidden;background:#111;padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
 .app-qr-scan-view[hidden]{display:none!important}
@@ -1039,7 +1039,7 @@ body.app-account-active .app-header{display:none!important}
 
 /* Phosphor scan icon used by search inputs. */
 .app-search-qr-trigger{flex:0 0 24px!important;width:24px!important;height:24px!important;border-radius:0!important;background:transparent!important;color:#000!important}
-.app-search-qr-trigger .ph-scan{display:block!important;font-size:24px!important;line-height:1!important;color:inherit!important}
+.app-search-qr-trigger .ph-barcode{display:block!important;font-size:24px!important;line-height:1!important;color:inherit!important}
 
 /* Full-screen liquid dot-matrix overlay belongs to the live camera scanner. */
 .app-qr-scan-dot-matrix{
