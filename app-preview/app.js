@@ -1394,6 +1394,18 @@ function appShopRenderProducts() {
   const selectedCategory = String(appHomeSelectedCategory || 'all').toLowerCase();
   const baseProducts = appShopBaseProducts();
   appShopRenderCollectionPills(baseProducts);
+  // Bring the active category to the leading edge while keeping All, Featured
+  // and Filter in the same horizontal scroll track.
+  const pillScroll = document.querySelector('.app-shop-pill-scroll');
+  const activePill = document.querySelector('#app-shop-category-pills .app-shop-category-pill.is-selected');
+  if (pillScroll && activePill) {
+    requestAnimationFrame(() => {
+      const scrollRect = pillScroll.getBoundingClientRect();
+      const pillRect = activePill.getBoundingClientRect();
+      const targetLeft = pillScroll.scrollLeft + pillRect.left - scrollRect.left - 12;
+      pillScroll.scrollTo({left:Math.max(0,targetLeft),behavior:'smooth'});
+    });
+  }
   appShopRenderDropdowns(baseProducts);
   let products = baseProducts.slice();
 
