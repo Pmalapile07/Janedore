@@ -2854,32 +2854,11 @@ function appCartOpen() {
   // Keep the existing cart DOM when returning from another tab. Only rebuild
   // it when the cart contents have actually changed or it has never rendered.
   if (appCartNeedsRender) appRenderCart();
-  if (!alreadyOpen) {
-    const stickySheet = document.getElementById('app-cart-sticky-checkout');
-    if (stickySheet && !stickySheet.hidden) {
-      appSetCartSheetExpanded(false);
-      if (appCartSheetAutoCollapseTimer !== null) window.clearTimeout(appCartSheetAutoCollapseTimer);
-      appCartSheetAutoCollapseTimer = window.setTimeout(function() {
-        appCartSheetAutoCollapseTimer = null;
-        if (!appCartView || appCartView.hidden) return;
-        appSetCartSheetExpanded(true);
-        appCartSheetAutoCollapseTimer = window.setTimeout(function() {
-          appSetCartSheetExpanded(false);
-          appCartSheetAutoCollapseTimer = null;
-        }, 2000);
-      }, 2000);
-    }
-  }
   window.scrollTo({top:0,behavior:'instant'});
   if (!alreadyOpen && location.hash !== '#bag') history.pushState({appCart:true}, '', location.pathname + location.search + '#bag');
 }
 function appCartClose(fromHistory) {
   if (!appCartView || appCartView.hidden) return;
-  if (appCartSheetAutoCollapseTimer !== null) {
-    window.clearTimeout(appCartSheetAutoCollapseTimer);
-    appCartSheetAutoCollapseTimer = null;
-  }
-  appSetCartSheetExpanded(false);
   appCartView.hidden = true;
   document.body.classList.remove('app-cart-open', 'app-cart-empty-state');
   document.querySelectorAll('.app-tab-content').forEach(function(view) { view.hidden = view.dataset.view !== appCartReturnTab; });
