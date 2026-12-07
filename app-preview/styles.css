@@ -1237,3 +1237,13 @@ body.app-launch-welcome .bottom-nav{display:none!important;visibility:hidden!imp
 .app-refine-accordion-trigger:has(.app-refine-selected-summary:not(:empty)){grid-template-columns:auto minmax(0,1fr) auto!important}
 .app-shop-refine-sheet{height:min(86dvh,900px)!important}
 .app-shop-refine-footer{border-top:0!important}
+
+
+/* Restore the original accordion chevron alignment. */
+.app-refine-accordion-trigger{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important}
+.app-refine-summary-title{flex:0 0 auto}
+.app-refine-selected-summary{margin-left:auto!important;text-align:right!important}
+.app-refine-chevron{flex:0 0 auto;margin-left:auto!important}
+.app-refine-accordion-trigger:has(.app-refine-selected-summary:not(:empty)) .app-refine-chevron,
+.app-refine-price-summary .app-refine-chevron{margin-left:0!important}
+.app-refine-price-summary #app-refine-price-label{font-size:11px!important;font-weight:700!important;color:#555!important}
