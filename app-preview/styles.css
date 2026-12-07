@@ -1177,3 +1177,20 @@ body.app-refine-open{overflow:hidden}
 /* Keep app navigation completely behind the opening welcome screen. */
 body.app-launch-welcome .app-welcome{z-index:2000!important}
 body.app-launch-welcome .bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
+
+/* Refine controls are collapsed accordions; reveal options only when opened. */
+.app-refine-group{padding:0!important;margin:0;border-bottom:1px solid #e9e9e9}
+.app-refine-accordion-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:0 2px;list-style:none;cursor:pointer;color:#111;font:500 14px/1.3 Inter,Arial,sans-serif}
+.app-refine-accordion-trigger::-webkit-details-marker{display:none}
+.app-refine-accordion-trigger::marker{content:""}
+.app-refine-chevron{flex:0 0 auto;color:#777;font-size:17px;transition:transform .18s ease}
+.app-refine-group[open]>.app-refine-accordion-trigger .app-refine-chevron{transform:rotate(180deg)}
+.app-refine-accordion-content{padding:0 0 18px}
+.app-refine-accordion-content .app-refine-chip-list{padding-top:2px}
+.app-refine-price-summary #app-refine-price-label{margin-left:auto;color:#777;font:400 11px Inter,Arial,sans-serif}
+.app-refine-subcategory-wrap{margin-top:12px}
+.app-refine-subcategory-wrap[hidden]{display:none!important}
+.app-refine-subcategory-wrap>label{display:block;margin:0 0 7px;color:#777;font:400 11px Inter,Arial,sans-serif}
+.app-shop-grid{margin:0!important;padding-top:0!important}
+.app-shop-pill-bar{margin-bottom:0!important}
