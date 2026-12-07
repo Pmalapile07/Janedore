@@ -858,7 +858,7 @@ body.app-shop-brands-open .app-brands-az-letter.is-disabled{color:#cfcfcf}
 
 /* QR scanner destination — initial screen structure only. */
 .app-search-qr-trigger{display:none;flex:0 0 24px;width:24px;height:24px;margin-left:auto;padding:0;border:0;background:transparent;color:#000;align-items:center;justify-content:center;cursor:pointer}
-.app-search-qr-trigger .app-search-qr{display:block;width:24px;height:24px;margin:0;color:inherit;flex:0 0 24px}
+.app-search-qr-trigger .ph-scan{display:block;font-size:24px;line-height:1;color:inherit}
 body.app-search-qr-visible .app-search-qr-trigger{display:flex}
 .app-qr-scan-view{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;width:100%;height:100dvh;min-height:100dvh;overflow:hidden;background:#111;padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
 .app-qr-scan-view[hidden]{display:none!important}
@@ -1027,48 +1027,6 @@ body.app-account-active .app-header{display:none!important}
 }
 
 
-/* Search scanner: a quiet, liquid dot-matrix animation instead of a camera glyph. */
-.app-search-qr-trigger{
-  flex:0 0 30px!important;
-  width:30px!important;
-  height:30px!important;
-  border-radius:50%!important;
-  background:#111!important;
-  color:#fff!important;
-}
-.app-search-dot-matrix{
-  display:grid;
-  grid-template-columns:repeat(5,2.5px);
-  grid-template-rows:repeat(5,2.5px);
-  gap:2px;
-  width:20.5px;
-  height:20.5px;
-  align-content:center;
-  justify-content:center;
-}
-.app-search-dot-matrix>span{
-  display:block;
-  width:2.5px;
-  height:2.5px;
-  border-radius:50%;
-  background:#fff;
-  opacity:.48;
-  transform:scale(.72);
-  animation:app-search-dot-liquid 1.45s ease-in-out infinite;
-}
-.app-search-dot-matrix>span:nth-child(5n+1){animation-delay:0ms}
-.app-search-dot-matrix>span:nth-child(5n+2){animation-delay:65ms}
-.app-search-dot-matrix>span:nth-child(5n+3){animation-delay:130ms}
-.app-search-dot-matrix>span:nth-child(5n+4){animation-delay:195ms}
-.app-search-dot-matrix>span:nth-child(5n){animation-delay:260ms}
-@keyframes app-search-dot-liquid{
-  0%,100%{opacity:.42;transform:scale(.72)}
-  48%{opacity:1;transform:scale(1.18)}
-}
-@media(prefers-reduced-motion:reduce){
-  .app-search-dot-matrix>span{animation:none;opacity:.9;transform:none}
-}
-
 /* Keep every bottom-navigation icon black, selected or not. */
 .bottom-nav .nav-item,
 .bottom-nav .nav-item i,
@@ -1079,21 +1037,9 @@ body.app-account-active .app-header{display:none!important}
 .bottom-nav .nav-item .home-mark{fill:currentColor!important}
 
 
-/* Restore the quiet QR finder icon in the search field. */
-.app-search-qr-trigger{
-  flex:0 0 24px!important;
-  width:24px!important;
-  height:24px!important;
-  border-radius:0!important;
-  background:transparent!important;
-  color:#000!important;
-}
-.app-search-qr-trigger .app-search-qr{
-  display:block!important;
-  width:24px!important;
-  height:24px!important;
-  margin:0!important;
-}
+/* Phosphor scan icon used by search inputs. */
+.app-search-qr-trigger{flex:0 0 24px!important;width:24px!important;height:24px!important;border-radius:0!important;background:transparent!important;color:#000!important}
+.app-search-qr-trigger .ph-scan{display:block!important;font-size:24px!important;line-height:1!important;color:inherit!important}
 
 /* Full-screen liquid dot-matrix overlay belongs to the live camera scanner. */
 .app-qr-scan-dot-matrix{
