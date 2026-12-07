@@ -1199,7 +1199,7 @@ let appShopLoaded = false;
 let appShopLoading = null;
 let appShopSortMode = 'featured';
 let appShopBrandFilter = 'all';
-let appShopRefineFilters = {department:'all',category:'all',subcategory:'all',brands:[],sizes:[],colours:[],minPrice:'',maxPrice:''};
+let appShopRefineFilters = {department:'all',category:'all',subcategory:'all',brands:[],sizes:[],colours:[],materials:[],minPrice:'89',maxPrice:'10000'};
 let appShopRefineDraft = null;
 let appShopRefineSortDraft = 'featured';
 
@@ -1379,6 +1379,11 @@ function appShopRefineMatches(product, filters, sortMode) {
     const productColours = (Array.isArray(product.variants) ? product.variants : []).map(v => String(v.color || v.colour || '').trim());
     if (!productColours.some(colour => filters.colours.includes(colour))) return false;
   }
+  if (filters.materials && filters.materials.length) {
+    const rawMaterials=[product.material,product.materials,...(Array.isArray(product.variants)?product.variants.map(v=>v.material||v.materials):[])];
+    const productMaterials=rawMaterials.flatMap(value=>Array.isArray(value)?value:String(value||'').split(/[,|]/)).map(value=>String(value).trim()).filter(Boolean);
+    if(!productMaterials.some(material=>filters.materials.includes(material)))return false;
+  }
   const regular = Number(product.price) || 0;
   const sale = Number(product.salePrice);
   const price = sale > 0 && sale < regular ? sale : regular;
@@ -1387,55 +1392,61 @@ function appShopRefineMatches(product, filters, sortMode) {
   return true;
 }
 function appShopRefineRenderChoices(baseProducts) {
-  const filters = appShopRefineDraft || appShopRefineFilters;
-  const taxonomy = window.JDTaxonomy;
-  const departmentBox = document.getElementById('app-refine-departments');
-  const categorySelect = document.getElementById('app-refine-category');
-  const subGroup = document.getElementById('app-refine-subcategory-group');
-  const subSelect = document.getElementById('app-refine-subcategory');
-  const makeChips = (id, values, selected, attr) => {
-    const root = document.getElementById(id);
-    if (!root) return;
-    root.innerHTML = values.map(value => '<button type="button" class="app-refine-chip'+(selected.includes(value.value)?' is-selected':'')+'" data-refine-'+attr+'="'+appProductEscape(value.value)+'" aria-pressed="'+selected.includes(value.value)+'">'+appProductEscape(value.label)+'</button>').join('');
+  const filters=appShopRefineDraft||appShopRefineFilters,taxonomy=window.JDTaxonomy;
+  const makeList=(id,values,selected,attr)=>{
+    const root=document.getElementById(id);if(!root)return;
+    root.innerHTML=values.map(value=>{
+      const active=selected.includes(value.value);
+      return '<button type="button" class="app-refine-check-row'+(active?' is-selected':'')+'" data-refine-'+attr+'="'+appProductEscape(value.value)+'" aria-pressed="'+active+'"><span>'+appProductEscape(value.label)+'</span><span class="app-refine-check-box" aria-hidden="true"><i class="ph ph-check"></i></span></button>';
+    }).join('')||'<p class="app-refine-no-options">No options available</p>';
   };
-  if (departmentBox) departmentBox.innerHTML = appShopRefineDepartmentOptions().map(([value,label]) => '<button type="button" class="app-refine-chip'+(filters.department===value?' is-selected':'')+'" data-refine-department="'+value+'" aria-pressed="'+(filters.department===value)+'">'+label+'</button>').join('');
-  if (taxonomy && categorySelect) {
-    let departments = taxonomy.DEPARTMENTS.filter(d => {
-      if (filters.department === 'kids' || filters.department === 'homeware') return d.slug === filters.department;
-      if (filters.department === 'women' || filters.department === 'men') return !['kids','homeware'].includes(d.slug);
+  makeList('app-refine-departments',appShopRefineDepartmentOptions().map(([value,label])=>({value,label})),filters.department==='all'?[]:[filters.department],'department');
+  const categoryList=document.getElementById('app-refine-category-list'),subAccordion=document.getElementById('app-refine-subcategory-accordion'),subList=document.getElementById('app-refine-subcategory-list');
+  let roots=[],children=[];
+  if(taxonomy){
+    const departments=taxonomy.DEPARTMENTS.filter(d=>{
+      if(filters.department==='kids'||filters.department==='homeware')return d.slug===filters.department;
+      if(filters.department==='women'||filters.department==='men')return !['kids','homeware'].includes(d.slug);
       return true;
     });
-    const roots = [];
-    departments.forEach(d => d.categories.filter(c => !c.parent).forEach(c => roots.push({slug:c.slug,name:c.name})));
-    const selected = filters.category;
-    categorySelect.innerHTML = '<option value="all">All categories</option>'+roots.map(c=>'<option value="'+c.slug+'"'+(selected===c.slug?' selected':'')+'>'+appProductEscape(c.name)+'</option>').join('');
-    const parent = taxonomy.category(selected);
-    const parentDepartment = parent && taxonomy.department(parent.department);
-    const children = parentDepartment ? parentDepartment.categories.filter(c=>c.parent===selected) : [];
-    if (subGroup && subSelect) {
-      subGroup.hidden = !children.length;
-      subSelect.innerHTML = '<option value="all">All subcategories</option>'+children.map(c=>'<option value="'+c.slug+'"'+(filters.subcategory===c.slug?' selected':'')+'>'+appProductEscape(c.name)+'</option>').join('');
-    }
+    departments.forEach(d=>d.categories.filter(c=>!c.parent).forEach(c=>roots.push({value:c.slug,label:c.name})));
+    const parent=taxonomy.category(filters.category),parentDepartment=parent&&taxonomy.department(parent.department);
+    children=parentDepartment?parentDepartment.categories.filter(c=>c.parent===filters.category).map(c=>({value:c.slug,label:c.name})):[];
+  }
+  if(categoryList)categoryList.innerHTML=roots.map(item=>{
+    const active=filters.category===item.value;
+    return '<button type="button" class="app-refine-check-row'+(active?' is-selected':'')+'" data-refine-category="'+appProductEscape(item.value)+'" aria-pressed="'+active+'"><span>'+appProductEscape(item.label)+'</span><span class="app-refine-check-box" aria-hidden="true"><i class="ph ph-check"></i></span></button>';
+  }).join('')||'<p class="app-refine-no-options">No categories available</p>';
+  if(subAccordion&&subList){
+    subAccordion.hidden=!children.length;
+    subList.innerHTML=children.map(item=>{
+      const active=filters.subcategory===item.value;
+      return '<button type="button" class="app-refine-check-row'+(active?' is-selected':'')+'" data-refine-subcategory="'+appProductEscape(item.value)+'" aria-pressed="'+active+'"><span>'+appProductEscape(item.label)+'</span><span class="app-refine-check-box" aria-hidden="true"><i class="ph ph-check"></i></span></button>';
+    }).join('');
   }
   const brands=[...new Set(baseProducts.map(p=>String(p.brand||p.vendorName||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-  makeChips('app-refine-brands',brands.map(v=>({value:v,label:v})),filters.brands,'brand');
+  makeList('app-refine-brands',brands.map(v=>({value:v,label:v})),filters.brands,'brand');
   const sizes=[...new Set(baseProducts.flatMap(p=>Array.isArray(p.sizes)?p.sizes:[]).map(String).filter(v=>v&&v!=='OS'))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
-  makeChips('app-refine-sizes',sizes.map(v=>({value:v,label:v})),filters.sizes,'size');
+  makeList('app-refine-sizes',sizes.map(v=>({value:v,label:v})),filters.sizes,'size');
   const colours=[...new Set(baseProducts.flatMap(p=>(Array.isArray(p.variants)?p.variants:[]).map(v=>String(v.color||v.colour||'').trim())).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-  makeChips('app-refine-colours',colours.map(v=>({value:v,label:v})),filters.colours,'colour');
+  makeList('app-refine-colours',colours.map(v=>({value:v,label:v})),filters.colours,'colour');
+  const materials=[...new Set(baseProducts.flatMap(p=>[p.material,p.materials,...(Array.isArray(p.variants)?p.variants.map(v=>v.material||v.materials):[])].flatMap(value=>Array.isArray(value)?value:String(value||'').split(/[,|]/)).map(v=>String(v).trim()).filter(Boolean)))].sort((a,b)=>a.localeCompare(b));
+  makeList('app-refine-materials',materials.map(v=>({value:v,label:v})),filters.materials||[],'material');
   const sortChoices=[['featured','Featured'],['newest','Newest'],['price-low','Price: low to high'],['price-high','Price: high to low']];
-  makeChips('app-refine-sort',sortChoices.map(([value,label])=>({value,label})),[appShopRefineSortDraft],'sort');
-  const prices=baseProducts.map(p=>{const regular=Number(p.price)||0,sale=Number(p.salePrice);return sale>0&&sale<regular?sale:regular}).filter(v=>v>0);
-  const min=prices.length?Math.floor(Math.min(...prices)):0,max=prices.length?Math.ceil(Math.max(...prices)):0;
-  const minInput=document.getElementById('app-refine-price-min'),maxInput=document.getElementById('app-refine-price-max'),label=document.getElementById('app-refine-price-label');
-  const minRange=document.getElementById('app-refine-price-min-range'),maxRange=document.getElementById('app-refine-price-max-range');
-  if(minInput){minInput.placeholder=String(min);minInput.value=filters.minPrice}
-  if(maxInput){maxInput.placeholder=String(max);maxInput.value=filters.maxPrice}
-  [minRange,maxRange].forEach(input=>{if(input){input.min=String(min);input.max=String(max);input.step='10'}});
-  if(minRange)minRange.value=filters.minPrice===''?String(min):String(filters.minPrice);
-  if(maxRange)maxRange.value=filters.maxPrice===''?String(max):String(filters.maxPrice);
-  if(label)label.textContent='R'+min+' – R'+max;
-  appShopRefineUpdateCount(baseProducts);
+  makeList('app-refine-sort',sortChoices.map(([value,label])=>({value,label})),[appShopRefineSortDraft],'sort');
+  const minInput=document.getElementById('app-refine-price-min'),maxInput=document.getElementById('app-refine-price-max'),minRange=document.getElementById('app-refine-price-min-range'),maxRange=document.getElementById('app-refine-price-max-range'),label=document.getElementById('app-refine-price-label');
+  const minValue=Math.max(89,Math.min(10000,Number(filters.minPrice)||89)),maxValue=Math.max(minValue,Math.min(10000,Number(filters.maxPrice)||10000));
+  if(minInput)minInput.value=String(minValue);if(maxInput)maxInput.value=String(maxValue);
+  if(minRange){minRange.min='89';minRange.max='10000';minRange.step='1';minRange.value=String(minValue)}
+  if(maxRange){maxRange.min='89';maxRange.max='10000';maxRange.step='1';maxRange.value=String(maxValue)}
+  if(label)label.textContent='R'+minValue.toLocaleString('en-ZA')+' – R'+maxValue.toLocaleString('en-ZA');
+  appShopRefineUpdateRangeFill();appShopRefineUpdateCount(baseProducts);
+}
+function appShopRefineUpdateRangeFill(){
+  const minRange=document.getElementById('app-refine-price-min-range'),maxRange=document.getElementById('app-refine-price-max-range'),fill=document.getElementById('app-refine-range-fill');
+  if(!minRange||!maxRange||!fill)return;
+  const min=Number(minRange.min),max=Number(minRange.max),span=max-min,left=((Number(minRange.value)-min)/span)*100,right=((Number(maxRange.value)-min)/span)*100;
+  fill.style.left=left+'%';fill.style.width=Math.max(0,right-left)+'%';
 }
 function appShopRefineUpdateCount(baseProducts) {
   const button=document.getElementById('app-refine-apply');
@@ -1447,7 +1458,7 @@ function appShopRefineUpdateCount(baseProducts) {
 function appShopRefineOpen() {
   const sheet=document.getElementById('app-shop-refine-menu'),backdrop=document.getElementById('app-shop-refine-backdrop');
   if(!sheet||!backdrop)return;
-  appShopRefineDraft={...appShopRefineFilters,brands:[...appShopRefineFilters.brands],sizes:[...appShopRefineFilters.sizes],colours:[...appShopRefineFilters.colours]};
+  appShopRefineDraft={...appShopRefineFilters,brands:[...appShopRefineFilters.brands],sizes:[...appShopRefineFilters.sizes],colours:[...appShopRefineFilters.colours],materials:[...(appShopRefineFilters.materials||[])]};
   appShopRefineSortDraft=appShopSortMode;
   appShopRefineRenderChoices(appShopBaseProducts());
   sheet.hidden=false;backdrop.hidden=false;
@@ -1555,42 +1566,43 @@ refineBackdrop?.addEventListener('click',refineClose);
 refineSheet?.addEventListener('click',event=>{
   const department=event.target.closest('[data-refine-department]');
   if(department){const selected=department.dataset.refineDepartment;appShopRefineDraft.department=appShopRefineDraft.department===selected?'all':selected;appShopRefineDraft.category='all';appShopRefineDraft.subcategory='all';appShopRefineRenderChoices(appShopBaseProducts());return;}
-  const category=document.getElementById('app-refine-category');
-  const subcategory=document.getElementById('app-refine-subcategory');
-  const chip=event.target.closest('[data-refine-brand],[data-refine-size],[data-refine-colour],[data-refine-sort]');
-  if(chip){
-    const attr=chip.hasAttribute('data-refine-brand')?'brands':chip.hasAttribute('data-refine-size')?'sizes':chip.hasAttribute('data-refine-colour')?'colours':'sort';
-    const value=chip.dataset['refine'+attr.charAt(0).toUpperCase()+attr.slice(1)];
+  const category=event.target.closest('[data-refine-category]');
+  if(category){const selected=category.dataset.refineCategory;appShopRefineDraft.category=appShopRefineDraft.category===selected?'all':selected;appShopRefineDraft.subcategory='all';appShopRefineRenderChoices(appShopBaseProducts());return;}
+  const subcategory=event.target.closest('[data-refine-subcategory]');
+  if(subcategory){const selected=subcategory.dataset.refineSubcategory;appShopRefineDraft.subcategory=appShopRefineDraft.subcategory===selected?'all':selected;appShopRefineRenderChoices(appShopBaseProducts());return;}
+  const choice=event.target.closest('[data-refine-brand],[data-refine-size],[data-refine-colour],[data-refine-material],[data-refine-sort]');
+  if(choice){
+    const attr=choice.hasAttribute('data-refine-brand')?'brands':choice.hasAttribute('data-refine-size')?'sizes':choice.hasAttribute('data-refine-colour')?'colours':choice.hasAttribute('data-refine-material')?'materials':'sort';
+    const key='refine'+attr.charAt(0).toUpperCase()+attr.slice(1),value=choice.dataset[key];
     if(attr==='sort')appShopRefineSortDraft=value;
-    else{const list=appShopRefineDraft[attr],index=list.indexOf(value);if(index>=0)list.splice(index,1);else list.push(value);}
+    else{const list=appShopRefineDraft[attr]||(appShopRefineDraft[attr]=[]),index=list.indexOf(value);if(index>=0)list.splice(index,1);else list.push(value);}
     appShopRefineRenderChoices(appShopBaseProducts());return;
   }
 });
-document.getElementById('app-refine-category')?.addEventListener('change',event=>{appShopRefineDraft.category=event.target.value;appShopRefineDraft.subcategory='all';appShopRefineRenderChoices(appShopBaseProducts())});
-document.getElementById('app-refine-subcategory')?.addEventListener('change',event=>{appShopRefineDraft.subcategory=event.target.value;appShopRefineUpdateCount(appShopBaseProducts())});
-['app-refine-price-min','app-refine-price-max'].forEach(id=>document.getElementById(id)?.addEventListener('input',()=>{
-  const minInput=document.getElementById('app-refine-price-min'),maxInput=document.getElementById('app-refine-price-max');
-  const minRange=document.getElementById('app-refine-price-min-range'),maxRange=document.getElementById('app-refine-price-max-range');
-  appShopRefineDraft.minPrice=minInput.value;appShopRefineDraft.maxPrice=maxInput.value;
-  if(minInput.value!==''&&minRange)minRange.value=minInput.value;
-  if(maxInput.value!==''&&maxRange)maxRange.value=maxInput.value;
-  appShopRefineUpdateCount(appShopBaseProducts());
-}));
+const syncRefinePrice=(source)=>{
+  const minInput=document.getElementById('app-refine-price-min'),maxInput=document.getElementById('app-refine-price-max'),minRange=document.getElementById('app-refine-price-min-range'),maxRange=document.getElementById('app-refine-price-max-range');
+  let min=Math.max(89,Math.min(10000,Math.round(Number(minInput.value)||89))),max=Math.max(89,Math.min(10000,Math.round(Number(maxInput.value)||10000)));
+  if(min>max){if(source==='min')max=min;else min=max;}
+  minInput.value=String(min);maxInput.value=String(max);minRange.value=String(min);maxRange.value=String(max);
+  appShopRefineDraft.minPrice=String(min);appShopRefineDraft.maxPrice=String(max);
+  const label=document.getElementById('app-refine-price-label');if(label)label.textContent='R'+min.toLocaleString('en-ZA')+' – R'+max.toLocaleString('en-ZA');
+  appShopRefineUpdateRangeFill();appShopRefineUpdateCount(appShopBaseProducts());
+};
+['app-refine-price-min','app-refine-price-max'].forEach(id=>document.getElementById(id)?.addEventListener('change',()=>syncRefinePrice(id.endsWith('min')?'min':'max')));
 ['app-refine-price-min-range','app-refine-price-max-range'].forEach(id=>document.getElementById(id)?.addEventListener('input',()=>{
   const minRange=document.getElementById('app-refine-price-min-range'),maxRange=document.getElementById('app-refine-price-max-range');
-  if(Number(minRange.value)>Number(maxRange.value)){if(id==='app-refine-price-min-range')maxRange.value=minRange.value;else minRange.value=maxRange.value;}
-  document.getElementById('app-refine-price-min').value=Number(minRange.value)===Number(minRange.min)?'':minRange.value;
-  document.getElementById('app-refine-price-max').value=Number(maxRange.value)===Number(maxRange.max)?'':maxRange.value;
-  appShopRefineDraft.minPrice=document.getElementById('app-refine-price-min').value;
-  appShopRefineDraft.maxPrice=document.getElementById('app-refine-price-max').value;
-  appShopRefineUpdateCount(appShopBaseProducts());
+  if(Number(minRange.value)>Number(maxRange.value)){if(id.endsWith('min-range'))maxRange.value=minRange.value;else minRange.value=maxRange.value;}
+  document.getElementById('app-refine-price-min').value=minRange.value;document.getElementById('app-refine-price-max').value=maxRange.value;
+  appShopRefineDraft.minPrice=minRange.value;appShopRefineDraft.maxPrice=maxRange.value;
+  const label=document.getElementById('app-refine-price-label');if(label)label.textContent='R'+Number(minRange.value).toLocaleString('en-ZA')+' – R'+Number(maxRange.value).toLocaleString('en-ZA');
+  appShopRefineUpdateRangeFill();appShopRefineUpdateCount(appShopBaseProducts());
 }));
 document.getElementById('app-refine-clear')?.addEventListener('click',()=>{
-  appShopRefineDraft={department:'all',category:'all',subcategory:'all',brands:[],sizes:[],colours:[],minPrice:'',maxPrice:''};
+  appShopRefineDraft={department:'all',category:'all',subcategory:'all',brands:[],sizes:[],colours:[],materials:[],minPrice:'89',maxPrice:'10000'};
   appShopRefineSortDraft='featured';appShopRefineRenderChoices(appShopBaseProducts());
 });
 document.getElementById('app-refine-apply')?.addEventListener('click',()=>{
-  appShopRefineFilters={...appShopRefineDraft,brands:[...appShopRefineDraft.brands],sizes:[...appShopRefineDraft.sizes],colours:[...appShopRefineDraft.colours]};
+  appShopRefineFilters={...appShopRefineDraft,brands:[...appShopRefineDraft.brands],sizes:[...appShopRefineDraft.sizes],colours:[...appShopRefineDraft.colours],materials:[...(appShopRefineDraft.materials||[])]};
   appShopSortMode=appShopRefineSortDraft;appShopBrandFilter='all';
   appShopRefineClose();appShopRenderProducts();
 });
