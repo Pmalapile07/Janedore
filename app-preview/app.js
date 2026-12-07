@@ -1456,33 +1456,22 @@ function appShopRenderProducts() {
 const appShopPillBar = document.querySelector('.app-shop-pill-bar');
 if (appShopPillBar) {
   appShopPillBar.addEventListener('click', event => {
-    const sortToggle = event.target.closest('#app-shop-sort-toggle');
-    const filterToggle = event.target.closest('#app-shop-filter-toggle');
+    const refineToggle = event.target.closest('#app-shop-refine-toggle');
+    const refineMenu = document.getElementById('app-shop-refine-menu');
+    if (refineToggle) {
+      const opening = refineMenu && refineMenu.hidden;
+      if (refineMenu) refineMenu.hidden = !opening;
+      refineToggle.setAttribute('aria-expanded', String(!!opening));
+      return;
+    }
     const sortMenu = document.getElementById('app-shop-sort-menu');
     const filterMenu = document.getElementById('app-shop-filter-menu');
-    if (sortToggle) {
-      const opening = sortMenu && sortMenu.hidden;
-      if (sortMenu) sortMenu.hidden = !opening;
-      if (filterMenu) filterMenu.hidden = true;
-      sortToggle.setAttribute('aria-expanded', String(!!opening));
-      const other = document.getElementById('app-shop-filter-toggle');
-      if (other) other.setAttribute('aria-expanded','false');
-      return;
-    }
-    if (filterToggle) {
-      const opening = filterMenu && filterMenu.hidden;
-      if (filterMenu) filterMenu.hidden = !opening;
-      if (sortMenu) sortMenu.hidden = true;
-      filterToggle.setAttribute('aria-expanded', String(!!opening));
-      const other = document.getElementById('app-shop-sort-toggle');
-      if (other) other.setAttribute('aria-expanded','false');
-      return;
-    }
+    const refineMenu = document.getElementById('app-shop-refine-menu');
     const sortChoice = event.target.closest('[data-app-sort]');
     if (sortChoice) {
       appShopSortMode = sortChoice.dataset.appSort || 'featured';
-      if (sortMenu) sortMenu.hidden = true;
-      const toggle = document.getElementById('app-shop-sort-toggle');
+      if (refineMenu) refineMenu.hidden = true;
+      const toggle = document.getElementById('app-shop-refine-toggle');
       if (toggle) toggle.setAttribute('aria-expanded','false');
       appShopRenderProducts();
       return;
@@ -1490,8 +1479,8 @@ if (appShopPillBar) {
     const brandChoice = event.target.closest('[data-app-brand]');
     if (brandChoice) {
       appShopBrandFilter = brandChoice.dataset.appBrand || 'all';
-      if (filterMenu) filterMenu.hidden = true;
-      const toggle = document.getElementById('app-shop-filter-toggle');
+      if (refineMenu) refineMenu.hidden = true;
+      const toggle = document.getElementById('app-shop-refine-toggle');
       if (toggle) toggle.setAttribute('aria-expanded','false');
       appShopRenderProducts();
       return;
@@ -1518,14 +1507,10 @@ if (appShopPillBar) {
   });
   document.addEventListener('click', event => {
     if (appShopPillBar.contains(event.target)) return;
-    ['app-shop-sort-menu','app-shop-filter-menu'].forEach(id => {
-      const menu = document.getElementById(id);
-      if (menu) menu.hidden = true;
-    });
-    ['app-shop-sort-toggle','app-shop-filter-toggle'].forEach(id => {
-      const toggle = document.getElementById(id);
-      if (toggle) toggle.setAttribute('aria-expanded','false');
-    });
+    const refineMenu = document.getElementById('app-shop-refine-menu');
+    if (refineMenu) refineMenu.hidden = true;
+    const refineToggle = document.getElementById('app-shop-refine-toggle');
+    if (refineToggle) refineToggle.setAttribute('aria-expanded','false');
   });
 }
 
