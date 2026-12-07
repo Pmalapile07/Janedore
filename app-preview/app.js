@@ -2912,7 +2912,7 @@ function appRenderCart(skipHydration) {
   if (stickyDiscountValue) stickyDiscountValue.textContent = totalSavings > 0
     ? '-' + appCartFormat(totalSavings)
     : (hasFreeDeliveryDiscount ? 'Free delivery' : '');
-  if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(discountedSubtotal);
+  if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(subtotal);
   const cards = items.map(function(item, index) {
     const quantity = Math.max(1, Number(item.qty) || 1);
     const image = typeof item.thumbnail === 'string' && /^https:\/\//i.test(item.thumbnail) ? item.thumbnail : '';
@@ -2945,14 +2945,11 @@ function appRenderCart(skipHydration) {
   const discountLabel = appAppliedDiscount && appAppliedDiscount.code
     ? 'Discount (' + appProductEscape(appAppliedDiscount.code) + ')'
     : 'Discount';
-  const discountSummaryRow = totalSavings > 0 || hasFreeDeliveryDiscount
-    ? '<div class="app-cart-order-summary-row app-cart-order-discount"><span>' + discountLabel + '</span><strong>' + (totalSavings > 0 ? '-' + appCartFormat(totalSavings) : 'Free delivery') + '</strong></div>'
-    : '';
+  const promoDiscountRow = discountAmount > 0 || hasFreeDeliveryDiscount
+    ? '<div class="app-cart-sticky-discount" id="app-cart-sticky-discount"><span>' + discountLabel + '</span><strong id="app-cart-sticky-discount-value">' + (discountAmount > 0 ? '-' + appCartFormat(discountAmount) : 'Free delivery') + '</strong></div>'
+    : '<div class="app-cart-sticky-discount" id="app-cart-sticky-discount" hidden><span>Discount</span><strong id="app-cart-sticky-discount-value"></strong></div>';
   const orderSummary = '<section class="app-cart-order-summary"><h2>Order summary</h2>' +
-    '<div class="app-cart-order-summary-row"><span>Cart total</span><strong>' + appCartFormat(originalSubtotal) + '</strong></div>' +
-    discountSummaryRow +
-    '<div class="app-cart-order-summary-row"><span>Order total</span><strong>' + appCartFormat(discountedSubtotal) + '</strong></div>' +
-    '<div class="app-cart-order-summary-row"><span>Delivery</span><strong>At checkout</strong></div>' +
+    '<div class="app-cart-order-summary-row"><span>Delivery</span><strong>Calculated at checkout</strong></div>' +
     '</section>';
   const recentSection = '<section class="app-cart-recent" id="app-cart-recent" hidden><h2>Recently viewed</h2><div class="app-cart-recent-track" id="app-cart-recent-track"></div><div class="app-new-in-progress app-cart-recent-progress" id="app-cart-recent-progress" role="progressbar" aria-label="Recently viewed slider position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="app-new-in-progress-fill"></span></div></section>';
   appCartContent.innerHTML = (deliveryBanner ? '<div class="app-cart-delivery-slot" id="app-cart-delivery-slot">' + deliveryBanner + '</div>' : '') +
