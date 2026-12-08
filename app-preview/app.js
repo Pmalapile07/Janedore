@@ -658,27 +658,6 @@ document.addEventListener('click', event => {
   appShowAddedToast(active ? 'Added to favorites' : 'Removed from favorites', active ? 'ph-heart' : 'ph-heart-break', 'wishlist');
 });
 
-// Keep the New In progress indicator in sync with horizontal scrolling.
-const newInTrack = document.getElementById('app-new-in-track');
-const newInProgress = document.querySelector('.app-new-in-progress');
-const newInProgressFill = document.querySelector('.app-new-in-progress-fill');
-function updateNewInProgress() {
-  if (!newInTrack || !newInProgress || !newInProgressFill) return;
-  const maxScroll = Math.max(0, newInTrack.scrollWidth - newInTrack.clientWidth);
-  const visibleRatio = newInTrack.scrollWidth > 0 ? newInTrack.clientWidth / newInTrack.scrollWidth : 1;
-  const thumbRatio = Math.min(1, visibleRatio);
-  const travel = Math.max(0, newInProgress.clientWidth * (1 - thumbRatio));
-  const progress = maxScroll > 0 ? newInTrack.scrollLeft / maxScroll : 0;
-  newInProgressFill.style.width = (thumbRatio * 100) + '%';
-  newInProgressFill.style.transform = 'translateX(' + (travel * progress) + 'px)';
-  newInProgress.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
-}
-if (newInTrack) {
-  newInTrack.addEventListener('scroll', updateNewInProgress, { passive: true });
-  window.addEventListener('resize', updateNewInProgress);
-  requestAnimationFrame(updateNewInProgress);
-}
-
 // Keep both Discover brand-slider indicators in sync with horizontal scrolling.
 document.querySelectorAll('.app-discover-section').forEach(section => {
   const track = section.querySelector('.app-discover-brand-track');
@@ -1732,6 +1711,13 @@ async function appShopLoadProducts() {
     .finally(() => { appShopLoading = null; });
   return appShopLoading;
 }
+// Homepage Shop Now buttons open the matching collection in the shared shop view.
+document.querySelector('.app-home')?.addEventListener('click', event => {
+  const button = event.target.closest('.app-home-shop-now');
+  if (!button) return;
+  appOpenHomeCollection(button.dataset.homeCollection || 'all');
+});
+
 // Load the shared active product catalogue so each discovered brand can show its own products.
 appShopLoadProducts();
 function appOpenHomeCollection(category, pushHistory = true) {
