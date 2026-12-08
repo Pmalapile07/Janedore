@@ -1879,13 +1879,6 @@ document.getElementById('app-product-wishlist')?.addEventListener('click', event
 
 document.getElementById('app-product-search-back')?.addEventListener('click', appProductClose);
 
-const appProductHeaderCart = document.getElementById('app-product-header-cart');
-appProductHeaderCart?.addEventListener('click', event => {
-  event.preventDefault();
-  event.stopPropagation();
-  if (appCartView && appCartView.hidden) appSaveCurrentTabMemory();
-  appCartOpen();
-});
 function appSetProductActionsTrigger() {}
 function appSyncProductActionsTrigger() {}
 function appCloseProductActionsMenu() {}
