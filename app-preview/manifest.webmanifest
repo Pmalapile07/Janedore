@@ -8,9 +8,9 @@
   "theme_color": "#C3143B",
   "icons": [
     {
-      "src": "assets/ios-icon-red-large.svg?v=20261207-red-icon",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "assets/ios-icon-final-centered.png?v=20261208-icon",
+      "sizes": "1024x1024",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
