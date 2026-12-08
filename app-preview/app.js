@@ -16,6 +16,9 @@ let guestContinuedThisLaunch = false;
 function showAppHome() {
   document.body.classList.remove('app-launch-welcome');
   if (welcomeScreen) welcomeScreen.hidden = true;
+  // The navigation is hidden behind the launch screen; measure its indicator
+  // only after the app shell has become visible and its fonts have settled.
+  appAlignNavIndicator();
 }
 
 function showAppWelcome() {
@@ -153,8 +156,17 @@ function moveNavIndicator(item) {
   nav.style.setProperty('--indicator-x', `${x}px`);
 }
 
+function appAlignNavIndicator() {
+  const align = () => {
+    const selected = navItems.find(item => item.classList.contains('selected')) || navItems[0];
+    if (selected && nav && nav.getBoundingClientRect().width > 0) moveNavIndicator(selected);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(align));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(align).catch(() => {});
+}
+
 const initialNavItem = navItems.find(item => item.classList.contains('selected')) || navItems[0];
-moveNavIndicator(initialNavItem);
+appAlignNavIndicator();
 window.addEventListener('resize', () => {
   moveNavIndicator(navItems.find(item => item.classList.contains('selected')));
 });
@@ -340,15 +352,20 @@ function appShowTabPage(tabName) {
   // all-products catalogue remains a Home destination and stays hidden on Shop.
   if (collectionPage) collectionPage.hidden = true;
 
-  // Restore the Shop Brands directory when returning to Shop.
-  if (tabName === 'Shop' && memory.screen === 'brands') {
+  // Shop always opens at the landing page top. Do not restore stale scroll
+  // offsets from a previous category or the A–Z directory.
+  if (tabName === 'Shop') {
     const shopGrid = document.querySelector('.app-shop-category-grid');
     const shopBrandsDirectory = document.getElementById('app-shop-brands-directory');
-    document.body.classList.add('app-shop-brands-open');
-    if (shopGrid) shopGrid.hidden = true;
-    if (shopBrandsDirectory) shopBrandsDirectory.hidden = false;
+    document.body.classList.remove('app-shop-brands-open');
+    if (shopGrid) shopGrid.hidden = false;
+    if (shopBrandsDirectory) shopBrandsDirectory.hidden = true;
+    memory.screen = 'tab';
+    memory.scrollY = 0;
+    memory.collectionScrollY = 0;
+    appTabMemories.set('Shop', memory);
     appUpdateHeaderTitle('Shop');
-    appRestoreScrollPosition(memory.scrollY || 0);
+    appRestoreScrollPosition(0);
     return;
   }
 
@@ -416,6 +433,16 @@ navItems.forEach(button => {
     if (qrScanView && !qrScanView.hidden) appCloseQRScan(false);
     const tabName = button.dataset.tab;
     const reselectingTab = button.classList.contains('selected');
+
+    // Shop is a landing page, not a scroll-restoring tab: every tap returns
+    // to the top so its search field never reappears over the category pills.
+    if (tabName === 'Shop') {
+      appTabMemories.set('Shop', appDefaultTabMemory());
+      appSelectNavigationTab(tabName, button);
+      appShowTabPage(tabName);
+      appRestoreScrollPosition(0);
+      return;
+    }
 
     if (reselectingTab && tabName !== 'Cart') {
       // Tapping an already-selected tab again returns it to its root screen
