@@ -1712,7 +1712,7 @@ async function appShopLoadProducts() {
   return appShopLoading;
 }
 // Homepage Shop Now buttons open the matching collection in the shared shop view.
-document.querySelector('.app-home')?.addEventListener('click', event => {
+document.querySelector('[data-view="Home"]')?.addEventListener('click', event => {
   const button = event.target.closest('.app-home-shop-now');
   if (!button) return;
   appOpenHomeCollection(button.dataset.homeCollection || 'all');
