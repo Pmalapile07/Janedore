@@ -1441,3 +1441,28 @@ body.app-product-open .app-product-gallery-slide{
 
 /* Raise the product detail content by 5px above the sticky purchase action. */
 .app-product-view .app-product-content{transform:translateY(-5px)}
+
+
+/* Collection product cards match the homepage product-card typography. */
+.app-shop-grid .app-new-in-brand{
+  font-size:10px!important;
+  font-weight:500!important;
+  text-transform:uppercase!important;
+}
+.app-shop-grid .app-new-in-name{
+  display:block!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:1.3em!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  overflow-wrap:normal!important;
+  font-size:10px!important;
+  font-weight:300!important;
+  text-transform:uppercase!important;
+}
+.app-shop-grid .app-new-in-price{
+  font-size:10px!important;
+  font-weight:500!important;
+}
