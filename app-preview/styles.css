@@ -1330,3 +1330,9 @@ body.app-product-open .bottom-nav{
 .app-new-in-heading h2{font-weight:600!important;text-transform:uppercase}
 .app-home-shop-now{font-weight:600!important;text-transform:uppercase}
 .app-welcome-tagline{font-weight:700!important;text-transform:none}
+
+
+/* Bottom navigation: keep regular thin icons and reduce every icon by 3px. */
+.bottom-nav .nav-item i{font-size:21.5px!important;transform:none!important}
+.bottom-nav .nav-item .home-mark{width:18.5px!important;height:18.5px!important;transform:none!important}
+.bottom-nav .nav-item.selected i,.bottom-nav .nav-item.selected .home-mark{transform:none!important}
