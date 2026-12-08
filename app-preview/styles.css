@@ -1336,3 +1336,32 @@ body.app-product-open .bottom-nav{
 .bottom-nav .nav-item i{font-size:21.5px!important;transform:none!important}
 .bottom-nav .nav-item .home-mark{width:18.5px!important;height:18.5px!important;transform:none!important}
 .bottom-nav .nav-item.selected i,.bottom-nav .nav-item.selected .home-mark{transform:none!important}
+
+
+/* Product detail typography test: uppercase identity, single-line title,
+   and reduce product-information text by 3px without changing the purchase bar. */
+.app-product-content .app-product-brand,
+.app-product-content .app-product-name{
+  text-transform:uppercase!important;
+}
+.app-product-content .app-product-name{
+  display:block;
+  max-width:100%;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.app-product-content .app-product-brand{font-size:13px!important}
+.app-product-content .app-product-name{font-size:13px!important}
+.app-product-content .app-product-price{font-size:13px!important}
+.app-product-content .app-product-price s{font-size:10px!important}
+.app-product-content .app-product-stock{font-size:8px!important}
+.app-product-content .app-product-option-label{font-size:11px!important}
+.app-product-content .app-product-option,
+.app-product-content .app-product-size-button{font-size:8px!important}
+.app-product-content .app-product-size-guide{font-size:8px!important}
+.app-product-content .app-product-quantity{font-size:11px!important}
+.app-product-content .app-product-accordions summary{font-size:11px!important}
+.app-product-content .app-product-accordions details>div{font-size:9px!important}
+.app-product-content .app-product-review strong{font-size:8px!important}
+.app-product-content .app-product-related h2{font-size:15.5px!important}
