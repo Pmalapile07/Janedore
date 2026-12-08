@@ -885,7 +885,7 @@ body.app-qr-scan-open .bottom-nav{display:grid!important;z-index:1100}
 .app-qr-scan-again{display:block;width:100%;min-height:44px;border:0;border-radius:6px;background:#111;color:#fff;font:600 12px/1 Inter,Arial,sans-serif;text-transform:uppercase}
 
 /* Product share control aligns with the product header bag button. */
-.app-product-brand-row{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:38px;margin:0 0 10px}
+.app-product-brand-row{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:38px;margin:0 0 4px}
 .app-product-brand-row .app-product-brand{margin:0}
 .app-product-brand-share{position:relative;flex:0 0 38px;display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin:0;padding:6px;border:0;background:transparent;color:#000;cursor:pointer}
 .app-product-brand-share i{display:block;width:24px;height:24px;font-size:21.5px;line-height:24px;text-align:center}
