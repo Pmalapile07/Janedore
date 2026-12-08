@@ -1564,3 +1564,8 @@ body.app-product-open .app-product-gallery-slide{
   font-weight:600!important;
   line-height:1.3!important;
 }
+
+/* Product cards show sale and original prices without the discount percentage. */
+.app-new-in-price .app-discount-percentage{
+  display:none!important;
+}
