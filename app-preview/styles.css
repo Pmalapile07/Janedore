@@ -1549,3 +1549,15 @@ body.app-product-open .app-product-gallery-slide{
 .app-product-view .app-product-price{
   margin:0 0 4px!important;
 }
+
+/* Remove the reserved two-line gap above prices when a product name fits on one line. */
+.app-tab-content[data-view="Home"] .app-new-in-name,
+.app-shop-grid .app-new-in-name,
+.app-category-home .app-new-in-name{
+  min-height:0!important;
+}
+.app-tab-content[data-view="Home"] .app-new-in-price,
+.app-shop-grid .app-new-in-price,
+.app-category-home .app-new-in-price{
+  margin-top:2px!important;
+}
