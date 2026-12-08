@@ -1242,7 +1242,7 @@ function appDisplayProductCardName(product) {
   return name;
 }
 
-function appShopBaseProducts() {') + '[.!?]*
+function appShopBaseProducts() {'
   const selectedCategory = String(appHomeSelectedCategory || 'all').toLowerCase();
   const taxonomy = window.JDTaxonomy;
   return appShopProducts.filter(product => {
