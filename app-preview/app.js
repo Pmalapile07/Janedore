@@ -1235,7 +1235,7 @@ function appDisplayProductCardName(product) {
   const cleanName = name.replace(/[.!?]+$/, '').trim();
   for (const suffix of candidates) {
     const start = cleanName.length - suffix.length;
-    if (start > 0 && cleanName.slice(start).toLowerCase() === suffix.toLowerCase() && /\\s/.test(cleanName[start - 1])) {
+    if (start > 0 && cleanName.slice(start).toLowerCase() === suffix.toLowerCase() && /\s/.test(cleanName[start - 1])) {
       return cleanName.slice(0, start).trim();
     }
   }
