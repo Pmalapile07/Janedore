@@ -1437,3 +1437,7 @@ body.app-product-open .app-product-gallery-slide{
   font-size:10px!important;
   font-weight:500!important;
 }
+
+
+/* Raise the product detail content by 5px above the sticky purchase action. */
+.app-product-view .app-product-content{transform:translateY(-5px)}
