@@ -1315,3 +1315,11 @@ body.app-product-open .bottom-nav{
   box-sizing:border-box;
   flex:0 0 36px;
 }
+
+
+/* Use the thin Phosphor weight throughout the app, including product actions. */
+.app-product-brand-row{gap:4px}
+.app-product-brand-row .app-product-brand{margin-right:auto}
+.app-product-wishlist{position:relative;flex:0 0 38px;display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin:0;padding:6px;border:0;background:transparent;color:#000;cursor:pointer}
+.app-product-wishlist i{display:block;width:24px;height:24px;font-size:21.5px;line-height:24px;text-align:center}
+.app-product-wishlist.is-wishlisted{color:#C3143B}
