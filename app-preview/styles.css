@@ -1420,3 +1420,20 @@ body.app-product-open .app-product-gallery-slide{
   font-size:8px!important;
   font-weight:500!important;
 }
+
+
+/* Keep homepage product names to one line; align price size and weight with brand names. */
+.app-tab-content[data-view="Home"] .app-new-in-name{
+  display:block!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:1.3em!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  overflow-wrap:normal!important;
+}
+.app-tab-content[data-view="Home"] .app-new-in-price{
+  font-size:10px!important;
+  font-weight:500!important;
+}
