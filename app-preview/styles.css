@@ -1358,3 +1358,8 @@ body.app-product-open .app-product-gallery-slide{
 /* Bottom navigation uses the official Phosphor Thin SVG paths. */
 .bottom-nav .nav-item .nav-svg-icon{display:block;width:21.5px;height:21.5px;flex:0 0 21.5px;color:currentColor;overflow:visible}
 .bottom-nav .nav-item .nav-svg-icon path{fill:currentColor}
+
+
+/* Homepage section headings and Shop Now actions: lighter, slightly smaller type. */
+.app-tab-content[data-view="Home"] .app-new-in-heading h2{font-size:16.5px!important;font-weight:300!important}
+.app-tab-content[data-view="Home"] .app-home-shop-now{font-size:11px!important;font-weight:300!important}
