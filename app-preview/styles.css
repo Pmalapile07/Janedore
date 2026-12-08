@@ -1271,7 +1271,7 @@ body.app-launch-welcome .bottom-nav{display:none!important;visibility:hidden!imp
   z-index:1100;
   width:min(100%,430px);
   height:calc(64px + env(safe-area-inset-bottom,0px));
-  bottom:calc(72px + env(safe-area-inset-bottom,0px));
+  bottom:calc(62px + env(safe-area-inset-bottom,0px));
   gap:0;
   padding:8px 16px max(8px,env(safe-area-inset-bottom,0px));
   background:#fff;
