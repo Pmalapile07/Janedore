@@ -1404,3 +1404,19 @@ body.app-product-open .app-product-gallery-slide{
   font-weight:300!important;
   text-transform:uppercase!important;
 }
+
+/* Homepage product-card typography matches the product-detail hierarchy. */
+.app-tab-content[data-view="Home"] .app-new-in-brand{
+  font-size:10px!important;
+  font-weight:500!important;
+  text-transform:uppercase!important;
+}
+.app-tab-content[data-view="Home"] .app-new-in-name{
+  font-size:10px!important;
+  font-weight:300!important;
+  text-transform:uppercase!important;
+}
+.app-tab-content[data-view="Home"] .app-new-in-price{
+  font-size:8px!important;
+  font-weight:500!important;
+}
