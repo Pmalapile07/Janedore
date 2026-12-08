@@ -1222,8 +1222,8 @@ function appDisplayProductCardName(product) {
   const category = taxonomy && taxonomy.category(slug);
   const label = category ? String(category.name || '') : '';
   const suffixes = {
-    perfume: ['perfume', 'perfumes'],
-    parfum: ['perfume', 'perfumes', 'fragrance', 'fragrances'],
+    perfume: ['perfumes', 'perfume'],
+    parfum: ['fragrances', 'fragrance', 'perfumes', 'perfume'],
     sunglasses: ['sunglasses'],
     diffusers: ['stick diffusers', 'diffusers'],
     'home-fragrance': ['stick diffusers', 'diffusers', 'home fragrance']
@@ -1232,8 +1232,17 @@ function appDisplayProductCardName(product) {
     .map(value => value.trim())
     .filter(Boolean)
     .sort((a, b) => b.length - a.length);
+  const cleanName = name.replace(/[.!?]+$/, '').trim();
   for (const suffix of candidates) {
-    const pattern = new RegExp('\\\\s+' + suffix.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\function appShopBaseProducts() {') + '[.!?]*
+    const start = cleanName.length - suffix.length;
+    if (start > 0 && cleanName.slice(start).toLowerCase() === suffix.toLowerCase() && /\\s/.test(cleanName[start - 1])) {
+      return cleanName.slice(0, start).trim();
+    }
+  }
+  return name;
+}
+
+function appShopBaseProducts() {') + '[.!?]*
   const selectedCategory = String(appHomeSelectedCategory || 'all').toLowerCase();
   const taxonomy = window.JDTaxonomy;
   return appShopProducts.filter(product => {
