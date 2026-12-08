@@ -1294,3 +1294,24 @@ body.app-product-open .bottom-nav{
   z-index:900!important;
   transition:transform .22s ease,opacity .22s ease;
 }
+
+/* Responsive product layout: adapt the gallery to the available viewport
+   so product information is visible above the fixed Add to Bag control. */
+.app-product-gallery{
+  display:flex;
+  flex-direction:column;
+  height:clamp(220px,min(125vw,calc(100dvh - 390px)),460px);
+}
+.app-product-gallery-track{
+  flex:1 1 auto;
+  height:auto;
+  min-height:0;
+}
+.app-product-gallery-slide{
+  height:100%;
+  aspect-ratio:auto;
+}
+.app-product-gallery-dots{
+  box-sizing:border-box;
+  flex:0 0 36px;
+}
