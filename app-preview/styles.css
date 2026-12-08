@@ -369,9 +369,8 @@ body.app-product-open{overflow-x:hidden}
 .app-added-toast-close{flex:0 0 28px;width:28px;height:28px;margin:-4px -6px -4px 0;padding:0;border:0;background:transparent;color:#111;display:flex;align-items:center;justify-content:center;font-size:18px}
 @media(prefers-reduced-motion:reduce){.app-added-toast{transition:none}}
 
-/* Keep the floating app navigation available while viewing product details. */
-body.app-product-open .bottom-nav{display:none!important}
-body.app-product-open .app-product-content{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+/* Keep product content clear of the fixed purchase control and bottom navigation. */
+body.app-product-open .app-product-content{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}
 
 
 /* Keep product content on one consistent 16px horizontal grid. */
