@@ -1663,7 +1663,7 @@ function appRenderHomeProductSections() {
   ];
   if (!appShopProducts.length) return;
   const escape = value => appProductEscape(value == null ? '' : value);
-  const cards = appShopProducts.map(product => {
+  const renderCard = product => {
     const id = String(product.id || '');
     const name = product.name || product.title || 'Product';
     const regular = Number(product.price) || 0;
@@ -1679,11 +1679,19 @@ function appRenderHomeProductSections() {
       '<div class="app-new-in-brand">' + escape(appFormatBrandName(product.brand || product.vendorName || '')) + '</div>' +
       '<div class="app-new-in-name">' + escape(name) + '</div>' +
       '<div class="app-new-in-price">' + price + '</div></article>';
-  }).join('');
+  };
+  const cards = appShopProducts.map(renderCard).join('');
   sectionIds.forEach(id => {
     const track = document.getElementById(id);
     if (track) track.innerHTML = cards;
   });
+  const homewareTrack = document.getElementById('app-shop-homeware-track');
+  if (homewareTrack) {
+    const homewareProducts = appShopProducts.filter(product => appShopProductInDepartment(product, 'homeware'));
+    homewareTrack.innerHTML = homewareProducts.length
+      ? homewareProducts.map(renderCard).join('')
+      : '<p class="app-new-in-empty">Homeware products will appear here.</p>';
+  }
 }
 async function appShopLoadProducts() {
   if (appShopLoaded) { appShopRenderProducts(); return; }
