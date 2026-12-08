@@ -1379,3 +1379,28 @@ body.app-product-open .app-product-gallery-slide{
 /* Temporary homepage preview: hide the category strip and hero copy/CTA. */
 .app-tab-content[data-view="Home"] .app-category-strip{display:none!important}
 .app-tab-content[data-view="Home"] .app-home-hero-copy{display:none!important}
+
+/* Product detail typography: uppercase labels, lighter names/actions, medium brand/pricing. */
+.app-product-view .app-product-brand{
+  font-size:14px!important;
+  font-weight:500!important;
+  text-transform:uppercase!important;
+}
+.app-product-view .app-product-name{
+  font-size:14px!important;
+  font-weight:300!important;
+  text-transform:uppercase!important;
+}
+.app-product-view .app-product-price{
+  font-size:14px!important;
+  font-weight:500!important;
+}
+.app-product-view .app-product-sticky-price{
+  font-size:12px!important;
+  font-weight:500!important;
+}
+.app-product-view .app-product-sticky-add{
+  font-size:12px!important;
+  font-weight:300!important;
+  text-transform:uppercase!important;
+}
