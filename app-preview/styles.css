@@ -1324,6 +1324,3 @@ body.app-product-open .bottom-nav{
 .app-product-wishlist i{display:block;width:24px;height:24px;font-size:21.5px;line-height:24px;text-align:center}
 .app-product-wishlist.is-wishlisted{color:#C3143B}
 
-/* The custom Home navigation mark follows the same thin-line treatment. */
-.nav-item .home-mark{fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
-.nav-item .home-mark path{fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
