@@ -1423,6 +1423,24 @@ body.app-product-open .app-product-gallery-slide{
 }
 
 
+/* Homepage suggested-product cards use the same compact typography as product details. */
+.app-tab-content[data-view="Home"] .app-new-in-brand{
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1.3!important;
+}
+.app-tab-content[data-view="Home"] .app-new-in-name{
+  font-size:12px!important;
+  font-weight:400!important;
+  line-height:1.45!important;
+}
+.app-tab-content[data-view="Home"] .app-new-in-price{
+  margin-top:0!important;
+  font-size:10px!important;
+  font-weight:600!important;
+  line-height:1.3!important;
+}
+
 /* Keep homepage product names to one line; align price size and weight with brand names. */
 .app-tab-content[data-view="Home"] .app-new-in-name{
   display:block!important;
