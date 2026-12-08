@@ -1423,6 +1423,18 @@ body.app-product-open .app-product-gallery-slide{
 }
 
 
+/* Product-page recommendation headings match homepage collection titles. */
+.app-product-related h2,
+.app-product-frequently-bought h2{
+  color:#111!important;
+  font-family:Inter,Arial,sans-serif!important;
+  font-size:14.5px!important;
+  font-weight:300!important;
+  line-height:1.25!important;
+  letter-spacing:0!important;
+  text-transform:uppercase!important;
+}
+
 /* Homepage suggested-product cards use the same compact typography as product details. */
 .app-tab-content[data-view="Home"] .app-new-in-brand{
   font-size:12px!important;
