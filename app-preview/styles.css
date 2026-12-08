@@ -1541,11 +1541,11 @@ body.app-product-open .app-product-gallery-slide{
 
 /* Keep product-detail brand, name and price spacing consistent with Home and Collection cards. */
 .app-product-view .app-product-brand{
-  margin:0 0 3px!important;
+  margin:0 0 4px!important;
 }
 .app-product-view .app-product-name{
   margin:0 0 4px!important;
 }
 .app-product-view .app-product-price{
-  margin:0 0 8px!important;
+  margin:0 0 4px!important;
 }
