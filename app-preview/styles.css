@@ -1363,3 +1363,7 @@ body.app-product-open .app-product-gallery-slide{
 /* Homepage section headings and Shop Now actions: lighter, slightly smaller type. */
 .app-tab-content[data-view="Home"] .app-new-in-heading h2{font-size:16.5px!important;font-weight:300!important}
 .app-tab-content[data-view="Home"] .app-home-shop-now{font-size:11px!important;font-weight:300!important}
+
+
+/* Match the hero Shop Now typography to the homepage product-rail buttons. */
+.app-tab-content[data-view="Home"] .app-home-hero-button{font-size:11px!important;font-weight:300!important;text-transform:uppercase!important}
