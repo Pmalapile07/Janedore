@@ -1378,24 +1378,27 @@ body.app-product-open .app-product-gallery-slide{
 
 /* Homepage categories and hero copy/CTA are restored. */
 
-/* Product detail typography: uppercase labels, lighter names/actions, medium brand/pricing. */
+/* Product detail typography matches the suggested-product cards. */
 .app-product-view .app-product-brand{
-  font-size:14px!important;
-  font-weight:500!important;
-  text-transform:uppercase!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1.3!important;
+  text-transform:none!important;
 }
 .app-product-view .app-product-name{
-  font-size:14px!important;
-  font-weight:300!important;
-  text-transform:uppercase!important;
+  font-size:12px!important;
+  font-weight:400!important;
+  line-height:1.45!important;
+  text-transform:none!important;
 }
 .app-product-view .app-product-price{
-  font-size:14px!important;
-  font-weight:500!important;
+  font-size:10px!important;
+  font-weight:600!important;
+  line-height:1.3!important;
 }
 .app-product-view .app-product-sticky-price{
-  font-size:12px!important;
-  font-weight:500!important;
+  font-size:10px!important;
+  font-weight:600!important;
 }
 .app-product-view .app-product-sticky-add{
   font-size:12px!important;
