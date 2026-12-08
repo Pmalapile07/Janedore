@@ -2166,18 +2166,12 @@ function appRenderProductStickyBar(product, regular, sale) {
   if (!bar) return;
   const unavailable = Number.isFinite(Number(product.stock)) && Number(product.stock) <= 0;
   const price = document.getElementById('app-product-price');
-  bar.innerHTML = '<div class="app-product-sticky-price" id="app-product-sticky-price">' + (price ? price.innerHTML : '') +
-    '</div><button class="app-product-sticky-favorite" id="app-product-sticky-favorite" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph ph-heart-straight" aria-hidden="true"></i></button><button class="app-product-sticky-add" id="app-product-sticky-add" type="button"' +
+  bar.innerHTML = '<button class="app-product-sticky-add" id="app-product-sticky-add" type="button"' +
     (unavailable ? ' disabled' : '') +
     '><span class="app-product-sticky-label">' + (unavailable ? 'Sold out' : 'Add to bag') +
     '</span></button>';
   bar.hidden = false;
   document.getElementById('app-product-sticky-add').onclick = appAddCurrentProductToBag;
-  document.getElementById('app-product-sticky-favorite').onclick = function() {
-    if (!appCurrentProduct) return;
-    const added = appToggleWishlistProduct(String(appCurrentProduct.id || ''));
-    appShowAddedToast(added ? 'Added to favorites' : 'Removed from favorites', added ? 'ph-heart' : 'ph-heart-break', 'wishlist');
-  };
   appUpdateProductStickyState();
 }
 function appUpdateProductStickyState() {
@@ -2272,6 +2266,18 @@ function appUpdateCartIndicator() {
 }
 let appProductReturnToCart = false;
 let appProductReturnToCollection = false;
+let appProductLastScrollY = 0;
+window.addEventListener('scroll', () => {
+  if (!document.body.classList.contains('app-product-open')) {
+    document.body.classList.remove('app-product-nav-hidden');
+    return;
+  }
+  const currentY = Math.max(0, window.scrollY || 0);
+  const movement = currentY - appProductLastScrollY;
+  if (movement > 5 && currentY > 12) document.body.classList.add('app-product-nav-hidden');
+  else if (movement < -5) document.body.classList.remove('app-product-nav-hidden');
+  appProductLastScrollY = currentY;
+}, {passive:true});
 function appShowProductView() {
   const cartView = document.getElementById('app-cart-view');
   appProductReturnToCart = !!(cartView && !cartView.hidden);
@@ -2281,6 +2287,8 @@ function appShowProductView() {
   if (stickyBar) stickyBar.hidden = true;
   // Keep the product detail as the only page surface while it is open.
   // The source collection remains remembered and is revealed by Back.
+  document.body.classList.remove('app-product-nav-hidden');
+  appProductLastScrollY = 0;
   const collectionPage = document.getElementById('app-shop-page');
   if (collectionPage) collectionPage.hidden = true;
   appProductView.hidden = false;
