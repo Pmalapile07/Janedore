@@ -1371,3 +1371,7 @@ body.app-product-open .app-product-gallery-slide{
 
 /* Keep Add to Bag and Sold Out button dimensions and type size; adjust weight and casing only. */
 .app-tab-content[data-view="Product"] .app-product-sticky-add{font-weight:300!important;text-transform:uppercase!important}
+
+
+/* Give the non-Home bottom navigation SVGs a very subtle extra stroke weight. */
+.bottom-nav .nav-item .nav-svg-icon path{stroke:currentColor;stroke-width:.55;stroke-linejoin:round}
