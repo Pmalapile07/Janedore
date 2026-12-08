@@ -1353,3 +1353,8 @@ body.app-product-open .app-product-gallery-slide{
   height:auto!important;
   aspect-ratio:4/5!important;
 }
+
+
+/* Bottom navigation uses the official Phosphor Thin SVG paths. */
+.bottom-nav .nav-item .nav-svg-icon{display:block;width:21.5px;height:21.5px;flex:0 0 21.5px;color:currentColor;overflow:visible}
+.bottom-nav .nav-item .nav-svg-icon path{fill:currentColor}
