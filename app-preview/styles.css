@@ -1429,7 +1429,7 @@ body.app-product-open .app-product-gallery-slide{
   height:auto!important;
   max-height:1.3em!important;
   overflow:hidden!important;
-  text-overflow:ellipsis!important;
+  text-overflow:clip!important;
   white-space:nowrap!important;
   overflow-wrap:normal!important;
 }
@@ -1455,7 +1455,7 @@ body.app-product-open .app-product-gallery-slide{
   height:auto!important;
   max-height:1.3em!important;
   overflow:hidden!important;
-  text-overflow:ellipsis!important;
+  text-overflow:clip!important;
   white-space:nowrap!important;
   overflow-wrap:normal!important;
   font-size:10px!important;
