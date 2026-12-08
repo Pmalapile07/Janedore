@@ -1337,3 +1337,19 @@ body.app-product-open .bottom-nav{
 .bottom-nav .nav-item .home-mark{width:18.5px!important;height:18.5px!important;transform:none!important}
 .bottom-nav .nav-item.selected i,.bottom-nav .nav-item.selected .home-mark{transform:none!important}
 
+/* Product image must retain its original full-width 4:5 size.
+   Let product details flow below the gallery instead of shrinking the image
+   to make room above the fixed Add to Bag control. */
+body.app-product-open .app-product-gallery{
+  display:block!important;
+  height:auto!important;
+}
+body.app-product-open .app-product-gallery-track{
+  flex:none!important;
+  height:auto!important;
+  min-height:0!important;
+}
+body.app-product-open .app-product-gallery-slide{
+  height:auto!important;
+  aspect-ratio:4/5!important;
+}
