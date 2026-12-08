@@ -306,13 +306,13 @@ function appSelectNavigationTab(tabName, activeButton) {
     if (active) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
 
-    // Use filled Phosphor icons for selected tabs, while keeping the custom
-    // Home mark unchanged.
+    // Keep the regular thin Phosphor icon for every tab, including the
+    // selected tab. Selection is shown by the navigation indicator only.
     if (item.dataset.tab !== 'Home') {
       const icon = item.querySelector('i[class*="ph-"]');
       if (icon) {
-        icon.classList.toggle('ph-fill', active);
-        icon.classList.toggle('ph', !active);
+        icon.classList.remove('ph-fill', 'ph');
+        icon.classList.add('ph-thin');
       }
     }
   });
