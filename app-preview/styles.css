@@ -1440,7 +1440,7 @@ body.app-product-open .app-product-gallery-slide{
 
 
 /* Raise the product detail content by 5px above the sticky purchase action. */
-.app-product-view .app-product-content{transform:translateY(-5px)}
+.app-product-view .app-product-content{position:relative;top:-5px}
 
 
 /* Collection product cards match the homepage product-card typography. */
