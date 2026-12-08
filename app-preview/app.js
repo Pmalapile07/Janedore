@@ -118,7 +118,8 @@ function appUpdateWishlistCardIndicators(root = document) {
     button.setAttribute('aria-pressed', String(active));
     button.setAttribute('aria-label', active ? 'Remove from favorites' : 'Add to favorites');
     const icon = button.querySelector('i');
-    if (icon) icon.className = active ? 'ph-fill ph-heart-straight' : 'ph ph-heart-straight';
+    if (icon) icon.className = 'ph-thin ph-heart-straight';
+  button.classList.toggle('is-wishlisted', active);
     button.classList.toggle('is-wishlisted', active);
   });
 }
@@ -653,7 +654,7 @@ document.addEventListener('click', event => {
   button.setAttribute('aria-pressed', String(active));
   button.setAttribute('aria-label', active ? 'Remove from favorites' : 'Add to favorites');
   const icon = button.querySelector('i');
-  if (icon) icon.className = active ? 'ph-fill ph-heart-straight' : 'ph ph-heart-straight';
+  if (icon) icon.className = active ? 'ph-thin ph-heart-straight' : 'ph-thin ph-heart-straight';
   button.classList.toggle('is-wishlisted', active);
   appShowAddedToast(active ? 'Added to favorites' : 'Removed from favorites', active ? 'ph-heart' : 'ph-heart-break', 'wishlist');
 });
@@ -714,7 +715,7 @@ fetch('/api/app-new-in', { headers: { Accept: 'application/json' } })
         ? '<img src="' + escapeText(product.imageUrl) + '" alt="' + escapeText(product.name) + '" loading="lazy">'
         : '';
       return '<article class="app-new-in-card' + (product.stock <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + escapeText(product.id || '') + '" role="button" tabindex="0" aria-label="View ' + escapeText(product.name) + '">' +
-        '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + escapeText(badge) + '</span>' : '') + image + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph ph-heart-straight" aria-hidden="true"></i></button></div>' +
+        '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + escapeText(badge) + '</span>' : '') + image + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
         '<div class="app-new-in-brand">' + escapeText(appFormatBrandName(product.brand)) + '</div>' +
         '<div class="app-new-in-name">' + escapeText(product.name) + '</div>' +
         '<div class="app-new-in-price">' + price + '</div>' +
@@ -899,7 +900,7 @@ function appBuildBrandDirectoryHTML(brands) {
         '</span>';
       return '<li><a href="/brands/' + encodeURIComponent(slug) + '" data-brand-link data-brand-slug="' + appBrandEscape(slug) + '">' + logo +
         '<span class="app-brands-az-name">' + appBrandEscape(name) + '</span>' +
-        '<i class="ph ph-caret-right app-brands-az-chevron" aria-hidden="true"></i></a></li>';
+        '<i class="ph-thin ph-caret-right app-brands-az-chevron" aria-hidden="true"></i></a></li>';
     }).join('');
     return '<section class="app-brands-az-group" id="app-brands-letter-' + letter + '"><h2>' +
       letter + '</h2><ul>' + items + '</ul></section>';
@@ -1056,7 +1057,7 @@ function appRenderBrandProductSliders() {
         ? '<span class="app-new-in-sale-price">R' + appFormatPriceAmount(salePrice) + '</span><span class="app-new-in-old-price">R' + appFormatPriceAmount(regular) + '</span><span class="app-discount-percentage">' + appDiscountPercentage(regular, salePrice) + '</span>'
         : '<span>R' + appFormatPriceAmount(regular) + '</span>';
       return '<article class="app-new-in-card' + (Number(product.stock) <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + appProductEscape(id) + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(name) + '">' +
-        '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + badge + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph ph-heart-straight" aria-hidden="true"></i></button></div>' +
+        '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + badge + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
         '<div class="app-new-in-brand">' + appProductEscape(appFormatBrandName(product.brand || product.vendorName || '')) + '</div>' +
         '<div class="app-new-in-name">' + appProductEscape(name) + '</div>' +
         '<div class="app-new-in-price">' + price + '</div></article>';
@@ -1194,7 +1195,7 @@ function appRenderFavoriteProducts() {
     const name = product.name || product.title || 'Product';
     const price = Number(product.price) || 0;
     return '<article class="app-new-in-card" data-product-id="' + appProductEscape(id) + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(name) + '">' +
-      '<div class="app-new-in-image">' + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Remove from favorites" aria-pressed="true"><i class="ph-fill ph-heart-straight" aria-hidden="true"></i></button></div>' +
+      '<div class="app-new-in-image">' + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Remove from favorites" aria-pressed="true"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
       '<div class="app-new-in-brand">' + appProductEscape(appFormatBrandName(product.brand || product.vendorName || '')) + '</div>' +
       '<div class="app-new-in-name">' + appProductEscape(name) + '</div>' +
       '<div class="app-new-in-price">R' + appFormatPriceAmount(price) + '</div></article>';
@@ -1403,7 +1404,7 @@ function appShopRefineRenderChoices(baseProducts) {
     const root=document.getElementById(id);if(!root)return;
     root.innerHTML=values.map(value=>{
       const active=selected.includes(value.value);
-      return '<button type="button" class="app-refine-check-row'+(active?' is-selected':'')+'" data-refine-'+attr+'="'+appProductEscape(value.value)+'" aria-pressed="'+active+'"><span>'+appProductEscape(value.label)+'</span><span class="app-refine-check-box" aria-hidden="true"><i class="ph ph-check"></i></span></button>';
+      return '<button type="button" class="app-refine-check-row'+(active?' is-selected':'')+'" data-refine-'+attr+'="'+appProductEscape(value.value)+'" aria-pressed="'+active+'"><span>'+appProductEscape(value.label)+'</span><span class="app-refine-check-box" aria-hidden="true"><i class="ph-thin ph-check"></i></span></button>';
     }).join('')||'<p class="app-refine-no-options">No options available</p>';
   };
   makeList('app-refine-departments',appShopRefineDepartmentOptions().map(([value,label])=>({value,label})),filters.department==='all'?[]:[filters.department],'department');
@@ -1421,13 +1422,13 @@ function appShopRefineRenderChoices(baseProducts) {
   }
   if(categoryList)categoryList.innerHTML=roots.map(item=>{
     const active=filters.category===item.value;
-    return '<button type="button" class="app-refine-check-row'+(active?' is-selected':'')+'" data-refine-category="'+appProductEscape(item.value)+'" aria-pressed="'+active+'"><span>'+appProductEscape(item.label)+'</span><span class="app-refine-check-box" aria-hidden="true"><i class="ph ph-check"></i></span></button>';
+    return '<button type="button" class="app-refine-check-row'+(active?' is-selected':'')+'" data-refine-category="'+appProductEscape(item.value)+'" aria-pressed="'+active+'"><span>'+appProductEscape(item.label)+'</span><span class="app-refine-check-box" aria-hidden="true"><i class="ph-thin ph-check"></i></span></button>';
   }).join('')||'<p class="app-refine-no-options">No categories available</p>';
   if(subAccordion&&subList){
     subAccordion.hidden=false;
     subList.innerHTML=children.length?children.map(item=>{
       const active=filters.subcategory===item.value;
-      return '<button type="button" class="app-refine-check-row'+(active?' is-selected':'')+'" data-refine-subcategory="'+appProductEscape(item.value)+'" aria-pressed="'+active+'"><span>'+appProductEscape(item.label)+'</span><span class="app-refine-check-box" aria-hidden="true"><i class="ph ph-check"></i></span></button>';
+      return '<button type="button" class="app-refine-check-row'+(active?' is-selected':'')+'" data-refine-subcategory="'+appProductEscape(item.value)+'" aria-pressed="'+active+'"><span>'+appProductEscape(item.label)+'</span><span class="app-refine-check-box" aria-hidden="true"><i class="ph-thin ph-check"></i></span></button>';
     }).join(''):'<p class="app-refine-no-options">Choose a category to see subcategories</p>';
   }
   const brands=[...new Set(baseProducts.map(p=>String(p.brand||p.vendorName||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -1557,7 +1558,7 @@ function appShopRenderProducts() {
       ? '<span class="app-new-in-sale-price">R' + appFormatPriceAmount(salePrice) + '</span><span class="app-new-in-old-price">R' + appFormatPriceAmount(regular) + '</span><span class="app-discount-percentage">' + appDiscountPercentage(regular, salePrice) + '</span>'
       : '<span>R' + appFormatPriceAmount(regular) + '</span>';
     return '<article class="app-new-in-card' + (Number(product.stock) <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + appProductEscape(product.id) + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(product.name || product.title || 'Product') + '">' +
-      '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + badge + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(product.name || product.title || 'Product') + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph ph-heart-straight" aria-hidden="true"></i></button></div>' +
+      '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + badge + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(product.name || product.title || 'Product') + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
       '<div class="app-new-in-brand">' + appProductEscape(appFormatBrandName(product.brand || product.vendorName || '')) + '</div>' +
       '<div class="app-new-in-name">' + appProductEscape(product.name || product.title || 'Product') + '</div>' +
       '<div class="app-new-in-price">' + price + '</div></article>';
@@ -1675,7 +1676,7 @@ function appRenderHomeProductSections() {
       ? '<span class="app-new-in-sale-price">R' + escape(appFormatPriceAmount(salePrice)) + '</span><span class="app-new-in-old-price">R' + escape(appFormatPriceAmount(regular)) + '</span><span class="app-discount-percentage">' + appDiscountPercentage(regular, salePrice) + '</span>'
       : '<span>R' + escape(appFormatPriceAmount(regular)) + '</span>';
     return '<article class="app-new-in-card' + (Number(product.stock) <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + escape(id) + '" role="button" tabindex="0" aria-label="View ' + escape(name) + '">' +
-      '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + badge + '</span>' : '') + (image ? '<img src="' + escape(image) + '" alt="' + escape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph ph-heart-straight" aria-hidden="true"></i></button></div>' +
+      '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + badge + '</span>' : '') + (image ? '<img src="' + escape(image) + '" alt="' + escape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
       '<div class="app-new-in-brand">' + escape(appFormatBrandName(product.brand || product.vendorName || '')) + '</div>' +
       '<div class="app-new-in-name">' + escape(name) + '</div>' +
       '<div class="app-new-in-price">' + price + '</div></article>';
@@ -1869,6 +1870,12 @@ async function appHandleProductBrandShare() {
   }
 }
 document.getElementById('app-product-brand-share')?.addEventListener('click', appHandleProductBrandShare);
+document.getElementById('app-product-wishlist')?.addEventListener('click', event => {
+  event.preventDefault();
+  event.stopPropagation();
+  const productId = appCurrentProduct && appCurrentProduct.id;
+  if (productId) appToggleWishlistProduct(productId);
+});
 
 document.getElementById('app-product-search-back')?.addEventListener('click', appProductClose);
 
@@ -1987,7 +1994,7 @@ function appRenderProductReviews(productId) {
   const breakdown=[5,4,3,2,1].map(star=>{
     const amount=ratings.filter(r=>r===star).length;
     const width=Math.round(amount/reviews.length*100);
-    return '<div class="product-review-breakdown-row"><span>'+star+' <i class="ph-fill ph-star" aria-hidden="true"></i></span><span class="product-review-breakdown-track"><span style="width:'+width+'%"></span></span><span>'+amount+'</span></div>';
+    return '<div class="product-review-breakdown-row"><span>'+star+' <i class="ph-thin ph-star" aria-hidden="true"></i></span><span class="product-review-breakdown-track"><span style="width:'+width+'%"></span></span><span>'+amount+'</span></div>';
   }).join('');
   const sorted=[...reviews].sort((a,b)=>{
     if(appReviewSort==='highest') return (Number(b.rating)||0)-(Number(a.rating)||0)||appReviewTime(b)-appReviewTime(a);
@@ -2000,7 +2007,7 @@ function appRenderProductReviews(productId) {
       const date=appReviewTime(review)?appReviewDate(appReviewTime(review)):'';
       const author=String(review.name||'Anonymous').trim().toLocaleLowerCase('en-ZA').replace(/\b[a-z]/g,letter=>letter.toLocaleUpperCase('en-ZA'));
       const rating=Math.max(0,Math.min(5,Number(review.rating)||0));
-      const verified=review.verified===true?'<span class="product-review-verified"><i class="ph ph-check-circle" aria-hidden="true"></i> Verified purchase</span>':'';
+      const verified=review.verified===true?'<span class="product-review-verified"><i class="ph-thin ph-check-circle" aria-hidden="true"></i> Verified purchase</span>':'';
       const featured=review.featured===true?'<span class="product-review-featured">Featured</span>':'';
       const photos=(Array.isArray(review.imageUrls)&&review.imageUrls.length?review.imageUrls:[review.imageUrl]).filter(u=>String(u||'').startsWith('https://res.cloudinary.com/'));
       const photoHtml=photos.length?'<div class="product-review-photos">'+photos.map(u=>'<img class="product-review-photo" src="'+appProductEscape(u)+'" alt="Photo from '+appProductEscape(author)+'" loading="lazy">').join('')+'</div>':'';
@@ -2013,9 +2020,9 @@ function appRenderProductReviews(productId) {
         (review.text?'<p class="product-review-text">'+appProductEscape(review.text)+'</p>':'')+
         (review.rewarded?'<p class="product-review-reward">Received a thank-you voucher for this review</p>':'')+photoHtml+reply+
         '<div class="product-review-actions"><span class="product-review-helpful-label">Was this helpful to you?</span><div class="product-review-votes">'+
-        '<button type="button" class="product-review-action'+(vote==='helpful'?' is-selected':'')+'" '+(vote?'disabled':'')+' onclick="appSubmitReviewFeedback(\''+appProductEscape(review.id||'')+'\',true,this)" aria-label="Yes, helpful"><i class="ph ph-thumbs-up"></i><span>'+(Number(review.helpfulCount)||0)+'</span></button>'+
-        '<button type="button" class="product-review-action'+(vote==='notHelpful'?' is-selected':'')+'" '+(vote?'disabled':'')+' onclick="appSubmitReviewFeedback(\''+appProductEscape(review.id||'')+'\',false,this)" aria-label="No, not helpful"><i class="ph ph-thumbs-down"></i><span>'+(Number(review.notHelpfulCount)||0)+'</span></button></div>'+
-        '<button type="button" class="product-review-flag'+(flagged?' is-selected':'')+'" '+(flagged?'disabled':'')+' onclick="appFlagProductReview(\''+appProductEscape(review.id||'')+'\',this)"><i class="ph-fill ph-flag"></i><span>'+(flagged?'Review flagged':'Flag review')+'</span></button></div></article>';
+        '<button type="button" class="product-review-action'+(vote==='helpful'?' is-selected':'')+'" '+(vote?'disabled':'')+' onclick="appSubmitReviewFeedback(\''+appProductEscape(review.id||'')+'\',true,this)" aria-label="Yes, helpful"><i class="ph-thin ph-thumbs-up"></i><span>'+(Number(review.helpfulCount)||0)+'</span></button>'+
+        '<button type="button" class="product-review-action'+(vote==='notHelpful'?' is-selected':'')+'" '+(vote?'disabled':'')+' onclick="appSubmitReviewFeedback(\''+appProductEscape(review.id||'')+'\',false,this)" aria-label="No, not helpful"><i class="ph-thin ph-thumbs-down"></i><span>'+(Number(review.notHelpfulCount)||0)+'</span></button></div>'+
+        '<button type="button" class="product-review-flag'+(flagged?' is-selected':'')+'" '+(flagged?'disabled':'')+' onclick="appFlagProductReview(\''+appProductEscape(review.id||'')+'\',this)"><i class="ph-thin ph-flag"></i><span>'+(flagged?'Review flagged':'Flag review')+'</span></button></div></article>';
     }).join('')+'</div>';
   const select=document.getElementById('app-product-review-sort');
   if(select) select.value=appReviewSort;
@@ -2203,9 +2210,9 @@ function appShowAddedToast(message, icon, destination) {
     toast.setAttribute('role', 'status');
     toast.setAttribute('aria-live', 'polite');
     toast.innerHTML = '<div class="app-added-toast-progress"></div>' +
-      '<i class="ph ph-check-circle app-added-toast-icon" aria-hidden="true"></i>' +
+      '<i class="ph-thin ph-check-circle app-added-toast-icon" aria-hidden="true"></i>' +
       '<span class="app-added-toast-text"></span>' +
-      '<button type="button" class="app-added-toast-close" aria-label="Dismiss"><i class="ph ph-x" aria-hidden="true"></i></button>';
+      '<button type="button" class="app-added-toast-close" aria-label="Dismiss"><i class="ph-thin ph-x" aria-hidden="true"></i></button>';
     toast.addEventListener('click', event => {
       if (event.target.closest('.app-added-toast-close')) return;
       const target = toast.dataset.destination;
@@ -2417,6 +2424,7 @@ async function appOpenProduct(productId, pushHistory = true) {
   // The full Firestore document is hydrated in the background below.
   if (product && appRenderedProductId !== id) {
     appCurrentProduct = product;
+    appUpdateProductImageWishlist();
     appSyncProductActionsTrigger();
     appSelectedVariant = 0;
     appSelectedSize = null;
@@ -2450,6 +2458,7 @@ async function appOpenProduct(productId, pushHistory = true) {
   // appShowProductView hides the sticky bar while switching views, so restore
   // it before returning to the already-rendered product.
   if (product && appRenderedProductId === id) {
+    appUpdateProductImageWishlist();
     const stickyBar = document.getElementById('app-product-sticky-bar');
     if (stickyBar) stickyBar.hidden = false;
     appUpdateProductStickyState();
@@ -2485,6 +2494,7 @@ async function appOpenProduct(productId, pushHistory = true) {
     return;
   }
   appCurrentProduct = product;
+  appUpdateProductImageWishlist();
   appSyncProductActionsTrigger();
   appRenderedProductId = id;
   appSelectedVariant = 0;
@@ -2569,7 +2579,7 @@ async function appOpenProduct(productId, pushHistory = true) {
         : '<span>R' + appProductEscape(appFormatPriceAmount(regularPrice)) + '</span>';
       const image = appProductImages(item)[0] || item.imageUrl || '';
       return '<article class="app-new-in-card' + (stock <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + appProductEscape(item.id) + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(item.name || item.title || 'Product') + '">' +
-        '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(item.name || item.title || 'Product') + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph ph-heart-straight" aria-hidden="true"></i></button></div>' +
+        '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(item.name || item.title || 'Product') + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
         '<div class="app-new-in-brand">' + appProductEscape(appFormatBrandName(item.brand || item.vendorName || '')) + '</div>' +
         '<div class="app-new-in-name">' + appProductEscape(item.name || item.title || 'Product') + '</div>' +
         '<div class="app-new-in-price">' + price + '</div>' +
@@ -2642,14 +2652,14 @@ document.addEventListener('keydown', event => {
 });
 
 function appUpdateProductImageWishlist() {
-  const button = document.getElementById('app-product-sticky-favorite');
+  const button = document.getElementById('app-product-wishlist');
   if (!button) return;
   const productId = appCurrentProduct && appCurrentProduct.id ? String(appCurrentProduct.id) : '';
   const active = !!productId && appWishlistProductIds.has(productId);
   button.setAttribute('aria-pressed', String(active));
   button.setAttribute('aria-label', active ? 'Remove from favorites' : 'Add to favorites');
   const icon = button.querySelector('i');
-  if (icon) icon.className = active ? 'ph-fill ph-heart-straight' : 'ph ph-heart-straight';
+  if (icon) icon.className = active ? 'ph-thin ph-heart-straight' : 'ph-thin ph-heart-straight';
 }
 
 
@@ -2810,20 +2820,20 @@ function appCartDeliveryBanner(items) {
   const shipments = appCartGetShipments(items);
   if (!shipments.length) return '';
   if (appAppliedDiscount && appAppliedDiscount.type === 'free_shipping') {
-    return '<div class="app-cart-delivery-banner is-free"><i class="ph ph-truck" aria-hidden="true"></i><div class="app-cart-delivery-copy"><p>Your discount code includes free delivery.</p><div class="app-cart-delivery-track"><span style="width:100%"></span></div></div></div>';
+    return '<div class="app-cart-delivery-banner is-free"><i class="ph-thin ph-truck" aria-hidden="true"></i><div class="app-cart-delivery-copy"><p>Your discount code includes free delivery.</p><div class="app-cart-delivery-track"><span style="width:100%"></span></div></div></div>';
   }
   const eligible = shipments.filter(function(group) { return group.eligible; });
   const pending = eligible.find(function(group) { return group.remaining > 0; });
   if (pending) {
     const progress = Math.max(0, Math.min(100, pending.subtotal / pending.minimum * 100));
-    return '<div class="app-cart-delivery-banner"><i class="ph ph-truck" aria-hidden="true"></i><div class="app-cart-delivery-copy"><p>Add <strong>' + appProductEscape(appCartFormat(pending.remaining)) + '</strong> more from <strong>' + appProductEscape(pending.brand) + '</strong> to get free delivery.</p><div class="app-cart-delivery-track"><span style="width:' + progress + '%"></span></div></div></div>';
+    return '<div class="app-cart-delivery-banner"><i class="ph-thin ph-truck" aria-hidden="true"></i><div class="app-cart-delivery-copy"><p>Add <strong>' + appProductEscape(appCartFormat(pending.remaining)) + '</strong> more from <strong>' + appProductEscape(pending.brand) + '</strong> to get free delivery.</p><div class="app-cart-delivery-track"><span style="width:' + progress + '%"></span></div></div></div>';
   }
   const free = eligible.filter(function(group) { return group.free; });
   if (!free.length) return '';
   const allPackagesFree = free.length === shipments.length;
   const brands = free.map(function(group) { return group.brand; }).join(' and ');
   const message = allPackagesFree ? 'Your order qualifies for free delivery.' : 'Your ' + appProductEscape(brands) + ' items qualify for free delivery.';
-  return '<div class="app-cart-delivery-banner is-free"><i class="ph ph-truck" aria-hidden="true"></i><div class="app-cart-delivery-copy"><p>' + message + '</p><div class="app-cart-delivery-track"><span style="width:100%"></span></div></div></div>';
+  return '<div class="app-cart-delivery-banner is-free"><i class="ph-thin ph-truck" aria-hidden="true"></i><div class="app-cart-delivery-copy"><p>' + message + '</p><div class="app-cart-delivery-track"><span style="width:100%"></span></div></div></div>';
 }
 function appCartPromoHtml() {
   const inputRow = '<div class="app-cart-promo-row"><input id="app-cart-promo-input" type="text" placeholder="Enter code" autocomplete="off" autocapitalize="off" aria-label="Discount code"' + (appCartPromoPending ? ' disabled' : '') + '><button type="button" id="app-cart-promo-apply"' + (appCartPromoPending ? ' disabled aria-busy="true"' : '') + '>' + (appCartPromoPending ? 'Applying…' : 'Apply') + '</button></div>';
@@ -2992,7 +3002,7 @@ function appCartRenderRecentlyViewed(renderVersion) {
         : '<span>R' + appFormatPriceAmount(regularPrice) + '</span>';
       const image = appProductImages(product)[0] || product.imageUrl || '';
       return '<article class="app-new-in-card' + (Number(product.stock) <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + appProductEscape(product.id || '') + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(product.name || product.title || 'Product') + '">' +
-        '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(product.name || product.title || 'Product') + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph ph-heart-straight" aria-hidden="true"></i></button></div>' +
+        '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(product.name || product.title || 'Product') + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
         '<div class="app-new-in-brand">' + appProductEscape(appFormatBrandName(product.brand || '')) + '</div>' +
         '<div class="app-new-in-name">' + appProductEscape(product.name || product.title || 'Product') + '</div>' +
         '<div class="app-new-in-price">' + price + '</div>' +
@@ -3122,14 +3132,14 @@ function appRenderCart(skipHydration) {
               : 'New'))))
       : '';
     const quantityLeading = quantity <= 1
-      ? '<button type="button" class="app-cart-qty-action" data-cart-action="remove" data-index="' + index + '" aria-label="Remove ' + appProductEscape(item.name || 'product') + '"><i class="ph ph-trash" aria-hidden="true"></i></button>'
-      : '<button type="button" class="app-cart-qty-action" data-cart-action="minus" data-index="' + index + '" aria-label="Decrease quantity"><i class="ph ph-minus" aria-hidden="true"></i></button>';
+      ? '<button type="button" class="app-cart-qty-action" data-cart-action="remove" data-index="' + index + '" aria-label="Remove ' + appProductEscape(item.name || 'product') + '"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>'
+      : '<button type="button" class="app-cart-qty-action" data-cart-action="minus" data-index="' + index + '" aria-label="Decrease quantity"><i class="ph-thin ph-minus" aria-hidden="true"></i></button>';
     return '<article class="app-cart-item" data-cart-index="' + index + '" data-product-id="' + appProductEscape(item.productId || '') + '" role="button" tabindex="0" aria-label="View product details for ' + appProductEscape(item.name || 'Product') + '">' +
       '<div class="app-cart-item-image">' + (image ? '<img src="' + appProductEscape(image) + '" alt="">' : '') + '</div>' +
       '<div class="app-cart-item-info"><span class="app-cart-item-badge-slot">' + (badge ? '<span class="app-cart-item-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + '</span>' +
       '<p class="app-cart-item-brand">' + appProductEscape(appFormatBrandName(item.brand || '')) + '</p>' +
       '<h2>' + appProductEscape(item.name || 'Product') + '</h2><p class="app-cart-item-variant">' + appProductEscape((variant + size).replace(/^ · /, '')) + '</p>' +
-      '<div class="app-cart-item-quantity-wrap"><div class="app-cart-item-controls">' + quantityLeading + '<span>' + quantity + '</span><button type="button" class="app-cart-qty-action" data-cart-action="plus" data-index="' + index + '" aria-label="Increase quantity"><i class="ph ph-plus" aria-hidden="true"></i></button></div></div></div>' +
+      '<div class="app-cart-item-quantity-wrap"><div class="app-cart-item-controls">' + quantityLeading + '<span>' + quantity + '</span><button type="button" class="app-cart-qty-action" data-cart-action="plus" data-index="' + index + '" aria-label="Increase quantity"><i class="ph-thin ph-plus" aria-hidden="true"></i></button></div></div></div>' +
       '<div class="app-cart-item-price' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? ' is-sale' : '') + '">' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? '<s>' + appCartFormat(Number(item.price) * quantity) + '</s><strong>' + appCartFormat(Number(item.salePrice) * quantity) + '</strong>' : appCartFormat(appCartUnitPrice(item) * quantity)) + '</div></article>';
   }).join('');
   const deliveryBanner = appCartDeliveryBanner(items);
