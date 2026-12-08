@@ -1367,3 +1367,7 @@ body.app-product-open .app-product-gallery-slide{
 
 /* Match the hero Shop Now typography to the homepage product-rail buttons. */
 .app-tab-content[data-view="Home"] .app-home-hero-button{font-size:11px!important;font-weight:300!important;text-transform:uppercase!important}
+
+
+/* Keep Add to Bag and Sold Out button dimensions and type size; adjust weight and casing only. */
+.app-tab-content[data-view="Product"] .app-product-sticky-add{font-weight:300!important;text-transform:uppercase!important}
