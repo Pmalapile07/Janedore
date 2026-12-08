@@ -1327,6 +1327,6 @@ body.app-product-open .bottom-nav{
 
 
 /* Janedore app typography system: Montserrat */
-.app-new-in-heading h2{font-weight:300!important;text-transform:uppercase}
-.app-home-shop-now{font-weight:400!important;text-transform:uppercase}
+.app-new-in-heading h2{font-weight:600!important;text-transform:uppercase}
+.app-home-shop-now{font-weight:600!important;text-transform:uppercase}
 .app-welcome-tagline{font-weight:700!important;text-transform:none}
