@@ -1560,4 +1560,7 @@ body.app-product-open .app-product-gallery-slide{
 .app-shop-grid .app-new-in-price,
 .app-category-home .app-new-in-price{
   margin-top:3px!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1.3!important;
 }
