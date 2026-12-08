@@ -1251,3 +1251,47 @@ body.app-launch-welcome .bottom-nav{display:none!important;visibility:hidden!imp
 /* Homepage product rails use a full-width Shop Now action instead of a scroll indicator. */
 .app-home-shop-now{display:flex;align-items:center;justify-content:center;width:calc(100% - 24px);min-height:42px;margin:10px 12px 0;padding:0 14px;box-sizing:border-box;border:1px solid #111;border-radius:0;background:#fff;color:#111;font:500 13px/1 Inter,Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer;-webkit-appearance:none;appearance:none}
 .app-home-shop-now:focus-visible{outline:2px solid #111;outline-offset:3px}
+
+
+/* Product-page refinements: neutral option borders, price-first hierarchy,
+   full-width purchase action, and scroll-aware bottom navigation. */
+.app-product-price{
+  display:flex!important;
+  align-items:baseline;
+  gap:9px;
+  margin:0 0 4px;
+}
+.app-product-price s{color:#000;font:400 13px/1.4 Inter,Arial,sans-serif}
+.app-product-name{margin:0 0 4px}
+.app-product-size-button{border-color:#e8e8e8}
+.app-product-size-button.selected{border:1px solid #111;background:#fff;color:#111}
+.app-product-size-button.out-of-stock{border-color:#F4F4F4;background:#F4F4F4;color:#888}
+.app-product-colour-swatch{border:1px solid #e8e8e8}
+.app-product-colours.has-multiple-options .app-product-colour-swatch.selected{border:1px solid #111}
+.app-product-sticky-bar{
+  z-index:1100;
+  width:min(100%,430px);
+  height:calc(64px + env(safe-area-inset-bottom,0px));
+  bottom:calc(80px + env(safe-area-inset-bottom,0px));
+  gap:0;
+  padding:8px 16px max(8px,env(safe-area-inset-bottom,0px));
+  background:#fff;
+  transition:bottom .22s ease;
+}
+.app-product-sticky-bar:before{display:none}
+.app-product-sticky-add{
+  flex:1 1 100%;
+  width:100%;
+  min-width:0;
+  height:49px;
+}
+body.app-product-nav-hidden .bottom-nav{
+  transform:translate(-50%,110%)!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+body.app-product-nav-hidden .app-product-sticky-bar{bottom:0}
+body.app-product-open .bottom-nav{
+  z-index:900!important;
+  transition:transform .22s ease,opacity .22s ease;
+}
