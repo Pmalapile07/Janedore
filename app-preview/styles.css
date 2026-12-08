@@ -1247,3 +1247,7 @@ body.app-launch-welcome .bottom-nav{display:none!important;visibility:hidden!imp
 .app-refine-accordion-trigger:has(.app-refine-selected-summary:not(:empty)) .app-refine-chevron,
 .app-refine-price-summary .app-refine-chevron{margin-left:0!important}
 .app-refine-price-summary #app-refine-price-label{font-size:11px!important;font-weight:700!important;color:#555!important}
+
+/* Homepage product rails use a full-width Shop Now action instead of a scroll indicator. */
+.app-home-shop-now{display:flex;align-items:center;justify-content:center;width:calc(100% - 24px);min-height:42px;margin:10px 12px 0;padding:0 14px;box-sizing:border-box;border:1px solid #111;border-radius:0;background:#fff;color:#111;font:500 13px/1 Inter,Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+.app-home-shop-now:focus-visible{outline:2px solid #111;outline-offset:3px}
