@@ -1537,3 +1537,15 @@ body.app-product-open .app-product-gallery-slide{
   font-weight:600!important;
   line-height:1.3!important;
 }
+
+
+/* Keep product-detail brand, name and price spacing consistent with Home and Collection cards. */
+.app-product-view .app-product-brand{
+  margin:0 0 3px!important;
+}
+.app-product-view .app-product-name{
+  margin:0 0 4px!important;
+}
+.app-product-view .app-product-price{
+  margin:0 0 8px!important;
+}
