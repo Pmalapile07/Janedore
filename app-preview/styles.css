@@ -1638,3 +1638,15 @@ body.app-product-open .app-product-gallery-slide{
   stroke-linecap:round;
   stroke-linejoin:round;
 }
+
+
+/* Refine homepage collection headings and View all links. */
+.app-tab-content[data-view="Home"] .app-new-in-heading.app-home-heading-row h2{
+  font-size:13px!important;
+  font-weight:400!important;
+  text-transform:none!important;
+}
+.app-tab-content[data-view="Home"] .app-home-view-all{
+  border-bottom:1px solid #111;
+  padding-bottom:4px;
+}
