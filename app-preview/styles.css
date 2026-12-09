@@ -1569,3 +1569,17 @@ body.app-product-open .app-product-gallery-slide{
 .app-new-in-price .app-discount-percentage{
   display:none!important;
 }
+
+/* Final product-card price and Shop Now button typography adjustments. */
+.app-tab-content[data-view="Home"] .app-new-in-price,
+.app-shop-grid .app-new-in-price,
+.app-category-home .app-new-in-price{
+  font-size:11px!important;
+}
+
+/* Apply the smaller, natural-case label to every homepage Shop Now button. */
+.app-home-shop-now,
+.app-home-hero-button{
+  font-size:9px!important;
+  text-transform:none!important;
+}
