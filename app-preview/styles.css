@@ -1577,3 +1577,22 @@ body.app-product-open .app-product-gallery-slide{
   letter-spacing:normal!important;
   text-transform:none!important;
 }
+
+
+/* Requested collection and product-page typography refinements. */
+.app-new-in-heading h2,
+.app-product-related h2,
+.app-product-frequently-bought h2,
+.app-category-style-feature>.app-new-in-heading h2{
+  font-weight:600!important;
+}
+.app-product-view .app-product-name{
+  font-size:15px!important;
+}
+.app-product-view .app-product-price,
+.app-product-view .app-product-sticky-price{
+  font-size:13px!important;
+}
+.app-product-view .app-product-sticky-add{
+  text-transform:none!important;
+}
