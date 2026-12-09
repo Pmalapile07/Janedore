@@ -1374,7 +1374,7 @@ body.app-product-open .app-product-gallery-slide{
 
 
 /* Give the non-Home bottom navigation SVGs a very subtle extra stroke weight. */
-.bottom-nav .nav-item .nav-svg-icon path{stroke:currentColor;stroke-width:.55;stroke-linejoin:round}
+.bottom-nav .nav-item .nav-svg-icon path{stroke:currentColor;stroke-width:1.1;stroke-linejoin:round}
 
 /* Homepage categories and hero copy/CTA are restored. */
 
