@@ -58,8 +58,7 @@ function appUpdateWishlistCardIndicators(root = document) {
     button.setAttribute('aria-pressed', String(active));
     button.setAttribute('aria-label', active ? 'Remove from favorites' : 'Add to favorites');
     const icon = button.querySelector('i');
-    if (icon) icon.className = 'ph-thin ph-heart-straight';
-  button.classList.toggle('is-wishlisted', active);
+    if (icon) icon.className = active ? 'ph-fill ph-heart-straight' : 'ph-thin ph-heart-straight';
     button.classList.toggle('is-wishlisted', active);
   });
 }
