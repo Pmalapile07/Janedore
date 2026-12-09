@@ -1722,3 +1722,7 @@ body.app-product-open .app-product-gallery-slide{
   overflow-wrap:anywhere!important;
   word-break:normal!important;
 }
+
+
+/* Product page: increase the brand name by 2px. */
+.app-product-view .app-product-brand{font-size:14px!important}
