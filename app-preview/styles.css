@@ -1790,9 +1790,9 @@ body.app-product-open .app-product-gallery-slide{
 .bottom-nav .nav-wishlist-count,
 .bottom-nav .nav-cart-count{
   box-sizing:border-box!important;
-  width:7px!important;
-  min-width:7px!important;
-  height:7px!important;
+  width:4px!important;
+  min-width:4px!important;
+  height:4px!important;
   padding:0!important;
   border:0!important;
   border-radius:50%!important;
