@@ -1809,10 +1809,17 @@ body.app-product-open .app-product-gallery-slide{
 i[class*="ph-"]{
   -webkit-text-stroke:0.55px currentColor;
 }
-.bottom-nav .nav-item > .nav-svg-icon path,
+/* SVG viewBox units: 6.55 at 21.5px/256px equals a 0.55px screen stroke. */
+.bottom-nav .nav-item > .nav-svg-icon path{
+  stroke:currentColor!important;
+  stroke-width:6.55!important;
+  stroke-linejoin:round;
+  paint-order:stroke fill;
+}
+/* Home uses a 24-unit viewBox rendered at 18.5px. */
 .bottom-nav .nav-item > .home-mark path{
   stroke:currentColor!important;
-  stroke-width:1.65px!important;
+  stroke-width:0.71!important;
   stroke-linejoin:round;
   paint-order:stroke fill;
 }
