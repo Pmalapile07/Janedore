@@ -2135,15 +2135,11 @@ function appRenderProductStickyBar(product, regular, sale) {
   const bar = document.getElementById('app-product-sticky-bar');
   if (!bar) return;
   const unavailable = Number.isFinite(Number(product.stock)) && Number(product.stock) <= 0;
-  const name = product.name || product.title || '';
-  const priceMarkup = Number.isFinite(sale) && sale > 0 && sale < regular
-    ? '<span class="app-product-sale-price">' + appProductMoney(sale) + '</span><s>' + appProductMoney(regular) + '</s><span class="app-discount-percentage">' + appDiscountPercentage(regular, sale) + '</span>'
-    : appProductMoney(regular);
-  bar.innerHTML = '<div class="app-product-sticky-summary"><div class="app-product-sticky-name">' + appProductEscape(name) + '</div><div class="app-product-sticky-price">' + priceMarkup + '</div></div>' +
-    '<div class="app-product-sticky-action"><button class="app-product-sticky-add" id="app-product-sticky-add" type="button"' +
+  const price = document.getElementById('app-product-price');
+  bar.innerHTML = '<button class="app-product-sticky-add" id="app-product-sticky-add" type="button"' +
     (unavailable ? ' disabled' : '') +
     '><span class="app-product-sticky-label">' + (unavailable ? 'Sold out' : 'Add to bag') +
-    '</span></button></div>';
+    '</span></button>';
   bar.hidden = false;
   document.getElementById('app-product-sticky-add').onclick = appAddCurrentProductToBag;
   appUpdateProductStickyState();
