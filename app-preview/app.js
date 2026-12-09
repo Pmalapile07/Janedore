@@ -481,11 +481,13 @@ fetch('/api/app-homepage', { headers: { Accept: 'application/json' } })
     if (!strip) return;
     const categoryOrder = [
       { name: 'All', slug: 'all' },
+      { name: 'Men', slug: 'men' },
+      { name: 'Women', slug: 'women' },
+      { name: 'Kids', slug: 'kids' },
       { name: 'Clothing', slug: 'clothing' },
       { name: 'Accessories', slug: 'accessories' },
       { name: 'Beauty', slug: 'beauty' },
       { name: 'Fragrance', slug: 'fragrance' },
-      { name: 'Kids', slug: 'kids' },
       { name: 'Homeware', slug: 'homeware' },
       { name: 'Brands', slug: 'brands' },
       { name: 'Sale', slug: 'sale' }
