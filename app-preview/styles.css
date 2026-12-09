@@ -1771,3 +1771,16 @@ body.app-product-open .app-product-gallery-slide{
   fill:#C3143B!important;
   stroke:#C3143B!important;
 }
+
+
+/* Product wishlist action sits opposite the search field in the product header. */
+.app-product-search-header .app-shop-search-row>.app-product-wishlist{
+  flex:0 0 38px!important;
+  width:38px!important;
+  height:42.5px!important;
+  margin:0!important;
+  padding:0!important;
+  color:#111;
+}
+.app-product-search-header .app-shop-search-row>.app-product-wishlist.is-wishlisted{color:#C3143B!important}
+.app-product-search-header .app-shop-search-row>.app-product-wishlist i{font-size:22px!important;line-height:1!important}
