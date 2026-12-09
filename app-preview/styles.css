@@ -1577,11 +1577,11 @@ body.app-product-open .app-product-gallery-slide{
   font-size:11px!important;
 }
 
-/* Match homepage Shop Now buttons to the circle-category label typography. */
+/* Increase homepage Shop Now text by 2px while retaining its typography. */
 .app-tab-content[data-view="Home"] .app-home-shop-now,
 .app-tab-content[data-view="Home"] .app-home-hero-button{
   font-family:Inter,Arial,sans-serif!important;
-  font-size:10px!important;
+  font-size:12px!important;
   font-weight:500!important;
   line-height:1.2!important;
   letter-spacing:normal!important;
