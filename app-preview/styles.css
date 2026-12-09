@@ -1812,7 +1812,7 @@ i[class*="ph-"]{
 .bottom-nav .nav-item > .nav-svg-icon path,
 .bottom-nav .nav-item > .home-mark path{
   stroke:currentColor!important;
-  stroke-width:0.55px!important;
+  stroke-width:1.65px!important;
   stroke-linejoin:round;
   paint-order:stroke fill;
 }
