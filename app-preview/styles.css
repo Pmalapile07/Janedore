@@ -1267,13 +1267,15 @@ body.app-launch-welcome .bottom-nav{display:none!important;visibility:hidden!imp
 .app-product-sticky-bar{
   z-index:1100;
   width:min(100%,430px);
-  height:calc(64px + env(safe-area-inset-bottom,0px));
+  height:auto;
   bottom:calc(52px + env(safe-area-inset-bottom,0px));
   gap:0;
-  padding:8px 16px max(8px,env(safe-area-inset-bottom,0px));
-  background:#fff;
+  padding:0;
+  background:transparent;
   transition:bottom .22s ease;
 }
+.app-product-sticky-summary{padding-left:16px;padding-right:16px}
+.app-product-sticky-action{padding-left:16px;padding-right:16px}
 .app-product-sticky-bar:before{display:none}
 .app-product-sticky-add{
   flex:1 1 100%;
