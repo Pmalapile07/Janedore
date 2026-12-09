@@ -1803,3 +1803,24 @@ body.app-product-open .app-product-gallery-slide{
   overflow:hidden!important;
   transform:none!important;
 }
+
+
+/* Increase icon stroke thickness consistently across the app by 0.55px. */
+i[class*="ph-"]{
+  -webkit-text-stroke:0.55px currentColor;
+}
+.bottom-nav .nav-item .nav-svg-icon path{
+  stroke-width:1.65px!important;
+}
+.bottom-nav .nav-item .home-mark path{
+  stroke:currentColor;
+  stroke-width:0.55px;
+  stroke-linejoin:round;
+}
+.app-home-view-all svg{
+  stroke-width:1.95px;
+}
+.app-product-size-guide-icon rect,
+.app-product-size-guide-icon path{
+  stroke-width:16.55px;
+}
