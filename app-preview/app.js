@@ -2553,40 +2553,6 @@ async function appOpenProduct(productId, pushHistory = true) {
     suggestedSection.hidden = true;
     suggestedTrack.innerHTML = '';
   }
-  const homewareStyle = document.getElementById('app-product-homeware-style');
-  if (homewareStyle) {
-    // Admin saves the selected taxonomy category as product.category.
-    // Resolve its parent department through the same shared taxonomy used by Admin.
-    const categorySlug = String(product.category || '').trim();
-    const isHomewareProduct = !!(
-      window.JDTaxonomy &&
-      window.JDTaxonomy.departmentOf(categorySlug) === 'homeware'
-    );
-    homewareStyle.hidden = !isHomewareProduct;
-    homewareStyle.innerHTML = isHomewareProduct ?
-      '<div class="app-new-in-heading"><h2 id="app-product-homeware-style-title">Style the space</h2><p class="app-new-in-name">A few pieces to bring your space together.</p></div>' +
-      '<div class="app-category-style-editorial" role="img" aria-label="Homeware editorial image placeholder"></div>' +
-      '<div class="app-category-style-grid" aria-label="Four homeware product placeholders">' +
-        '<div class="app-category-style-card" aria-hidden="true"><div class="app-category-style-card-image"></div></div>'.repeat(4) +
-      '</div>' : '';
-  }
-  const accessoriesStyle = document.getElementById('app-product-accessories-style');
-  if (accessoriesStyle) {
-    // Use the Admin taxonomy category slug to decide whether this product
-    // belongs to the Accessories department.
-    const categorySlug = String(product.category || '').trim();
-    const isAccessoriesProduct = !!(
-      window.JDTaxonomy &&
-      window.JDTaxonomy.departmentOf(categorySlug) === 'accessories'
-    );
-    accessoriesStyle.hidden = !isAccessoriesProduct;
-    accessoriesStyle.innerHTML = isAccessoriesProduct ?
-      '<div class="app-new-in-heading"><h2 id="app-product-accessories-style-title">Ways to style</h2><p class="app-new-in-name">A few pieces to finish the look.</p></div>' +
-      '<div class="app-category-style-editorial" role="img" aria-label="Accessories editorial image placeholder"></div>' +
-      '<div class="app-category-style-grid" aria-label="Four accessories product placeholders">' +
-        '<div class="app-category-style-card" aria-hidden="true"><div class="app-category-style-card-image"></div></div>'.repeat(4) +
-      '</div>' : '';
-  }
   const frequentlyBoughtTrack = document.getElementById('app-product-frequently-bought-track');
   const frequentlyBoughtProgress = document.getElementById('app-product-frequently-bought-progress');
   if (frequentlyBoughtTrack) {
