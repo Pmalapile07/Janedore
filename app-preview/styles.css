@@ -1702,3 +1702,23 @@ body.app-product-open .app-product-gallery-slide{
   line-height:1.2!important;
   text-transform:none!important;
 }
+
+
+/* Collection pages: show complete brand and product names without truncation. */
+.app-shop-grid .app-new-in-brand,
+.app-shop-grid .app-new-in-name{
+  display:block!important;
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  text-overflow:unset!important;
+  -webkit-line-clamp:unset!important;
+  -webkit-box-orient:initial!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
