@@ -10,75 +10,15 @@ const appFirebaseConfig = {
 if (!firebase.apps.length) firebase.initializeApp(appFirebaseConfig);
 const appAuth = firebase.auth();
 const welcomeScreen = document.getElementById('app-welcome');
-const guestButton = document.getElementById('app-continue-guest');
-let guestContinuedThisLaunch = false;
 
 function showAppHome() {
   document.body.classList.remove('app-launch-welcome');
   if (welcomeScreen) welcomeScreen.hidden = true;
-  // The navigation is hidden behind the launch screen; measure its indicator
-  // only after the app shell has become visible and its fonts have settled.
+  // Reveal the app after the animated brand mark has finished drawing.
   appAlignNavIndicator();
 }
 
-function showAppWelcome() {
-  document.body.classList.add('app-launch-welcome');
-  if (welcomeScreen) welcomeScreen.hidden = false;
-}
-
-function appRenderAccountPage() {
-  const guest = document.getElementById('app-account-guest');
-  const signedIn = document.getElementById('app-account-signed-in');
-  if (!guest || !signedIn) return;
-  const user = appAuth.currentUser;
-  const isSignedIn = !!(user && !user.isAnonymous);
-  guest.hidden = isSignedIn;
-  signedIn.hidden = !isSignedIn;
-  const name = user && (user.displayName || user.email || '');
-  const label = document.getElementById('app-account-signed-in-label');
-  if (label) label.textContent = name ? 'Signed in as ' + name : 'Your JANEDORE account';
-  ['app-account-cover','app-account-cover-signed-in'].forEach(id => {
-    const cover = document.getElementById(id);
-    if (!cover || cover.dataset.imageApplied) return;
-    try {
-      const image = localStorage.getItem('janedore_app_welcome_image');
-      if (image && (image.startsWith('https://') || image.startsWith('http://'))) cover.style.backgroundImage = 'url("' + image.replace(/"/g, '') + '")';
-    } catch (_) {}
-    cover.dataset.imageApplied = 'true';
-  });
-}
-
-if (guestButton) {
-  guestButton.addEventListener('click', () => {
-    guestContinuedThisLaunch = true;
-    showAppHome();
-  });
-}
-
-let authResolved = false;
-function completeAppLaunch(user) {
-  if (user && !user.isAnonymous) {
-    showAppHome();
-  } else if (guestContinuedThisLaunch) {
-    showAppHome();
-  } else {
-    showAppWelcome();
-  }
-}
-
-const launchFallback = window.setTimeout(() => {
-  if (!authResolved) {
-    authResolved = true;
-    completeAppLaunch(null);
-  }
-}, 5000);
-
-appAuth.onAuthStateChanged(user => {
-  if (authResolved && !user) return;
-  authResolved = true;
-  window.clearTimeout(launchFallback);
-  completeAppLaunch(user);
-});
+window.setTimeout(showAppHome, 2500);
 
 
 const nav = document.querySelector('.bottom-nav');
