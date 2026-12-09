@@ -1805,17 +1805,16 @@ body.app-product-open .app-product-gallery-slide{
 }
 
 
-/* Increase icon stroke thickness consistently across the app by 0.55px. */
+/* Increase icon thickness by 0.55px, including every bottom-navigation icon. */
 i[class*="ph-"]{
   -webkit-text-stroke:0.55px currentColor;
 }
-.bottom-nav .nav-item .nav-svg-icon path{
-  stroke-width:1.65px!important;
-}
-.bottom-nav .nav-item .home-mark path{
-  stroke:currentColor;
-  stroke-width:0.55px;
+.bottom-nav .nav-item > .nav-svg-icon path,
+.bottom-nav .nav-item > .home-mark path{
+  stroke:currentColor!important;
+  stroke-width:0.55px!important;
   stroke-linejoin:round;
+  paint-order:stroke fill;
 }
 .app-home-view-all svg{
   stroke-width:1.95px;
