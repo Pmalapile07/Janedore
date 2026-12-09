@@ -1578,8 +1578,8 @@ body.app-product-open .app-product-gallery-slide{
 }
 
 /* Apply the smaller, natural-case label to every homepage Shop Now button. */
-.app-home-shop-now,
-.app-home-hero-button{
+.app-tab-content[data-view="Home"] .app-home-shop-now,
+.app-tab-content[data-view="Home"] .app-home-hero-button{
   font-size:9px!important;
   text-transform:none!important;
 }
