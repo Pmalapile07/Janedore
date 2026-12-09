@@ -1784,3 +1784,22 @@ body.app-product-open .app-product-gallery-slide{
 }
 .app-product-search-header .app-shop-search-row>.app-product-wishlist.is-wishlisted{color:#C3143B!important}
 .app-product-search-header .app-shop-search-row>.app-product-wishlist i{font-size:22px!important;line-height:1!important}
+
+
+/* Bottom navigation: show a small cherry-red dot instead of item counts. */
+.bottom-nav .nav-wishlist-count,
+.bottom-nav .nav-cart-count{
+  box-sizing:border-box!important;
+  width:7px!important;
+  min-width:7px!important;
+  height:7px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:#C3143B!important;
+  color:transparent!important;
+  font-size:0!important;
+  line-height:0!important;
+  overflow:hidden!important;
+  transform:none!important;
+}
