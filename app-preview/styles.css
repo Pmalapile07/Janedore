@@ -1688,3 +1688,17 @@ body.app-product-open .app-product-gallery-slide{
   line-height:1.2!important;
   text-transform:none!important;
 }
+
+
+/* Override the more-specific earlier homepage heading size rules. */
+.app-tab-content[data-view="Home"] .app-new-in-heading.app-home-heading-row h2,
+.app-tab-content[data-view="Home"] .app-shop-by-brand .app-new-in-heading h2,
+.app-tab-content[data-view="Home"] .app-home-shopping-grid>.app-new-in-heading h2,
+.app-product-view .app-product-related h2,
+.app-product-view .app-product-frequently-bought h2{
+  font-family:Inter,Arial,sans-serif!important;
+  font-size:20px!important;
+  font-weight:600!important;
+  line-height:1.2!important;
+  text-transform:none!important;
+}
