@@ -1650,3 +1650,19 @@ body.app-product-open .app-product-gallery-slide{
   border-bottom:1px solid #111;
   padding-bottom:4px;
 }
+
+
+/* Apply the standard homepage heading treatment to all requested sections. */
+.app-tab-content[data-view="Home"] .app-shop-by-brand .app-new-in-heading h2,
+.app-tab-content[data-view="Home"] .app-home-shopping-grid>.app-new-in-heading h2{
+  font-size:13px!important;
+  font-weight:400!important;
+  text-transform:none!important;
+}
+.app-product-view .app-product-related h2,
+.app-product-view .app-product-frequently-bought h2{
+  font-size:13px!important;
+  font-weight:400!important;
+  line-height:1.3!important;
+  text-transform:none!important;
+}
