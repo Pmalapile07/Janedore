@@ -1676,3 +1676,15 @@ body.app-product-open .app-product-gallery-slide{
 .app-product-view .app-product-frequently-bought h2{
   font-size:15px!important;
 }
+
+
+/* Match all collection and product-recommendation headings to the image-placeholder copy. */
+.app-tab-content[data-view="Home"] .app-new-in-heading h2,
+.app-product-view .app-product-related h2,
+.app-product-view .app-product-frequently-bought h2{
+  font-family:Inter,Arial,sans-serif!important;
+  font-size:20px!important;
+  font-weight:600!important;
+  line-height:1.2!important;
+  text-transform:none!important;
+}
