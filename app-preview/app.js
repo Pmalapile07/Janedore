@@ -1689,9 +1689,9 @@ async function appShopLoadProducts() {
     .finally(() => { appShopLoading = null; });
   return appShopLoading;
 }
-// Homepage Shop Now buttons open the matching collection in the shared shop view.
+// Homepage View all links open the matching collection in the shared shop view.
 document.querySelector('[data-view="Home"]')?.addEventListener('click', event => {
-  const button = event.target.closest('.app-home-shop-now');
+  const button = event.target.closest('.app-home-view-all');
   if (!button) return;
   appOpenHomeCollection(button.dataset.homeCollection || 'all');
 });
