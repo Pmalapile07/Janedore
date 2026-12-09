@@ -1726,3 +1726,32 @@ body.app-product-open .app-product-gallery-slide{
 
 /* Product page: increase the brand name by 2px. */
 .app-product-view .app-product-brand{font-size:14px!important}
+
+
+/* Suggested products: use the exact homepage product-card spacing and sizing. */
+.app-product-view .app-product-related-track{
+  padding-left:12px!important;
+  scroll-padding-left:12px!important;
+}
+.app-product-view .app-product-related-track::after{flex-basis:12px}
+.app-product-view .app-product-related .app-new-in-brand{
+  margin-top:8px!important;
+  margin-bottom:3px!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1.3!important;
+}
+.app-product-view .app-product-related .app-new-in-name{
+  min-height:0!important;
+  margin:0!important;
+  font-size:12px!important;
+  line-height:1.45!important;
+}
+.app-product-view .app-product-related .app-new-in-price{
+  margin-top:3px!important;
+  margin-bottom:8px!important;
+  font-size:11px!important;
+  font-weight:600!important;
+  line-height:1.3!important;
+}
+.app-product-view .app-product-related-progress{display:none!important}
