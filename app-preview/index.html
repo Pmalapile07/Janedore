@@ -3,16 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script>
-    // Reuse the last homepage hero immediately as the welcome-screen background.
-    try {
-      const cachedWelcomeImage = localStorage.getItem('janedore_app_welcome_image');
-      if (cachedWelcomeImage && (cachedWelcomeImage.startsWith('https://') || cachedWelcomeImage.startsWith('http://'))) {
-        const safeCachedImage = cachedWelcomeImage.replace(/["\\]/g, '');
-        document.documentElement.style.setProperty('--app-welcome-background', 'url("' + safeCachedImage + '")');
-      }
-    } catch (_) {}
-  </script>
   <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Janedore">
@@ -28,28 +18,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0..1,0&icon_names=favorite&display=block" rel="stylesheet">
   <script src="https://unpkg.com/@phosphor-icons/web" defer></script>
-  <link rel="stylesheet" href="styles.css?v=20261208-product-page-refinement">
+  <link rel="stylesheet" href="styles.css?v=20261209-white-splash">
 </head>
 <body class="app-launch-welcome">
-  <section class="app-welcome" id="app-welcome" aria-label="Welcome to JANEDORE">
-    <img class="app-welcome-image" id="app-welcome-image" alt="" aria-hidden="true">
-    <div class="app-welcome-content">
-      <svg class="app-welcome-mark" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JANEDORE">
-        <defs>
-          <mask id="app-welcome-mark-mask" maskUnits="userSpaceOnUse" x="-120" y="-120" width="840" height="840">
-            <path class="app-welcome-reveal app-welcome-reveal-j" pathLength="1" d="M340 62.5 H537.5 V537.5 H-10"/>
-            <path class="app-welcome-reveal app-welcome-reveal-arm" pathLength="1" d="M62.5 537.5 V115"/>
-          </mask>
-        </defs>
-        <path class="app-welcome-mark-shape" mask="url(#app-welcome-mark-mask)" d="M600 0 V475 A125 125 0 0 1 475 600 H125 A125 125 0 0 1 0 475 V125 H125 V475 H475 V125 H350 V0 Z"/>
-      </svg>
-      <p class="app-welcome-tagline">The home of independent brands.</p>
-      <div class="app-welcome-actions">
-        <a class="app-welcome-signin" href="/login?returnTo=%2Fapp-preview%2F">Sign in</a>
-        <a class="app-welcome-create" href="/login?mode=signup&amp;returnTo=%2Fapp-preview%2F">Create an account</a>
-      </div>
-      <button class="app-welcome-guest" id="app-continue-guest" type="button">Continue as guest</button>
-    </div>
+  <section class="app-welcome" id="app-welcome" aria-label="JANEDORE loading">
+    <svg class="app-welcome-mark" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JANEDORE">
+      <defs>
+        <mask id="app-welcome-mark-mask" maskUnits="userSpaceOnUse" x="-120" y="-120" width="840" height="840">
+          <path class="app-welcome-reveal app-welcome-reveal-j" pathLength="1" d="M340 62.5 H537.5 V537.5 H-10"/>
+          <path class="app-welcome-reveal app-welcome-reveal-arm" pathLength="1" d="M62.5 537.5 V115"/>
+        </mask>
+      </defs>
+      <path class="app-welcome-mark-shape" mask="url(#app-welcome-mark-mask)" d="M600 0 V475 A125 125 0 0 1 475 600 H125 A125 125 0 0 1 0 475 V125 H125 V475 H475 V125 H350 V0 Z"/>
+    </svg>
   </section>
   <div class="app-shell">
     <header class="app-header" aria-label="JANEDORE">
