@@ -2550,7 +2550,7 @@ async function appOpenProduct(productId, pushHistory = true) {
       '</article>';
     }).join('');
     suggestedSection.hidden = false;
-    appBindSliderProgress(suggestedTrack, document.getElementById('app-product-related-progress'));
+
   } else {
     suggestedSection.hidden = true;
     suggestedTrack.innerHTML = '';
