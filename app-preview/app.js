@@ -596,7 +596,7 @@ document.addEventListener('click', event => {
   button.setAttribute('aria-pressed', String(active));
   button.setAttribute('aria-label', active ? 'Remove from favorites' : 'Add to favorites');
   const icon = button.querySelector('i');
-  if (icon) icon.className = active ? 'ph-thin ph-heart-straight' : 'ph-thin ph-heart-straight';
+  if (icon) icon.className = active ? 'ph-fill ph-heart-straight' : 'ph-thin ph-heart-straight';
   button.classList.toggle('is-wishlisted', active);
   appShowAddedToast(active ? 'Added to favorites' : 'Removed from favorites', active ? 'ph-heart' : 'ph-heart-break', 'wishlist');
 });
