@@ -168,26 +168,16 @@ body{background:#fff;color:var(--ink);font-family:Inter,Arial,sans-serif;-webkit
 .app-bestsellers-progress{margin-bottom:0}
 
 
-/* JANEDORE opening screen */
+/* JANEDORE animated white launch screen */
 body.app-launch-welcome .app-shell{visibility:hidden}
-.app-welcome{position:fixed;inset:0;z-index:900;width:100%;height:100dvh;min-height:100dvh;overflow:hidden;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);display:flex;align-items:flex-end;justify-content:center;background-color:#fff;background-image:var(--app-welcome-background,none);background-size:cover;background-position:center;background-repeat:no-repeat;color:#fff}
+.app-welcome{position:fixed;inset:0;z-index:900;width:100%;height:100dvh;min-height:100dvh;overflow:hidden;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);display:flex;align-items:center;justify-content:center;background:#fff;color:#111}
 .app-welcome[hidden]{display:none!important}
-.app-welcome-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;display:block}
-.app-welcome::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,.28) 48%,rgba(0,0,0,.58) 100%);pointer-events:none}
-.app-welcome-content{position:relative;z-index:1;width:100%;max-width:330px;display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:max(24px,env(safe-area-inset-bottom))}
-.app-welcome-mark{display:block;width:142px;height:142px;overflow:visible}
+.app-welcome-mark{display:block;width:88px;height:88px;overflow:visible}
 .app-welcome-mark-shape{fill:#C3143B}
 .app-welcome-reveal{fill:none;stroke:#fff;stroke-width:220;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1}
 .app-welcome-reveal-j{animation:app-welcome-mark-draw 1.15s cubic-bezier(.65,0,.35,1) .25s forwards}
 .app-welcome-reveal-arm{animation:app-welcome-mark-draw .5s cubic-bezier(.22,1,.36,1) 1.75s forwards}
 @keyframes app-welcome-mark-draw{to{stroke-dashoffset:0}}
-.app-welcome-tagline{margin:-32px 0 42px;color:#fff;font:400 14px/1.4 Inter,Arial,sans-serif;letter-spacing:0}
-.app-welcome-actions{width:100%;display:flex;flex-direction:column;gap:12px}
-.app-welcome-signin,.app-welcome-create{min-height:50px;width:100%;display:flex;align-items:center;justify-content:center;border:1px solid #fff;border-radius:5px;text-decoration:none;font:500 14px/1 Inter,Arial,sans-serif}
-.app-welcome-signin{background:#fff;color:#080808}
-.app-welcome-create{background:transparent;color:#fff}
-.app-welcome-guest{margin-top:28px;padding:4px 0;border:0;background:transparent;color:#fff;font:400 13px/1.4 Inter,Arial,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-
 @media(prefers-reduced-motion:reduce){.app-welcome-reveal{animation:none;stroke-dashoffset:0}}
 
 
@@ -1330,7 +1320,6 @@ body.app-product-open .bottom-nav{
 /* Janedore app typography system: Inter */
 .app-new-in-heading h2{font-weight:600!important;text-transform:uppercase}
 .app-home-shop-now{font-weight:600!important;text-transform:uppercase}
-.app-welcome-tagline{font-weight:700!important;text-transform:none}
 
 
 /* Bottom navigation: keep regular thin icons and reduce every icon by 3px. */
