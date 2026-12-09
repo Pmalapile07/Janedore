@@ -1577,9 +1577,13 @@ body.app-product-open .app-product-gallery-slide{
   font-size:11px!important;
 }
 
-/* Apply the smaller, natural-case label to every homepage Shop Now button. */
+/* Match homepage Shop Now buttons to the circle-category label typography. */
 .app-tab-content[data-view="Home"] .app-home-shop-now,
 .app-tab-content[data-view="Home"] .app-home-hero-button{
-  font-size:9px!important;
+  font-family:Inter,Arial,sans-serif!important;
+  font-size:10px!important;
+  font-weight:500!important;
+  line-height:1.2!important;
+  letter-spacing:normal!important;
   text-transform:none!important;
 }
