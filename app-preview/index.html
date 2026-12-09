@@ -34,9 +34,14 @@
   <section class="app-welcome" id="app-welcome" aria-label="Welcome to JANEDORE">
     <img class="app-welcome-image" id="app-welcome-image" alt="" aria-hidden="true">
     <div class="app-welcome-content">
-      <svg class="app-welcome-mark" viewBox="0 0 2000 2000" role="img" aria-label="JANEDORE">
-        <path class="app-welcome-mark-j" pathLength="1" d="M1190 588 L930 1060 C860 1190 790 1258 710 1258 C640 1258 570 1220 523 1182"/>
-        <circle class="app-welcome-mark-dot" cx="1156" cy="1230" r="140"/>
+      <svg class="app-welcome-mark" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JANEDORE">
+        <defs>
+          <mask id="app-welcome-mark-mask" maskUnits="userSpaceOnUse" x="-120" y="-120" width="840" height="840">
+            <path class="app-welcome-reveal app-welcome-reveal-j" pathLength="1" d="M340 62.5 H537.5 V537.5 H-10"/>
+            <path class="app-welcome-reveal app-welcome-reveal-arm" pathLength="1" d="M62.5 537.5 V115"/>
+          </mask>
+        </defs>
+        <path class="app-welcome-mark-shape" mask="url(#app-welcome-mark-mask)" d="M600 0 V475 A125 125 0 0 1 475 600 H125 A125 125 0 0 1 0 475 V125 H125 V475 H475 V125 H350 V0 Z"/>
       </svg>
       <p class="app-welcome-tagline">The home of independent brands.</p>
       <div class="app-welcome-actions">
