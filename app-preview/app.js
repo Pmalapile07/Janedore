@@ -507,22 +507,8 @@ fetch('/api/app-homepage', { headers: { Accept: 'application/json' } })
       item.setAttribute('role', 'button');
       item.setAttribute('aria-pressed', String(category.slug === 'all'));
 
-      const circle = document.createElement('span');
-      circle.className = 'app-category-circle';
-      circle.setAttribute('aria-hidden', 'true');
-      if (category.slug === 'sale') {
-        circle.classList.add('is-sale');
-      } else if (category.slug === 'brands') {
-        circle.classList.add('is-brands');
-      }
-      if (category.slug !== 'brands' && category.imageUrl && /^https:\/\//i.test(category.imageUrl)) {
-        circle.style.backgroundImage = 'url("' + category.imageUrl.replace(/"/g, '') + '")';
-        circle.classList.add('has-image');
-      }
-
-      const label = document.createElement('span');
-      label.textContent = category.name;
-      item.append(circle, label);
+      item.classList.add('app-shop-category-pill');
+      item.textContent = category.name;
       strip.appendChild(item);
     });
   })
