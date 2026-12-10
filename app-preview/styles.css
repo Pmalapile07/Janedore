@@ -1866,3 +1866,28 @@ i[class*="ph-"]{
 
 
 
+
+
+/* Cart page: keep Checkout Now directly above the fixed bottom navigation,
+   matching the product page's Add to Bag + navigation arrangement. */
+body.app-cart-open .bottom-nav{display:grid!important;z-index:900!important}
+.app-cart-sticky-checkout{
+  bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:8px 16px 8px!important;
+  gap:6px!important;
+  background:#fff!important;
+  border-top:0!important;
+  box-shadow:none!important;
+}
+.app-cart-sticky-checkout>#app-cart-checkout{
+  width:100%!important;
+  max-width:none!important;
+  height:49px!important;
+  min-height:49px!important;
+  flex:0 0 49px!important;
+  margin:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
