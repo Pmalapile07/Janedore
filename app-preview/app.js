@@ -1718,13 +1718,6 @@ async function appShopLoadProducts() {
     .finally(() => { appShopLoading = null; });
   return appShopLoading;
 }
-// Homepage View all links open the matching collection in the shared shop view.
-document.querySelector('[data-view="Home"]')?.addEventListener('click', event => {
-  const button = event.target.closest('.app-home-view-all');
-  if (!button) return;
-  appOpenHomeCollection(button.dataset.homeCollection || 'all');
-});
-
 // Load the shared active product catalogue so each discovered brand can show its own products.
 appShopLoadProducts();
 function appOpenHomeCollection(category, pushHistory = true, browseOptions = {}) {
@@ -2639,13 +2632,43 @@ async function appOpenProduct(productId, pushHistory = true) {
     suggestedSection.hidden = true;
     suggestedTrack.innerHTML = '';
   }
+  const frequentlyBoughtSection = document.getElementById('app-product-frequently-bought');
   const frequentlyBoughtTrack = document.getElementById('app-product-frequently-bought-track');
   const frequentlyBoughtProgress = document.getElementById('app-product-frequently-bought-progress');
   if (frequentlyBoughtTrack) {
-    // Keep the section visible before purchase-history data exists, using the same
-    // neutral product-card placeholders as the app's other product sliders.
-    frequentlyBoughtTrack.innerHTML =
-      '<article class="app-new-in-card app-new-in-loading" aria-hidden="true"><div class="app-new-in-image"></div><div class="app-new-in-skeleton app-new-in-brand"></div><div class="app-new-in-skeleton app-new-in-name"></div><div class="app-new-in-skeleton app-new-in-price"></div></article>'.repeat(4);
+    // Until Janedore has enough order-history data for true purchase-pair
+    // recommendations, fill this section with other real, available catalogue
+    // products instead of leaving loading skeletons on the product page.
+    const suggestedIds = new Set(suggested.map(item => String(item.id)));
+    let frequentlyBoughtPool = suggestionPool.filter(item =>
+      !suggestedIds.has(String(item.id))
+    );
+    if (frequentlyBoughtPool.length < 2) frequentlyBoughtPool = suggestionPool;
+    const shuffledFrequentlyBought = [...frequentlyBoughtPool];
+    for (let i = shuffledFrequentlyBought.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledFrequentlyBought[i], shuffledFrequentlyBought[j]] = [shuffledFrequentlyBought[j], shuffledFrequentlyBought[i]];
+    }
+    const frequentlyBought = shuffledFrequentlyBought.slice(0, 4);
+    frequentlyBoughtTrack.innerHTML = frequentlyBought.map(item => {
+      const regularPrice = Number(item.price) || 0;
+      const salePrice = item.salePrice == null || item.salePrice === '' ? NaN : Number(item.salePrice);
+      const sale = Number.isFinite(salePrice) && salePrice > 0 && salePrice < regularPrice;
+      const stock = Number(item.stock);
+      const badge = sale ? 'Sale' : (String(item.badge || '').trim().toLowerCase() === 'pre-order' ? 'Pre-order' : '');
+      const price = sale
+        ? '<span class="app-new-in-sale-price">R' + appProductEscape(appFormatPriceAmount(salePrice)) + '</span><span class="app-new-in-old-price">R' + appProductEscape(appFormatPriceAmount(regularPrice)) + '</span><span class="app-discount-percentage">' + appDiscountPercentage(regularPrice, salePrice) + '</span>'
+        : '<span>R' + appProductEscape(appFormatPriceAmount(regularPrice)) + '</span>';
+      const image = appProductImages(item)[0] || item.imageUrl || '';
+      const name = item.name || item.title || 'Product';
+      return '<article class="app-new-in-card app-product-frequently-bought-card' + (stock <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + appProductEscape(item.id) + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(name) + '">' +
+        '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
+        '<div class="app-new-in-brand">' + appProductEscape(appFormatBrandName(item.brand || item.vendorName || '')) + '</div>' +
+        '<div class="app-new-in-name">' + appProductEscape(name) + '</div>' +
+        '<div class="app-new-in-price">' + price + '</div></article>';
+    }).join('');
+    if (frequentlyBoughtSection) frequentlyBoughtSection.hidden = frequentlyBought.length === 0;
+    appUpdateWishlistCardIndicators(frequentlyBoughtTrack);
     appBindSliderProgress(frequentlyBoughtTrack, frequentlyBoughtProgress);
   }
   appUpdateCartIndicator();
