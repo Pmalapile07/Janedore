@@ -2634,7 +2634,6 @@ async function appOpenProduct(productId, pushHistory = true) {
   }
   const frequentlyBoughtSection = document.getElementById('app-product-frequently-bought');
   const frequentlyBoughtTrack = document.getElementById('app-product-frequently-bought-track');
-  const frequentlyBoughtProgress = document.getElementById('app-product-frequently-bought-progress');
   if (frequentlyBoughtTrack) {
     // Until Janedore has enough order-history data for true purchase-pair
     // recommendations, fill this section with other real, available catalogue
@@ -2669,7 +2668,6 @@ async function appOpenProduct(productId, pushHistory = true) {
     }).join('');
     if (frequentlyBoughtSection) frequentlyBoughtSection.hidden = frequentlyBought.length === 0;
     appUpdateWishlistCardIndicators(frequentlyBoughtTrack);
-    appBindSliderProgress(frequentlyBoughtTrack, frequentlyBoughtProgress);
   }
   appUpdateCartIndicator();
   appUpdateProductStickyState();
