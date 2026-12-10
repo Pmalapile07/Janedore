@@ -1785,6 +1785,8 @@ function appRestoreCollectionReturn() {
     // Replace the collection entry with its exact parent directory. This makes
     // the next Back action return to the Shop root, without skipping a level.
     const key = destination.shopDirectoryKey;
+    // Restore the Shop root first so the collection view is actually hidden.
+    appShowTabPage('Shop');
     history.replaceState(
       {appShopDirectory:true,key},
       '',
