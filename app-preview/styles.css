@@ -27,7 +27,7 @@ body{background:#fff;color:var(--ink);font-family:Inter,Arial,sans-serif;-webkit
 .app-tab-content.app-pull-refresh-moving{transition:transform .18s ease}
 
 
-.app-category-strip{padding:16px 0 18px;overflow:hidden}
+.app-category-strip{padding:10px 0 18px;overflow:hidden}
 .app-category-list{display:flex;align-items:flex-start;gap:14px;padding:0 12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .app-category-list::-webkit-scrollbar{display:none}
 .app-category{flex:0 0 62px;min-width:62px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;border:0;background:transparent;color:#111;font:500 10px/1.2 Inter,Arial,sans-serif;white-space:nowrap}
