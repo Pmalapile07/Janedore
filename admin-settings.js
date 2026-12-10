@@ -39,7 +39,6 @@
     return {
       platformName: 'Janedore',
       platformLogo: '',
-      platformFavicon: '',
       contactEmail: '',
       supportPhone: '',
       currency: 'ZAR',
@@ -97,11 +96,6 @@
               '<label>Platform Logo URL</label>' +
               '<input name="platformLogo" value="' + esc(s.platformLogo || '') + '" placeholder="https://...">' +
               (s.platformLogo ? '<img src="' + esc(s.platformLogo) + '" style="max-width:120px;max-height:40px;margin-top:6px;border-radius:4px;" onerror="this.style.display=\'none\'">' : '') +
-            '</div>' +
-
-            '<div class="form-group" style="padding:0;">' +
-              '<label>Favicon URL</label>' +
-              '<input name="platformFavicon" value="' + esc(s.platformFavicon || '') + '" placeholder="https://...">' +
             '</div>' +
 
             '<div class="form-row" style="padding:0;gap:12px;">' +
@@ -269,7 +263,6 @@
     var data = {
       platformName:          form.platformName.value.trim(),
       platformLogo:          form.platformLogo.value.trim(),
-      platformFavicon:       form.platformFavicon.value.trim(),
       contactEmail:          form.contactEmail.value.trim(),
       supportPhone:          form.supportPhone.value.trim(),
       currency:              form.currency.value,
