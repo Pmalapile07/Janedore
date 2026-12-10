@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "Janedore",
+  "short_name": "Janedore",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone"
+  ],
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}
