@@ -1165,7 +1165,6 @@ function appDisplayProductCardName(product) {
   const suffixes = {
     perfume: ['perfumes', 'perfume'],
     parfum: ['fragrances', 'fragrance', 'perfumes', 'perfume'],
-    sunglasses: ['sunglasses'],
     diffusers: ['stick diffusers', 'diffusers'],
     'home-fragrance': ['stick diffusers', 'diffusers', 'home fragrance']
   };
