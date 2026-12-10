@@ -1159,16 +1159,13 @@ let appShopPillActiveCategory = 'all';
 function appDisplayProductCardName(product) {
   const name = String(product && (product.name || product.title) || 'Product').trim();
   const slug = String(product && product.category || '').trim().toLowerCase();
-  const taxonomy = window.JDTaxonomy;
-  const category = taxonomy && taxonomy.category(slug);
-  const label = category ? String(category.name || '') : '';
   const suffixes = {
     perfume: ['perfumes', 'perfume'],
     parfum: ['fragrances', 'fragrance', 'perfumes', 'perfume'],
     diffusers: ['stick diffusers', 'diffusers'],
     'home-fragrance': ['stick diffusers', 'diffusers', 'home fragrance']
   };
-  const candidates = [...(suffixes[slug] || []), ...(label ? [label] : [])]
+  const candidates = [...(suffixes[slug] || [])]
     .map(value => value.trim())
     .filter(Boolean)
     .sort((a, b) => b.length - a.length);
