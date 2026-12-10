@@ -916,9 +916,12 @@ document.addEventListener('click', event => {
   const back = event.target.closest('#app-shop-brands-back');
   if (back) {
     if (document.body.classList.contains('app-shop-browse-open')) {
-      // Close the visible directory immediately; do not depend on a stale history entry.
-      history.replaceState(null, '', location.pathname + location.search);
-      appCloseShopDirectory();
+      // Return to the Shop screen immediately before this directory in navigation history.
+      if (history.state && history.state.appShopDirectory) {
+        history.back();
+      } else {
+        appCloseShopDirectory();
+      }
       return;
     }
     const grid = document.querySelector('.app-shop-category-grid');
