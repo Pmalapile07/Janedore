@@ -1891,3 +1891,12 @@ body.app-cart-open .bottom-nav{display:grid!important;z-index:900!important}
   border-radius:0!important;
   box-shadow:none!important;
 }
+
+/* Refine typography: match the Shop destination list's Inter 500 weight without changing sizes. */
+.app-shop-refine-sheet .app-refine-check-row,
+.app-shop-refine-sheet .app-refine-accordion-trigger,
+.app-shop-refine-sheet .app-refine-summary-title,
+.app-shop-refine-sheet .app-refine-selected-summary{
+  font-family:Inter,Arial,sans-serif!important;
+  font-weight:500!important;
+}
