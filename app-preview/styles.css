@@ -1916,15 +1916,9 @@ body.app-shop-browse-open .app-header-top{position:relative;padding-left:14px;pa
 body.app-shop-browse-open .app-header-top .app-page-title{position:absolute;left:50%;transform:translateX(-50%);margin:0;color:#111;font:600 14px/1.2 Inter,Arial,sans-serif;letter-spacing:0;text-align:center;text-transform:uppercase;white-space:nowrap;pointer-events:none}
 
 
-/* Center Suggested products within the space between Product information and Shipping & returns. */
-.app-product-view .app-product-related{
-  text-align:center!important;
-}
-.app-product-view .app-product-related h2{
-  text-align:center!important;
-}
-.app-product-view .app-product-related-track{
-  justify-content:center!important;
+/* Balance the vertical spacing around Suggested products inside the product accordions. */
+.app-product-related:not([hidden]) + details{
+  margin-top:28px!important;
 }
 /* Frequently bought with keeps its swipeable cards without a position indicator. */
 .app-product-view .app-product-frequently-bought-progress{
