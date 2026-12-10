@@ -1844,7 +1844,7 @@ i[class*="ph-"]{
   padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))!important;
   box-sizing:border-box!important;
   border:0!important;
-  border-top:1px solid #ededed!important;
+  border-top:0!important;
   border-radius:0!important;
   background:#fff!important;
   box-shadow:none!important;
