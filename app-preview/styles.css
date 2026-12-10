@@ -1865,9 +1865,4 @@ i[class*="ph-"]{
 @media(min-width:600px){.bottom-nav{bottom:0!important}}
 
 
-/* Homepage category strip: use the same aligned pill treatment as Shop filters. */
-.app-category-strip{padding:16px 0 18px;overflow:hidden}
-.app-category-list{display:flex;align-items:center;gap:8px;padding:0 12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;white-space:nowrap}
-.app-category-list::-webkit-scrollbar{display:none}
-.app-category-list .app-category{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:0;width:auto;min-height:35px;height:35px;box-sizing:border-box;padding:0 13px;border:0;border-radius:999px;background:#F4F4F4;color:#111;font:500 11px Inter,Arial,sans-serif;white-space:nowrap;gap:0}
-.app-category-list .app-category.is-selected{background:#111;color:#fff}
+
