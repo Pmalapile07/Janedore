@@ -1900,3 +1900,17 @@ body.app-cart-open .bottom-nav{display:grid!important;z-index:900!important}
   font-family:Inter,Arial,sans-serif!important;
   font-weight:500!important;
 }
+
+
+/* Shop category directories use the same quiet, divided list treatment as A–Z Brands. */
+.app-shop-browse-directory[hidden]{display:none!important}
+.app-shop-browse-directory{padding:16px 12px 120px;background:#fff}
+.app-shop-browse-list{padding:0 2px 100px}
+.app-shop-browse-list ul{list-style:none;margin:0;padding:0}
+.app-shop-browse-list li{margin:0;border-top:1px solid #f1f1f1}
+.app-shop-browse-list li:first-child{border-top:0}
+.app-shop-browse-list li button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:56px;margin:0;padding:18px 0;border:0;background:transparent;color:#222;text-align:left;font:400 13px/1.35 Inter,Arial,sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none}
+.app-shop-browse-list li button:active{color:#111}
+.app-shop-browse-list .app-brands-az-chevron{flex:0 0 auto;color:#888;font-size:16px}
+body.app-shop-browse-open .app-header-top{position:relative;padding-left:14px;padding-right:14px}
+body.app-shop-browse-open .app-header-top .app-page-title{position:absolute;left:50%;transform:translateX(-50%);margin:0;color:#111;font:600 14px/1.2 Inter,Arial,sans-serif;letter-spacing:0;text-align:center;text-transform:uppercase;white-space:nowrap;pointer-events:none}
