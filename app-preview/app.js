@@ -1741,11 +1741,16 @@ function appOpenHomeCollection(category, pushHistory = true, browseOptions = {})
     if (searchHint) searchHint.setAttribute('aria-label', 'Search ' + label);
   }
   if (appProductView && !appProductView.hidden) appProductView.hidden = true;
+  // Preserve the exact Shop directory that launched this collection.
+  const shopDirectoryReturnKey = appActiveTab === 'Shop' && document.body.classList.contains('app-shop-browse-open')
+    ? appShopDirectoryKey
+    : '';
   appSaveCurrentTabMemory();
   const sourceMemory = appTabMemories.get(appActiveTab) || appDefaultTabMemory();
   appCollectionReturn = {
     tabName: appActiveTab,
-    memory: {...sourceMemory}
+    memory: {...sourceMemory},
+    shopDirectoryKey: shopDirectoryReturnKey
   };
   const collectionPage = document.getElementById('app-shop-page');
   if (!collectionPage) return;
@@ -1776,6 +1781,18 @@ function appOpenHomeCollection(category, pushHistory = true, browseOptions = {})
 function appRestoreCollectionReturn() {
   const destination = appCollectionReturn;
   appCollectionReturn = null;
+  if (destination && destination.shopDirectoryKey) {
+    // Replace the collection entry with its exact parent directory. This makes
+    // the next Back action return to the Shop root, without skipping a level.
+    const key = destination.shopDirectoryKey;
+    history.replaceState(
+      {appShopDirectory:true,key},
+      '',
+      location.pathname + location.search + '#shop/' + encodeURIComponent(key)
+    );
+    appOpenShopDirectory(key, false);
+    return;
+  }
   if (!destination || !destination.tabName) {
     appShowTabPage(appActiveTab || 'Home');
     return;
@@ -1787,6 +1804,10 @@ function appRestoreCollectionReturn() {
   appShowTabPage(destination.tabName);
 }
 document.getElementById('app-shop-collection-back')?.addEventListener('click', () => {
+  if (appCollectionReturn && appCollectionReturn.shopDirectoryKey) {
+    appRestoreCollectionReturn();
+    return;
+  }
   if (history.state && history.state.appCollection) {
     history.back();
     return;
@@ -3336,6 +3357,18 @@ window.addEventListener('popstate', event => {
 
   const collectionPage = document.getElementById('app-shop-page');
   if (event.state && event.state.appShopDirectory) { appOpenShopDirectory(event.state.key, false); return; }
+  if (collectionPage && !collectionPage.hidden && appCollectionReturn && appCollectionReturn.shopDirectoryKey) {
+    // Also restore the directory when the device/browser Back gesture is used.
+    const key = appCollectionReturn.shopDirectoryKey;
+    appCollectionReturn = null;
+    history.replaceState(
+      {appShopDirectory:true,key},
+      '',
+      location.pathname + location.search + '#shop/' + encodeURIComponent(key)
+    );
+    appOpenShopDirectory(key, false);
+    return;
+  }
   if (appActiveTab === 'Shop' && document.body.classList.contains('app-shop-browse-open') && !(event.state && event.state.appShopDirectory)) { appCloseShopDirectory(); return; }
   if (event.state && event.state.appCollection) {
     // Back/Forward between collection pills restores the exact parent and active category.
