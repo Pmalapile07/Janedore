@@ -915,7 +915,12 @@ function appLoadBrandDirectory(directory) {
 document.addEventListener('click', event => {
   const back = event.target.closest('#app-shop-brands-back');
   if (back) {
-    if (document.body.classList.contains('app-shop-browse-open') && history.state && history.state.appShopDirectory) { history.back(); return; }
+    if (document.body.classList.contains('app-shop-browse-open')) {
+      // Close the visible directory immediately; do not depend on a stale history entry.
+      history.replaceState(null, '', location.pathname + location.search);
+      appCloseShopDirectory();
+      return;
+    }
     const grid = document.querySelector('.app-shop-category-grid');
     const directory = document.getElementById('app-shop-brands-directory');
     const browseDirectory = document.getElementById('app-shop-browse-directory');
@@ -1795,28 +1800,43 @@ document.getElementById('app-shop-collection-back')?.addEventListener('click', (
 
 // Curated Shop directories. New In uses category groupings and sorts selected collections newest-first.
 const appShopBrowseMenus = {
-  'new-in':[['Clothing','clothing'],['Shoes','shoes'],['Bags','bags'],['Accessories','accessories'],['Jewellery','jewelry'],['Beauty','beauty'],['Fragrances','parfum'],['Homeware','homeware'],['Kids','kids']],
-  women:[['Clothing','clothing'],['Shoes','shoes'],['Bags','bags'],['Accessories','accessories'],['Jewellery','jewelry'],['Beauty','beauty'],['Fragrances','parfum'],['Activewear','activewear'],['Streetwear','streetwear']],
-  men:[['Clothing','clothing'],['Shoes','shoes'],['Bags','bags'],['Accessories','accessories'],['Jewellery','jewelry'],['Fragrances','parfum'],['Activewear','activewear'],['Streetwear','streetwear']],
-  kids:[['Girls’ clothing','girls'],['Boys’ clothing','boys'],['Baby clothing','baby'],['Kids’ shoes','kids-shoes'],['Kids’ accessories','kids-accessories'],['Kids’ care','kids-care'],['Nursery','nursery'],['Toys & play','toys-play']],
-  homeware:[['Tableware','tableware'],['Drinkware','drinkware'],['Kitchen','kitchen'],['Candles','candles'],['Home fragrance','home-fragrance'],['Décor','decor'],['Bedding','bedding'],['Bath & towels','bath'],['Cushions & throws','cushions'],['Lighting','lighting'],['Wall art','wall-art'],['Storage','storage']],
-  shoes:[['Sneakers','sneakers'],['Heels','heels'],['Flats','flats'],['Boots','boots'],['Sandals','sandals'],['Slides','slides'],['Wedges','wedges'],['Loafers','loafers'],['Formal shoes','formal-shoes'],['Sports shoes','sports-shoes'],['Flip-flops','flip-flops']],
-  bags:[['Handbags','handbags'],['Shoulder bags','shoulder-bags'],['Crossbody bags','crossbody-bags'],['Tote bags','tote-bags'],['Clutches','clutches'],['Backpacks','backpacks'],['Travel bags','travel-bags'],['Laptop bags','laptop-bags']],
-  accessories:[['Jewellery','jewelry'],['Sunglasses','sunglasses'],['Belts','belts'],['Hats & caps','hats'],['Scarves','scarves'],['Hair accessories','hair-accessories'],['Wallets & purses','wallets'],['Watches','watches']],
-  jewelry:[['Earrings','earrings'],['Necklaces','necklaces'],['Rings','rings'],['Bracelets','bracelets'],['Bangles','bangles'],['Anklets','anklets'],['Jewellery sets','jewelry-sets']],
-  beauty:[['Fragrance','parfum'],['Skincare','skincare'],['Makeup','makeup'],['Hair care','hair-care'],['Bath & body','bath-body'],['Nails','nails'],['Beauty tools','beauty-tools']],
-  parfum:[['Perfume','perfume'],['Body mists','body-mists'],['Home fragrance','home-fragrance']],
-  lifestyle:[['Travel','travel'],['Wellness','wellness'],['Tech accessories','tech-accessories'],['Leisure','leisure']],
-  activewear:[['Activewear','activewear'],['Leggings','leggings'],['Joggers','joggers'],['Tops','tops'],['Sports shoes','sports-shoes']],
-  streetwear:[['T-shirts','t-shirts'],['Jeans','jeans'],['Joggers','joggers'],['Knitwear','knitwear'],['Jackets','jackets'],['Sneakers','sneakers'],['Hats & caps','hats']]
+  'new-in':[
+    ['All','new-in','all'],['Women','new-in','women'],['Men','new-in','men'],['Kids','kids','all'],
+    ['Clothing','clothing','all'],['Shoes','shoes','all'],['Bags','bags','all'],['Accessories','accessories','all'],
+    ['Jewellery','jewelry','all'],['Beauty','beauty','all'],['Fragrances','parfum','all'],['Homeware','homeware','all']
+  ],
+  women:[
+    ['All','all','women'],['Clothing','clothing','women'],['Shoes','shoes','women'],['Bags','bags','women'],
+    ['Accessories','accessories','women'],['Jewellery','jewelry','women'],['Beauty','beauty','women'],
+    ['Fragrances','parfum','women'],['Activewear','activewear','women'],['Streetwear','streetwear','women']
+  ],
+  men:[
+    ['All','all','men'],['Clothing','clothing','men'],['Shoes','shoes','men'],['Bags','bags','men'],
+    ['Accessories','accessories','men'],['Jewellery','jewelry','men'],['Fragrances','parfum','men'],
+    ['Activewear','activewear','men'],['Streetwear','streetwear','men']
+  ],
+  kids:[
+    ['All','kids','all'],['Girls’ clothing','girls','all'],['Boys’ clothing','boys','all'],['Baby clothing','baby','all'],
+    ['Kids’ shoes','kids-shoes','all'],['Kids’ accessories','kids-accessories','all'],['Kids’ care','kids-care','all'],
+    ['Nursery','nursery','all'],['Toys & play','toys-play','all']
+  ],
+  homeware:[['All','homeware','all'],['Tableware','tableware','all'],['Drinkware','drinkware','all'],['Kitchen','kitchen','all'],['Candles','candles','all'],['Home fragrance','home-fragrance','all'],['Décor','decor','all'],['Bedding','bedding','all'],['Bath & towels','bath','all'],['Cushions & throws','cushions','all'],['Lighting','lighting','all'],['Wall art','wall-art','all'],['Storage','storage','all']],
+  shoes:[['All shoes','shoes','all'],['Sneakers','sneakers','all'],['Heels','heels','all'],['Flats','flats','all'],['Boots','boots','all'],['Sandals','sandals','all'],['Slides','slides','all'],['Wedges','wedges','all'],['Loafers','loafers','all'],['Formal shoes','formal-shoes','all'],['Sports shoes','sports-shoes','all'],['Flip-flops','flip-flops','all']],
+  bags:[['All bags','bags','all'],['Handbags','handbags','all'],['Shoulder bags','shoulder-bags','all'],['Crossbody bags','crossbody-bags','all'],['Tote bags','tote-bags','all'],['Clutches','clutches','all'],['Backpacks','backpacks','all'],['Travel bags','travel-bags','all'],['Laptop bags','laptop-bags','all']],
+  accessories:[['All accessories','accessories','all'],['Jewellery','jewelry','all'],['Sunglasses','sunglasses','all'],['Belts','belts','all'],['Hats & caps','hats','all'],['Scarves','scarves','all'],['Hair accessories','hair-accessories','all'],['Wallets & purses','wallets','all'],['Watches','watches','all']],
+  jewelry:[['All jewellery','jewelry','all'],['Earrings','earrings','all'],['Necklaces','necklaces','all'],['Rings','rings','all'],['Bracelets','bracelets','all'],['Bangles','bangles','all'],['Anklets','anklets','all'],['Jewellery sets','jewelry-sets','all']],
+  beauty:[['All beauty','beauty','all'],['Fragrance','parfum','all'],['Skincare','skincare','all'],['Makeup','makeup','all'],['Hair care','hair-care','all'],['Bath & body','bath-body','all'],['Nails','nails','all'],['Beauty tools','beauty-tools','all']],
+  parfum:[['All fragrances','parfum','all'],['Perfume','perfume','all'],['Body mists','body-mists','all'],['Home fragrance','home-fragrance','all']],
+  lifestyle:[['All lifestyle','lifestyle','all'],['Travel','travel','all'],['Wellness','wellness','all'],['Tech accessories','tech-accessories','all'],['Leisure','leisure','all']],
+  activewear:[['All activewear','activewear','all'],['Leggings','leggings','all'],['Joggers','joggers','all'],['Tops','tops','all'],['Sports shoes','sports-shoes','all']],
+  streetwear:[['All streetwear','streetwear','all'],['T-shirts','t-shirts','all'],['Jeans','jeans','all'],['Joggers','joggers','all'],['Knitwear','knitwear','all'],['Jackets','jackets','all'],['Sneakers','sneakers','all'],['Hats & caps','hats','all']]
 };
 function appBuildShopBrowseDirectoryHTML(key) {
   const items = appShopBrowseMenus[key] || [];
-  const gender = key === 'women' || key === 'men' ? key : 'all';
   const sortMode = key === 'new-in' ? 'newest' : 'featured';
   if (!items.length) return '<p class="app-brands-loading">No categories are available.</p>';
-  return '<div class="app-brands-az-list app-shop-browse-list"><ul>' + items.map(([label,slug]) =>
-    '<li><button type="button" data-shop-collection="' + appBrandEscape(slug) + '" data-shop-gender="' + gender + '" data-shop-sort="' + sortMode + '" data-shop-label="' + appBrandEscape(label) + '"><span>' + appBrandEscape(label) + '</span><i class="ph-thin ph-caret-right app-brands-az-chevron" aria-hidden="true"></i></button></li>'
+  return '<div class="app-brands-az-list app-shop-browse-list"><ul>' + items.map(([label,slug,gender]) =>
+    '<li><button type="button" data-shop-collection="' + appBrandEscape(slug) + '" data-shop-gender="' + appBrandEscape(gender || 'all') + '" data-shop-sort="' + sortMode + '" data-shop-label="' + appBrandEscape(label) + '"><span>' + appBrandEscape(label) + '</span><i class="ph-thin ph-caret-right app-brands-az-chevron" aria-hidden="true"></i></button></li>'
   ).join('') + '</ul></div>';
 }
 function appOpenShopDirectory(key, pushHistory = true) {
