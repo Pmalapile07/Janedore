@@ -3516,7 +3516,8 @@ window.addEventListener('popstate', event => {
   // Search is a page in the app history. Restore it when Back returns from a
   // product, and support Forward navigation back into Search.
   const searchView = document.getElementById('app-search-view');
-  if (event.state && event.state.appSearch && searchView && searchView.hidden) {
+  const qrScanView = document.getElementById('app-qr-scan-view');
+  if (event.state && event.state.appSearch && searchView && searchView.hidden && !(qrScanView && !qrScanView.hidden)) {
     if (appProductView && !appProductView.hidden) {
       appProductReturnToSearch = true;
       appProductClose();
