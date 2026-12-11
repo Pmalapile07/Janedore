@@ -3919,7 +3919,18 @@ function appCloseQRScan(fromHistory) {
   appUpdateHeaderTitle(appActiveTab);
 }
 document.addEventListener('click', event => {
-  if (event.target.closest('.app-search-qr-trigger')) { event.preventDefault(); appOpenQRScan(); return; }
+  if (event.target.closest('.app-search-qr-trigger')) {
+    event.preventDefault();
+    // If the scanner is launched from the full-screen Search overlay, remove
+    // Search first so it cannot remain stacked above the scanner view.
+    if (appSearchView && !appSearchView.hidden) {
+      const returnUrl = appSearchPreviousUrl || (location.pathname + location.search);
+      history.replaceState(null, '', returnUrl);
+      appCloseSearch(true);
+    }
+    appOpenQRScan();
+    return;
+  }
   if (event.target.closest('#app-qr-scan-back')) { appCloseQRScan(false); return; }
   if (event.target.closest('#app-qr-scan-again')) {
     appQRLastDetected = '';
