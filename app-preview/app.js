@@ -3966,7 +3966,10 @@ function appCloseQRScan(fromHistory) {
     window.scrollTo({top:previous.scrollY,behavior:'instant'});
   }
   appQRScanPrevious = null;
-  if (!fromHistory && location.hash === '#scan-qr') history.replaceState(null, '', location.pathname + location.search);
+  if (!fromHistory && location.hash === '#scan-qr') {
+    if (previous && previous.searchOpen) history.replaceState({appSearch:true}, '', location.pathname + location.search + '#search');
+    else history.replaceState(null, '', location.pathname + location.search);
+  }
   appUpdateHeaderTitle(appActiveTab);
 }
 document.addEventListener('click', event => {
