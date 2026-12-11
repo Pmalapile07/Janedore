@@ -1931,3 +1931,5 @@ body.app-shop-browse-open .app-header-top .app-page-title{position:absolute;left
 .app-favorites-empty{display:flex;min-height:220px;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 16px;text-align:center}
 .app-favorites-empty p{margin:0;color:#555;font:400 13px/1.4 Inter,Arial,sans-serif}
 .app-favorites-empty button{min-width:190px;height:46px;padding:0 20px;border:0;border-radius:0;background:#111;color:#fff;font:500 12px Inter,Arial,sans-serif;text-transform:uppercase;cursor:pointer}
+
+.app-favorites-signin-note a{color:#111;text-decoration:underline;text-underline-offset:2px;font-weight:500}
