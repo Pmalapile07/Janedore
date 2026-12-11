@@ -1791,8 +1791,8 @@ body.app-product-open .app-product-gallery-slide{
 .bottom-nav .nav-cart-count{
   box-sizing:border-box!important;
   position:absolute!important;
-  top:24px!important;
-  right:calc(50% - 10px)!important;
+  top:30px!important;
+  right:calc(50% - 15px)!important;
   width:4px!important;
   min-width:4px!important;
   height:4px!important;
