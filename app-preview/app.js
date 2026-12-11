@@ -153,6 +153,9 @@ function appSaveCurrentTabMemory() {
   if (appActiveTab === 'Shop' && document.body.classList.contains('app-shop-brands-open')) {
     memory.screen = 'brands';
     memory.scrollY = window.scrollY;
+  } else if (appActiveTab === 'Shop' && document.body.classList.contains('app-shop-browse-open')) {
+    memory.screen = 'browse-directory';
+    memory.scrollY = window.scrollY;
   } else if (collectionPage && !collectionPage.hidden && (!appProductView || appProductView.hidden)) {
     memory.screen = 'collection';
     memory.collectionScrollY = window.scrollY;
@@ -189,6 +192,9 @@ window.addEventListener('scroll', () => {
     const collectionPage = document.getElementById('app-shop-page');
     if (appActiveTab === 'Shop' && document.body.classList.contains('app-shop-brands-open')) {
       memory.screen = 'brands';
+      memory.scrollY = window.scrollY;
+    } else if (appActiveTab === 'Shop' && document.body.classList.contains('app-shop-browse-open')) {
+      memory.screen = 'browse-directory';
       memory.scrollY = window.scrollY;
     } else if (appProductView && !appProductView.hidden) {
       memory.screen = 'product';
@@ -296,23 +302,25 @@ function appShowTabPage(tabName) {
   // all-products catalogue remains a Home destination and stays hidden on Shop.
   if (collectionPage) collectionPage.hidden = true;
 
-  // Shop always opens at the landing page top. Do not restore stale scroll
-  // offsets from a previous category or the A–Z directory.
+  // Restore the exact Shop surface that was open before leaving the tab.
+  // Back/tab switching must not silently replace a directory with the landing grid.
   if (tabName === 'Shop') {
     const shopGrid = document.querySelector('.app-shop-category-grid');
     const shopBrandsDirectory = document.getElementById('app-shop-brands-directory');
     const shopBrowseDirectory = document.getElementById('app-shop-browse-directory');
-    document.body.classList.remove('app-shop-brands-open','app-shop-browse-open');
-    appShopDirectoryKey = '';
-    if (shopGrid) shopGrid.hidden = false;
-    if (shopBrandsDirectory) shopBrandsDirectory.hidden = true;
-    if (shopBrowseDirectory) shopBrowseDirectory.hidden = true;
-    memory.screen = 'tab';
-    memory.scrollY = 0;
-    memory.collectionScrollY = 0;
-    appTabMemories.set('Shop', memory);
+    const showBrands = memory.screen === 'brands';
+    const showBrowse = memory.screen === 'browse-directory';
+    document.body.classList.toggle('app-shop-brands-open', showBrands);
+    document.body.classList.toggle('app-shop-browse-open', showBrowse);
+    appShopDirectoryKey = showBrowse ? (memory.directoryKey || appShopDirectoryKey || '') : '';
+    if (shopGrid) shopGrid.hidden = showBrands || showBrowse;
+    if (shopBrandsDirectory) shopBrandsDirectory.hidden = !showBrands;
+    if (shopBrowseDirectory) {
+      shopBrowseDirectory.hidden = !showBrowse;
+      if (showBrowse && appShopDirectoryKey) shopBrowseDirectory.innerHTML = appBuildShopBrowseDirectoryHTML(appShopDirectoryKey);
+    }
     appUpdateHeaderTitle('Shop');
-    appRestoreScrollPosition(0);
+    appRestoreScrollPosition(memory.scrollY || 0);
     return;
   }
 
@@ -1864,6 +1872,11 @@ function appOpenShopDirectory(key, pushHistory = true) {
   const browseDirectory = document.getElementById('app-shop-browse-directory');
   if (!grid || !browseDirectory) return;
   appShopDirectoryKey = key;
+  const shopMemory = appTabMemories.get('Shop') || appDefaultTabMemory();
+  shopMemory.screen = 'browse-directory';
+  shopMemory.directoryKey = key;
+  shopMemory.scrollY = 0;
+  appTabMemories.set('Shop', shopMemory);
   grid.hidden = true;
   if (brandsDirectory) brandsDirectory.hidden = true;
   browseDirectory.hidden = false;
@@ -1881,6 +1894,11 @@ function appCloseShopDirectory() {
   if (browseDirectory) browseDirectory.hidden = true;
   document.body.classList.remove('app-shop-browse-open');
   appShopDirectoryKey = '';
+  const shopMemory = appTabMemories.get('Shop') || appDefaultTabMemory();
+  shopMemory.screen = 'tab';
+  shopMemory.directoryKey = '';
+  shopMemory.scrollY = 0;
+  appTabMemories.set('Shop', shopMemory);
   appUpdateHeaderTitle('Shop');
   window.scrollTo({top:0,behavior:'instant'});
 }
