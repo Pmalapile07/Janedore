@@ -625,6 +625,7 @@ if (appFavoriteProducts) {
     if (card) appOpenProduct(card.dataset.productId);
   });
   appFavoriteProducts.addEventListener('keydown', event => {
+    if (event.target.closest('.app-new-in-wishlist')) return;
     const card = event.target.closest('.app-new-in-card[data-product-id]');
     if (!card || (event.key !== 'Enter' && event.key !== ' ')) return;
     event.preventDefault();
@@ -1757,7 +1758,7 @@ function appRenderHomeProductSections() {
   }
 }
 async function appShopLoadProducts() {
-  if (appShopLoaded) { appShopRenderProducts(); return; }
+  if (appShopLoaded) return Promise.resolve();
   if (appShopLoading) return appShopLoading;
   const grid = document.getElementById('app-shop-product-grid');
   appShopLoading = appProductDb.collection('products').where('status', '==', 'active').get()
