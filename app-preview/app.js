@@ -287,6 +287,9 @@ function appShowTabPage(tabName) {
   appProductReturnToSearch = false;
   appProductReturnToCart = false;
   appProductReturnToCollection = false;
+  // Scroll-driven bottom-nav hiding is valid only on Product and Cart.
+  document.body.classList.remove('app-product-nav-hidden');
+  appProductLastScrollY = 0;
   const cartView = document.getElementById('app-cart-view');
   if (cartView && !cartView.hidden) {
     cartView.hidden = true;
@@ -2484,14 +2487,19 @@ let appProductReturnToCollection = false;
 let appProductReturnToSearch = false;
 let appProductLastScrollY = 0;
 window.addEventListener('scroll', () => {
-  if (!document.body.classList.contains('app-product-open')) {
+  // Only Product and Cart own the hide-on-scroll navigation behaviour.
+  const canHideNavigation =
+    document.body.classList.contains('app-product-open') ||
+    document.body.classList.contains('app-cart-open');
+  if (!canHideNavigation) {
     document.body.classList.remove('app-product-nav-hidden');
+    appProductLastScrollY = Math.max(0, window.scrollY || 0);
     return;
   }
   const currentY = Math.max(0, window.scrollY || 0);
   const movement = currentY - appProductLastScrollY;
   if (movement > 5 && currentY > 12) document.body.classList.add('app-product-nav-hidden');
-  else if (movement < -5) document.body.classList.remove('app-product-nav-hidden');
+  else if (movement < -5 || currentY <= 12) document.body.classList.remove('app-product-nav-hidden');
   appProductLastScrollY = currentY;
 }, {passive:true});
 function appShowProductView() {
@@ -3260,6 +3268,8 @@ function appCartOpen() {
     appCartReturnTab = selected ? selected.dataset.tab : appActiveTab || 'Home';
   }
   appProductView.hidden = true;
+  document.body.classList.remove('app-product-nav-hidden');
+  appProductLastScrollY = 0;
   const sticky = document.getElementById('app-product-sticky-bar');
   if (sticky) sticky.hidden = true;
   document.querySelectorAll('.app-tab-content').forEach(function(view) { view.hidden = true; });
@@ -3270,7 +3280,8 @@ function appCartOpen() {
   if (header) header.hidden = true;
   if (bottom) bottom.hidden = false;
   // The bag now opens from the header; keep the current bottom tab selected.
-  document.body.classList.remove('app-product-open');
+  document.body.classList.remove('app-product-open', 'app-product-nav-hidden');
+  appProductLastScrollY = 0;
   document.body.classList.add('app-cart-open');
   // The cart can reopen without a render, so always sync the empty-state
   // navigation state from the live cart contents on every open.
@@ -4096,6 +4107,9 @@ function appOpenSearch() {
   const stickyBar=document.getElementById('app-product-sticky-bar');if(stickyBar)stickyBar.hidden=true;
   document.body.classList.remove('app-product-open','app-cart-open','app-cart-empty-state');
   appSearchView.hidden=false;
+  // Search must never inherit Product/Cart scroll-driven nav state.
+  document.body.classList.remove('app-product-nav-hidden');
+  appProductLastScrollY = 0;
   document.body.classList.add('app-search-open');
   appSearchInput.value='';const clear=document.getElementById('app-search-view-clear');if(clear)clear.hidden=true;
   appSearchRenderRecent();
