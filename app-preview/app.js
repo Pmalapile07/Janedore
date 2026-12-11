@@ -3988,8 +3988,10 @@ function appOpenSearch() {
 }
 function appCloseSearch(fromHistory=false) {
   if(!appSearchView||appSearchView.hidden)return;
+  // Let popstate own the close transition so the underlying page's own
+  // history handler does not also run and reset its scroll position.
+  if(!fromHistory&&location.hash==='#search'){history.back();return;}
   appSearchView.hidden=true;document.body.classList.remove('app-search-open');
-  if(!fromHistory&&location.hash==='#search')history.back();
   if(appSearchPreviousFocus&&appSearchPreviousFocus.isConnected&&typeof appSearchPreviousFocus.focus==='function')appSearchPreviousFocus.focus({preventScroll:true});
   appSearchPreviousFocus=null;
 }
