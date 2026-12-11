@@ -2644,7 +2644,7 @@ async function appOpenProduct(productId, pushHistory = true) {
   // Do not persist this product as the active content of a bottom tab.
   // The product view is temporary; Back returns to its source page.
   appShowProductView();
-  if (pushHistory) history.pushState({appProductId:id}, '', '#product/' + encodeURIComponent(id));
+  if (pushHistory) history.pushState({appProductId:id,appProductFromSearch:openedFromSearch}, '', '#product/' + encodeURIComponent(id));
   window.scrollTo({top:0,behavior:'instant'});
   // Paint the product card's already-loaded image and details immediately.
   // The full Firestore document is hydrated in the background below.
@@ -3513,9 +3513,28 @@ function appAddCurrentProductToBag() {
   }
 }
 window.addEventListener('popstate', event => {
-  // Search is an overlay on the current page. Consume its history entry first
-  // so the first Back closes only Search and never navigates the page underneath.
+  // Search is a page in the app history. Restore it when Back returns from a
+  // product, and support Forward navigation back into Search.
   const searchView = document.getElementById('app-search-view');
+  if (event.state && event.state.appSearch && searchView && searchView.hidden) {
+    if (appProductView && !appProductView.hidden) {
+      appProductReturnToSearch = true;
+      appProductClose();
+      return;
+    }
+    appSearchPreviousPage = appSearchCapturePage();
+    document.querySelectorAll('.app-tab-content').forEach(view => { view.hidden = true; });
+    if (appProductView) appProductView.hidden = true;
+    const cart = document.getElementById('app-cart-view'); if (cart) cart.hidden = true;
+    const collection = document.getElementById('app-shop-page'); if (collection) collection.hidden = true;
+    const header = document.querySelector('.app-header'); if (header) header.hidden = true;
+    const stickyBar = document.getElementById('app-product-sticky-bar'); if (stickyBar) stickyBar.hidden = true;
+    document.body.classList.remove('app-product-open','app-cart-open','app-cart-empty-state');
+    searchView.hidden = false;
+    document.body.classList.add('app-search-open');
+    window.scrollTo({top:appSearchScrollTop,behavior:'instant'});
+    return;
+  }
   if (searchView && !searchView.hidden) { appCloseSearch(true); return; }
   if (document.getElementById('app-qr-scan-view') && !document.getElementById('app-qr-scan-view').hidden) { appCloseQRScan(true); return; }
   if (appCartView && !appCartView.hidden) { appCartClose(true); return; }
@@ -3551,8 +3570,10 @@ window.addEventListener('popstate', event => {
     return;
   }
 
-  if (location.hash.startsWith('#product/')) appOpenProduct(decodeURIComponent(location.hash.slice(9)),false);
-  else if (appProductView && !appProductView.hidden) appProductClose();
+  if (location.hash.startsWith('#product/')) {
+    appProductReturnToSearch = !!(event.state && event.state.appProductFromSearch);
+    appOpenProduct(decodeURIComponent(location.hash.slice(9)),false);
+  } else if (appProductView && !appProductView.hidden) appProductClose();
 });
 
 // Pull-to-refresh is limited to the three top-level tabs. It refreshes the
