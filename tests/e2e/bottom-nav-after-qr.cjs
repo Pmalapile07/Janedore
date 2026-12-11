@@ -29,12 +29,12 @@ const path = require('node:path');
       timeout: 30000
     });
     await page.locator('.bottom-nav').waitFor({ state: 'visible', timeout: 20000 });
-    await page.locator('.app-search-field').waitFor({ state: 'visible', timeout: 15000 });
+    await page.locator('.app-header .app-search-field').waitFor({ state: 'visible', timeout: 15000 });
     await page.locator('#app-welcome').waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(1000);
 
     // Home -> Search -> QR scanner -> Back to Home.
-    await page.locator('.app-search-field').click();
+    await page.locator('.app-header .app-search-field').click();
     await page.locator('#app-search-view').waitFor({ state: 'visible', timeout: 10000 });
     await page.locator('.app-search-view-scan').click();
     await page.locator('#app-qr-scan-view').waitFor({ state: 'visible', timeout: 10000 });
