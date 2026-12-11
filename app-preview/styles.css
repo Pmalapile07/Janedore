@@ -1940,10 +1940,10 @@ body.app-shop-browse-open .app-header-top .app-page-title{position:absolute;left
 .app-search-view[hidden]{display:none!important}
 .app-search-view-header{display:flex;align-items:center;gap:8px;flex:0 0 calc(58px + env(safe-area-inset-top));height:calc(58px + env(safe-area-inset-top));min-height:calc(58px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:#fff;border-bottom:0}
 .app-search-view-back{flex:0 0 34px;width:34px;height:42px;font-size:23px}
-.app-search-view-input-wrap{display:flex;align-items:center;gap:9px;flex:1;min-width:0;height:42px;padding:0 13px;border-radius:24px;background:#f3f3f3;color:#777;overflow:hidden}
-.app-search-view-input-wrap input{flex:0 0 123%;width:123%;min-width:0;height:100%;margin-right:-23%;padding:0;border:0;outline:0;background:transparent;color:#111;font:400 16px/1.2 Inter,Arial,sans-serif;font-size:16px!important;transform:scale(.8125);transform-origin:left center;-webkit-appearance:none}
+.app-search-view-input-wrap{display:grid;grid-template-columns:minmax(0,1fr) 26px;align-items:center;column-gap:9px;flex:1;min-width:0;height:42px;padding:0 13px;border-radius:24px;background:#f3f3f3;color:#777;overflow:hidden}
+.app-search-view-input-wrap input{grid-column:1;grid-row:1;width:123%;min-width:0;height:100%;margin:0;padding:0;border:0;outline:0;background:transparent;color:#111;font:400 16px/1.2 Inter,Arial,sans-serif;font-size:16px!important;transform:scale(.8125);transform-origin:left center;-webkit-appearance:none}
 .app-search-view-input-wrap input::placeholder{color:#888;opacity:1}
-.app-search-view-scan{display:flex!important;align-items:center;justify-content:center;flex:0 0 26px!important;width:26px!important;height:28px;padding:0;border:0;background:transparent;color:#777}
+.app-search-view-scan{grid-column:2;grid-row:1;display:flex!important;align-items:center;justify-content:center;flex:0 0 26px!important;width:26px!important;height:28px;margin:0;padding:0;border:0;background:transparent;color:#777}
 .app-search-view-scan .ph-barcode{display:block;font-size:22px;line-height:1;color:inherit}
 .app-search-view-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px 36px;-webkit-overflow-scrolling:touch}
 .app-search-section-head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 10px}
