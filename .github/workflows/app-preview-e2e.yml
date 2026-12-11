@@ -1,3 +1,4 @@
+# Playwright E2E checks for the mobile app preview
 name: App preview browser tests
 
 on:
