@@ -3929,6 +3929,84 @@ document.addEventListener('click', event => {
   }
 });
 
+
+// Full-screen app search. Results use the same live product catalogue as Shop.
+const appSearchView = document.getElementById('app-search-view');
+const appSearchInput = document.getElementById('app-search-view-input');
+const appSearchBody = document.getElementById('app-search-view-body');
+const appSearchRecentKey = 'janedore_recent_searches';
+let appSearchSuggestions = [];
+let appSearchPreviousFocus = null;
+function appSearchEscape(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function appSearchRecentLoad() { try { const value=JSON.parse(localStorage.getItem(appSearchRecentKey)||'[]'); return Array.isArray(value)?value.filter(x=>x&&x.label):[]; } catch(error) { return []; } }
+function appSearchRecentSave(entry) {
+  const key=String(entry.type||'query')+':'+String(entry.value||entry.label).toLowerCase();
+  const list=[entry,...appSearchRecentLoad().filter(item=>(String(item.type||'query')+':'+String(item.value||item.label).toLowerCase())!==key)].slice(0,10);
+  try { localStorage.setItem(appSearchRecentKey,JSON.stringify(list)); } catch(error) {}
+  const user=appAuth.currentUser;
+  if(user&&!user.isAnonymous) appProductDb.collection('customers').doc(user.uid).set({recentSearches:list},{merge:true}).catch(error=>console.warn('[APP SEARCH] Could not save recent searches:',error.message));
+}
+function appSearchRenderRecent() {
+  if(!appSearchBody)return;
+  const recent=appSearchRecentLoad();
+  if(!recent.length) { appSearchBody.innerHTML='<p class="app-search-empty">Start typing to search products and brands.</p>'; return; }
+  appSearchBody.innerHTML='<div class="app-search-section-head"><span class="app-search-section-title">Recent searches</span><button type="button" class="app-search-clear-recent" id="app-search-clear-recent">Clear</button></div><div class="app-search-recent-list">'+recent.map((entry,index)=>'<button type="button" class="app-search-recent-row" data-search-recent="'+index+'"><i class="ph-thin ph-clock-counter-clockwise" aria-hidden="true"></i><span>'+appSearchEscape(entry.label)+'</span><i class="ph-thin ph-arrow-up-left" aria-hidden="true"></i></button>').join('')+'</div>';
+}
+function appSearchProductCard(product) {
+  const id=String(product.id||''),name=product.name||product.title||'Product';
+  const regular=Number(product.price)||0,salePrice=Number(product.salePrice),sale=Number.isFinite(salePrice)&&salePrice>0&&salePrice<regular;
+  const badge=Number(product.stock)<=0?'Sold out':(sale?'Sale':'');
+  const image=appProductImages(product)[0]||product.imageUrl||'';
+  const price=sale?'<span class="app-new-in-sale-price">R'+appFormatPriceAmount(salePrice)+'</span><span class="app-new-in-old-price">R'+appFormatPriceAmount(regular)+'</span>':'<span>R'+appFormatPriceAmount(regular)+'</span>';
+  return '<article class="app-new-in-card'+(Number(product.stock)<=0?' is-sold-out':'')+'" data-product-id="'+appSearchEscape(id)+'" role="button" tabindex="0" aria-label="View '+appSearchEscape(name)+'"><div class="app-new-in-image">'+(badge?'<span class="app-new-in-badge'+(badge==='Sale'?' is-sale':'')+'">'+badge+'</span>':'')+(image?'<img src="'+appSearchEscape(image)+'" alt="'+appSearchEscape(name)+'" loading="lazy">':'')+'<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div><div class="app-new-in-brand">'+appSearchEscape(appFormatBrandName(product.brand||product.vendorName||''))+'</div><div class="app-new-in-name">'+appSearchEscape(appDisplayProductCardName(product))+'</div><div class="app-new-in-price">'+price+'</div></article>';
+}
+function appSearchRender(value) {
+  if(!appSearchBody)return;
+  const query=String(value||'').trim().toLowerCase();
+  const products=appShopProducts.filter(product=>[product.name,product.title,product.brand,product.vendorName,product.category,product.department,product.description,product.productType].some(field=>String(field||'').toLowerCase().includes(query)));
+  if(!query){appSearchRenderRecent();return;}
+  const suggestions=[];const seen=new Set();
+  const add=(type,label)=>{const key=type+':'+String(label).toLowerCase();if(label&&!seen.has(key)&&String(label).toLowerCase().includes(query)){seen.add(key);suggestions.push({type,label});}};
+  products.forEach(product=>{add('brand',product.brand||product.vendorName||'');add('category',product.category||product.department||'');});
+  appSearchSuggestions=suggestions.slice(0,6);
+  const suggestionHTML=appSearchSuggestions.length?'<div class="app-search-section-title">Suggestions</div><div class="app-search-suggestions">'+appSearchSuggestions.map((item,index)=>'<button type="button" class="app-search-suggestion" data-search-suggestion="'+index+'"><i class="ph-thin '+(item.type==='brand'?'ph-storefront':'ph-squares-four')+'" aria-hidden="true"></i><span>'+appSearchEscape(item.label)+'</span><small>'+(item.type==='brand'?'Brand':'Category')+'</small></button>').join('')+'</div>':'';
+  appSearchBody.innerHTML=suggestionHTML+'<div class="app-search-results-title">'+products.length+' result'+(products.length===1?'':'s')+'</div>'+(products.length?'<div class="app-search-results-grid">'+products.map(appSearchProductCard).join('')+'</div>':'<p class="app-search-empty">No results found. Try another search.</p>');
+  appUpdateWishlistCardIndicators(appSearchBody);
+}
+function appOpenSearch() {
+  if(!appSearchView||!appSearchInput)return;
+  if(!appSearchView.hidden)return;
+  appSearchPreviousFocus=document.activeElement;
+  appSearchView.hidden=false;document.body.classList.add('app-search-open');
+  appSearchInput.value='';const clear=document.getElementById('app-search-view-clear');if(clear)clear.hidden=true;
+  appSearchRenderRecent();
+  if(location.hash!=='#search')history.pushState({appSearch:true},'',location.pathname+location.search+'#search');
+  appShopLoadProducts().then(()=>{if(!appSearchInput.value.trim())appSearchRenderRecent();else appSearchRender(appSearchInput.value);});
+  requestAnimationFrame(()=>appSearchInput.focus());
+}
+function appCloseSearch(fromHistory=false) {
+  if(!appSearchView||appSearchView.hidden)return;
+  appSearchView.hidden=true;document.body.classList.remove('app-search-open');
+  if(!fromHistory&&location.hash==='#search')history.back();
+  if(appSearchPreviousFocus&&appSearchPreviousFocus.isConnected&&typeof appSearchPreviousFocus.focus==='function')appSearchPreviousFocus.focus({preventScroll:true});
+  appSearchPreviousFocus=null;
+}
+function appSearchRememberTyped() {const value=appSearchInput&&appSearchInput.value.trim();if(value&&value.length>=2)appSearchRecentSave({type:'query',label:value});}
+document.addEventListener('click',event=>{
+  if(event.target.closest('.app-search-field')||event.target.closest('.app-shop-search-hint')){if(event.target.closest('.app-search-qr-trigger'))return;event.preventDefault();appOpenSearch();return;}
+  if(event.target.closest('#app-search-view-back')){appSearchRememberTyped();appCloseSearch();return;}
+  if(event.target.closest('.app-search-view-scan')){appOpenQRScan();return;}
+  if(event.target.closest('#app-search-view-clear')){appSearchInput.value='';appSearchInput.focus();appSearchRenderRecent();event.preventDefault();return;}
+  if(event.target.closest('#app-search-clear-recent')){try{localStorage.removeItem(appSearchRecentKey);}catch(error){}appSearchRenderRecent();return;}
+  const recent=event.target.closest('[data-search-recent]');if(recent){const entry=appSearchRecentLoad()[Number(recent.dataset.searchRecent)];if(entry){appSearchInput.value=entry.label;appSearchRender(entry.label);}return;}
+  const suggestion=event.target.closest('[data-search-suggestion]');if(suggestion){const item=appSearchSuggestions[Number(suggestion.dataset.searchSuggestion)];if(item){appSearchInput.value=item.label;appSearchRender(item.label);}return;}
+  const card=event.target.closest('#app-search-view .app-new-in-card[data-product-id]');if(card&&!event.target.closest('.app-new-in-wishlist')){appSearchRememberTyped();appSearchRecentSave({type:'query',label:appSearchInput.value.trim()});appCloseSearch();appOpenProduct(card.dataset.productId);return;}
+  if(event.target.closest('#app-search-view .app-new-in-wishlist')){const card=event.target.closest('.app-new-in-card[data-product-id]');if(card)appToggleWishlistProduct(card.dataset.productId);}
+});
+appSearchInput?.addEventListener('input',()=>{const clear=document.getElementById('app-search-view-clear');if(clear)clear.hidden=!appSearchInput.value;appSearchRender(appSearchInput.value);});
+appSearchInput?.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();appSearchRememberTyped();appCloseSearch();}else if(event.key==='Enter'){appSearchRememberTyped();appSearchInput.blur();}});
+appSearchBody?.addEventListener('keydown',event=>{const card=event.target.closest('.app-new-in-card[data-product-id]');if(card&&(event.key==='Enter'||event.key===' ')){event.preventDefault();appSearchRememberTyped();appCloseSearch();appOpenProduct(card.dataset.productId);}});
+
 // End customer scanner.
 
 // Warm the full All Products catalogue as soon as the app script starts.
