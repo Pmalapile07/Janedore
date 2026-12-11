@@ -38,13 +38,16 @@ const path = require('node:path');
     await page.locator('#app-welcome').waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(1000);
 
-    // Home -> Search -> QR scanner -> Back to Home.
+    // Home -> Search -> QR scanner -> Back to Search -> Back to Home.
     await homeSearch.click();
     await page.locator('#app-search-view').waitFor({ state: 'visible', timeout: 10000 });
     await page.locator('.app-search-view-scan').click();
     await page.locator('#app-qr-scan-view').waitFor({ state: 'visible', timeout: 10000 });
     await page.locator('#app-qr-scan-back').click();
     await page.locator('#app-qr-scan-view').waitFor({ state: 'hidden', timeout: 10000 });
+    await page.locator('#app-search-view').waitFor({ state: 'visible', timeout: 10000 });
+    await page.locator('#app-search-view-back').click();
+    await page.locator('#app-search-view').waitFor({ state: 'hidden', timeout: 10000 });
     await page.locator('.app-tab-content[data-view="Home"]').waitFor({ state: 'visible', timeout: 10000 });
 
     const before = await page.locator('.bottom-nav').evaluate(el => {
@@ -76,7 +79,7 @@ const path = require('node:path');
 
     const viewportHeight = await page.evaluate(() => window.innerHeight);
     const report = {
-      sequence: 'Home -> Search -> QR scanner -> Back to Home -> scroll',
+      sequence: 'Home -> Search -> QR scanner -> Back to Search -> Back to Home -> scroll',
       scrollY,
       before,
       after,
