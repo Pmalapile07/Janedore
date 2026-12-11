@@ -3984,7 +3984,8 @@ function appOpenSearch() {
   appSearchRenderRecent();
   if(location.hash!=='#search')history.pushState({appSearch:true},'',location.pathname+location.search+'#search');
   appShopLoadProducts().then(()=>{if(!appSearchInput.value.trim())appSearchRenderRecent();else appSearchRender(appSearchInput.value);});
-  requestAnimationFrame(()=>appSearchInput.focus());
+  // Focus synchronously in the original tap event so iOS opens the keyboard immediately.
+  appSearchInput.focus({preventScroll:true});
 }
 function appCloseSearch(fromHistory=false) {
   if(!appSearchView||appSearchView.hidden)return;
