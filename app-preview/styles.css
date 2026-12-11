@@ -1793,9 +1793,9 @@ body.app-product-open .app-product-gallery-slide{
   position:absolute!important;
   top:30px!important;
   right:calc(50% - 15px)!important;
-  width:4px!important;
-  min-width:4px!important;
-  height:4px!important;
+  width:5px!important;
+  min-width:5px!important;
+  height:5px!important;
   padding:0!important;
   border:0!important;
   border-radius:50%!important;
