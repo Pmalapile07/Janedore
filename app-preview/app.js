@@ -31,11 +31,19 @@ try {
     localStorage.setItem(appFavoritesResetKey, '1');
   }
 } catch (error) {}
-const appWishlistStorageKey = 'janedore-app-wishlist-v1';
+const appWishlistStorageKey = 'janedore_wishlist';
+const appLegacyWishlistStorageKey = 'janedore-app-wishlist-v1';
 let appWishlistProductIds = new Set();
 try {
-  const savedWishlist = JSON.parse(localStorage.getItem(appWishlistStorageKey) || '[]');
-  if (Array.isArray(savedWishlist)) appWishlistProductIds = new Set(savedWishlist.map(String).filter(Boolean));
+  const sharedWishlist = JSON.parse(localStorage.getItem(appWishlistStorageKey) || '[]');
+  const legacyWishlist = JSON.parse(localStorage.getItem(appLegacyWishlistStorageKey) || '[]');
+  const savedIds = [
+    ...(Array.isArray(sharedWishlist) ? sharedWishlist : []),
+    ...(Array.isArray(legacyWishlist) ? legacyWishlist : [])
+  ].map(String).filter(Boolean);
+  appWishlistProductIds = new Set(savedIds);
+  localStorage.setItem(appWishlistStorageKey, JSON.stringify([...appWishlistProductIds]));
+  localStorage.removeItem(appLegacyWishlistStorageKey);
 } catch (error) {}
 function appUpdateWishlistIndicator() {
   const count = appWishlistProductIds.size;
@@ -70,6 +78,7 @@ function appToggleWishlistProduct(productId) {
   if (next) appWishlistProductIds.add(id);
   else appWishlistProductIds.delete(id);
   try { localStorage.setItem(appWishlistStorageKey, JSON.stringify([...appWishlistProductIds])); } catch (error) {}
+  appSyncWishlistToAccount();
   appUpdateWishlistIndicator();
   appUpdateWishlistCardIndicators();
   appUpdateProductImageWishlist();
@@ -295,6 +304,10 @@ function appShowTabPage(tabName) {
   if (purchaseRow) purchaseRow.hidden = true;
   tabViews.forEach(view => { view.hidden = view.dataset.view !== tabName; });
   if (tabName === 'Account') appRenderAccountPage();
+  if (tabName === 'Wishlist') {
+    appRenderFavoriteProducts();
+    appShopLoadProducts().then(() => appRenderFavoriteProducts());
+  }
 
   // Shop uses its own static category landing grid. The separate
   // all-products catalogue remains a Home destination and stays hidden on Shop.
@@ -598,6 +611,27 @@ if (appCategoryStrip) {
 }
 
 // App card wishlist affordance: keep taps on the heart separate from product-card taps.
+const appFavoriteProducts = document.getElementById('app-favorite-products');
+if (appFavoriteProducts) {
+  appFavoriteProducts.addEventListener('click', event => {
+    if (event.target.closest('.app-new-in-wishlist')) return;
+    if (event.target.closest('#app-favorites-continue-shopping')) {
+      const homeButton = navItems.find(item => item.dataset.tab === 'Home');
+      if (homeButton) appSelectNavigationTab('Home', homeButton);
+      appShowTabPage('Home');
+      return;
+    }
+    const card = event.target.closest('.app-new-in-card[data-product-id]');
+    if (card) appOpenProduct(card.dataset.productId);
+  });
+  appFavoriteProducts.addEventListener('keydown', event => {
+    const card = event.target.closest('.app-new-in-card[data-product-id]');
+    if (!card || (event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    appOpenProduct(card.dataset.productId);
+  });
+}
+
 document.addEventListener('click', event => {
   const button = event.target.closest('.app-new-in-wishlist');
   if (!button) return;
@@ -1167,18 +1201,39 @@ const appShopProducts = [];
 function appRenderFavoriteProducts() {
   const target = document.getElementById('app-favorite-products');
   if (!target) return;
-  const products = [...appWishlistProductIds].map(id => appProductCache.get(String(id)) || appShopProducts.find(item => String(item.id) === String(id))).filter(Boolean);
-  target.innerHTML = products.length ? products.map(product => {
+  const savedIds = [...appWishlistProductIds];
+  if (!appShopLoaded && savedIds.length) {
+    target.innerHTML = '<p class="app-new-in-empty">Loading your favorites...</p>';
+    return;
+  }
+  const products = savedIds
+    .map(id => appProductCache.get(String(id)) || appShopProducts.find(item => String(item.id) === String(id)))
+    .filter(Boolean);
+  const signInNote = document.getElementById('app-favorites-signin-note');
+  const signedIn = !!(appAuth.currentUser && !appAuth.currentUser.isAnonymous);
+  if (signInNote) signInNote.hidden = signedIn;
+  if (!products.length) {
+    target.innerHTML = '<div class="app-favorites-empty"><p>Your favorites are empty.</p><button type="button" id="app-favorites-continue-shopping">Continue shopping</button></div>';
+    appUpdateWishlistCardIndicators(target);
+    return;
+  }
+  target.innerHTML = products.map(product => {
     const id = String(product.id || '');
     const image = appProductImages(product)[0] || product.imageUrl || '';
     const name = product.name || product.title || 'Product';
-    const price = Number(product.price) || 0;
-    return '<article class="app-new-in-card" data-product-id="' + appProductEscape(id) + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(name) + '">' +
-      '<div class="app-new-in-image">' + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Remove from favorites" aria-pressed="true"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
+    const regularPrice = Number(product.price) || 0;
+    const salePrice = Number(product.salePrice);
+    const onSale = Number.isFinite(salePrice) && salePrice > 0 && salePrice < regularPrice;
+    const price = onSale
+      ? '<span class="app-new-in-sale-price">R' + appFormatPriceAmount(salePrice) + '</span><span class="app-new-in-old-price">R' + appFormatPriceAmount(regularPrice) + '</span>'
+      : '<span>R' + appFormatPriceAmount(regularPrice) + '</span>';
+    const badge = Number(product.stock) <= 0 ? 'Sold out' : (onSale ? 'Sale' : '');
+    return '<article class="app-new-in-card' + (Number(product.stock) <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + appProductEscape(id) + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(name) + '">' +
+      '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + badge + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Remove from favorites" aria-pressed="true"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
       '<div class="app-new-in-brand">' + appProductEscape(appFormatBrandName(product.brand || product.vendorName || '')) + '</div>' +
       '<div class="app-new-in-name">' + appProductEscape(name) + '</div>' +
-      '<div class="app-new-in-price">R' + appFormatPriceAmount(price) + '</div></article>';
-  }).join('') : '<p class="app-new-in-empty">Your favorite products will appear here.</p>';
+      '<div class="app-new-in-price">' + price + '</div></article>';
+  }).join('');
   appUpdateWishlistCardIndicators(target);
 }
 let appShopLoaded = false;
@@ -1717,6 +1772,7 @@ async function appShopLoadProducts() {
       if (categorySelect) categorySelect.innerHTML = '<option value="all">All categories</option>' + categories.map(v=>'<option value="' + appProductEscape(v) + '">' + appProductEscape(v) + '</option>').join('');
       appShopLoaded = true;
       appShopRenderProducts();
+      appRenderFavoriteProducts();
       appRenderHomeProductSections();
       appRenderBrandProductSliders();
     })
@@ -1727,6 +1783,67 @@ async function appShopLoadProducts() {
     .finally(() => { appShopLoading = null; });
   return appShopLoading;
 }
+// Wishlist account sync mirrors the main website's customers/{uid}.wishlist behaviour.
+let appWishlistSyncedUid = null;
+let appWishlistSyncInProgress = false;
+
+function appSyncWishlistToAccount() {
+  const user = appAuth.currentUser;
+  if (!user || user.isAnonymous || appWishlistSyncInProgress) return;
+  appProductDb.collection('customers').doc(user.uid).set({
+    wishlist: [...appWishlistProductIds],
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  }, {merge:true}).catch(error => {
+    console.warn('[APP WISHLIST] Could not save to account:', error.message);
+  });
+}
+
+async function appSyncWishlistOnLogin(uid) {
+  if (!uid || appWishlistSyncedUid === uid || appWishlistSyncInProgress) return;
+  appWishlistSyncInProgress = true;
+  try {
+    await appShopLoadProducts();
+    const customerRef = appProductDb.collection('customers').doc(uid);
+    const customerSnapshot = await customerRef.get();
+    const remoteIds = customerSnapshot.exists && Array.isArray(customerSnapshot.data().wishlist)
+      ? customerSnapshot.data().wishlist.map(String).filter(Boolean)
+      : [];
+    const localIds = [...appWishlistProductIds];
+    const mergedIds = [...new Set(remoteIds.concat(localIds))];
+    appWishlistProductIds = new Set(mergedIds);
+    try { localStorage.setItem(appWishlistStorageKey, JSON.stringify(mergedIds)); } catch (error) {}
+    appWishlistSyncedUid = uid;
+    if (mergedIds.length !== remoteIds.length) {
+      await customerRef.set({
+        wishlist: mergedIds,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, {merge:true});
+    }
+    appUpdateWishlistIndicator();
+    appUpdateWishlistCardIndicators();
+    appRenderFavoriteProducts();
+  } catch (error) {
+    console.warn('[APP WISHLIST] Could not sync with account:', error.message);
+  } finally {
+    appWishlistSyncInProgress = false;
+  }
+}
+
+function appClearWishlistOnLogout() {
+  if (!appWishlistSyncedUid) return;
+  appWishlistSyncedUid = null;
+  appWishlistProductIds = new Set();
+  try { localStorage.setItem(appWishlistStorageKey, '[]'); } catch (error) {}
+  appUpdateWishlistIndicator();
+  appUpdateWishlistCardIndicators();
+  appRenderFavoriteProducts();
+}
+
+appAuth.onAuthStateChanged(user => {
+  if (user && !user.isAnonymous) appSyncWishlistOnLogin(user.uid);
+  else appClearWishlistOnLogout();
+});
+
 // Load the shared active product catalogue so each discovered brand can show its own products.
 appShopLoadProducts();
 function appOpenHomeCollection(category, pushHistory = true, browseOptions = {}) {
