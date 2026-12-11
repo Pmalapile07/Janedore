@@ -5,10 +5,6 @@ on:
   push:
     branches:
       - app-design-prototype
-    paths:
-      - 'app-preview/**'
-      - 'tests/e2e/**'
-      - '.github/workflows/app-preview-e2e.yml'
   workflow_dispatch:
 
 jobs:
