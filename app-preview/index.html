@@ -46,6 +46,15 @@
         </div>
       </div>
     </header>
+
+    <section class="app-search-view" id="app-search-view" aria-label="Search" hidden>
+      <header class="app-search-view-header">
+        <button class="app-shop-collection-back app-search-view-back" id="app-search-view-back" type="button" aria-label="Back"><i class="ph-thin ph-caret-left" aria-hidden="true"></i></button>
+        <label class="app-search-view-input-wrap" for="app-search-view-input"><i class="ph-thin ph-magnifying-glass" aria-hidden="true"></i><input id="app-search-view-input" type="search" placeholder="Search products and brands" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="app-search-view-clear" aria-label="Clear search" hidden><i class="ph-thin ph-x" aria-hidden="true"></i></button></label>
+        <button class="app-search-view-scan app-search-qr-trigger" type="button" aria-label="Scan code"><i class="ph-thin ph-barcode" aria-hidden="true"></i></button>
+      </header>
+      <div class="app-search-view-body" id="app-search-view-body" aria-live="polite"><p class="app-search-empty">Your recent searches will appear here.</p></div>
+    </section>
     <main class="app-tab-content" data-view="Home" aria-label="Home">
     <section class="app-category-strip" aria-label="Shop by category">
       <div class="app-category-list">
