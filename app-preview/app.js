@@ -204,10 +204,8 @@ window.addEventListener('scroll', () => {
     } else if (collectionPage && !collectionPage.hidden) {
       memory.screen = 'collection';
       memory.collectionScrollY = window.scrollY;
-      if (appActiveTab === 'Home') {
-        appCollectionMemory.scrollY = window.scrollY;
-        appHomeScreen = 'collection';
-      }
+      appCollectionMemory.scrollY = window.scrollY;
+      if (appActiveTab === 'Home') appHomeScreen = 'collection';
     } else {
       memory.screen = 'tab';
       memory.scrollY = window.scrollY;
@@ -2418,7 +2416,7 @@ function appProductClose() {
     tabMemory.productId = null;
     tabMemory.productReturnToCollection = false;
     tabMemory.productScrollY = 0;
-    tabMemory.collectionScrollY = appCollectionMemory.scrollY || 0;
+    tabMemory.collectionScrollY = Number(tabMemory.collectionScrollY) || Number(appCollectionMemory.scrollY) || 0;
     appTabMemories.set(appActiveTab, tabMemory);
     appPersistScrollMemories();
     appProductView.hidden = true;
@@ -2433,7 +2431,7 @@ function appProductClose() {
     if (header) header.hidden = true;
     if (bottomNav) bottomNav.hidden = false;
     if (location.hash.startsWith('#product/')) history.replaceState(null, '', location.pathname + location.search);
-    appRestoreScrollPosition(appCollectionMemory.scrollY || 0);
+    appRestoreScrollPosition(tabMemory.collectionScrollY);
     return;
   }
   const memory = appTabMemories.get(appActiveTab) || {scrollY:0,productId:null,productScrollY:0};
@@ -3378,9 +3376,11 @@ window.addEventListener('popstate', event => {
   const collectionPage = document.getElementById('app-shop-page');
   if (event.state && event.state.appShopDirectory) { appOpenShopDirectory(event.state.key, false); return; }
   if (collectionPage && !collectionPage.hidden && appCollectionReturn && appCollectionReturn.shopDirectoryKey) {
-    // Also restore the directory when the device/browser Back gesture is used.
+    // Restore the parent directory as a real page transition: hide the
+    // collection surface first, then reveal the exact directory entry.
     const key = appCollectionReturn.shopDirectoryKey;
     appCollectionReturn = null;
+    appShowTabPage('Shop');
     history.replaceState(
       {appShopDirectory:true,key},
       '',
