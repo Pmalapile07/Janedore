@@ -3937,6 +3937,7 @@ const appSearchBody = document.getElementById('app-search-view-body');
 const appSearchRecentKey = 'janedore_recent_searches';
 let appSearchSuggestions = [];
 let appSearchPreviousFocus = null;
+let appSearchPreviousUrl = '';
 function appSearchEscape(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
 function appSearchRecentLoad() { try { const value=JSON.parse(localStorage.getItem(appSearchRecentKey)||'[]'); return Array.isArray(value)?value.filter(x=>x&&x.label):[]; } catch(error) { return []; } }
 function appSearchRecentSave(entry) {
@@ -3977,6 +3978,7 @@ function appOpenSearch() {
   if(!appSearchView||!appSearchInput)return;
   if(!appSearchView.hidden)return;
   appSearchPreviousFocus=document.activeElement;
+  appSearchPreviousUrl=location.pathname+location.search+location.hash;
   appSearchView.hidden=false;document.body.classList.add('app-search-open');
   appSearchInput.value='';const clear=document.getElementById('app-search-view-clear');if(clear)clear.hidden=true;
   appSearchRenderRecent();
@@ -3995,13 +3997,11 @@ function appSearchRememberTyped() {const value=appSearchInput&&appSearchInput.va
 document.addEventListener('click',event=>{
   if(event.target.closest('.app-search-field')||event.target.closest('.app-shop-search-hint')){if(event.target.closest('.app-search-qr-trigger'))return;event.preventDefault();appOpenSearch();return;}
   if(event.target.closest('#app-search-view-back')){appSearchRememberTyped();appCloseSearch();return;}
-  if(event.target.closest('.app-search-view-scan')){appOpenQRScan();return;}
   if(event.target.closest('#app-search-view-clear')){appSearchInput.value='';appSearchInput.focus();appSearchRenderRecent();event.preventDefault();return;}
   if(event.target.closest('#app-search-clear-recent')){try{localStorage.removeItem(appSearchRecentKey);}catch(error){}appSearchRenderRecent();return;}
   const recent=event.target.closest('[data-search-recent]');if(recent){const entry=appSearchRecentLoad()[Number(recent.dataset.searchRecent)];if(entry){appSearchInput.value=entry.label;appSearchRender(entry.label);}return;}
   const suggestion=event.target.closest('[data-search-suggestion]');if(suggestion){const item=appSearchSuggestions[Number(suggestion.dataset.searchSuggestion)];if(item){appSearchInput.value=item.label;appSearchRender(item.label);}return;}
-  const card=event.target.closest('#app-search-view .app-new-in-card[data-product-id]');if(card&&!event.target.closest('.app-new-in-wishlist')){appSearchRememberTyped();appSearchRecentSave({type:'query',label:appSearchInput.value.trim()});appCloseSearch();appOpenProduct(card.dataset.productId);return;}
-  if(event.target.closest('#app-search-view .app-new-in-wishlist')){const card=event.target.closest('.app-new-in-card[data-product-id]');if(card)appToggleWishlistProduct(card.dataset.productId);}
+  const card=event.target.closest('#app-search-view .app-new-in-card[data-product-id]');if(card&&!event.target.closest('.app-new-in-wishlist')){appSearchRememberTyped();if(appSearchInput.value.trim())appSearchRecentSave({type:'query',label:appSearchInput.value.trim()});history.replaceState(null,'',appSearchPreviousUrl||location.pathname+location.search);appCloseSearch(true);appOpenProduct(card.dataset.productId);return;}
 });
 appSearchInput?.addEventListener('input',()=>{const clear=document.getElementById('app-search-view-clear');if(clear)clear.hidden=!appSearchInput.value;appSearchRender(appSearchInput.value);});
 appSearchInput?.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();appSearchRememberTyped();appCloseSearch();}else if(event.key==='Enter'){appSearchRememberTyped();appSearchInput.blur();}});
