@@ -29,12 +29,17 @@ const path = require('node:path');
       timeout: 30000
     });
     await page.locator('.bottom-nav').waitFor({ state: 'visible', timeout: 20000 });
-    await page.locator('.app-header .app-search-field').waitFor({ state: 'visible', timeout: 15000 });
+    const homeSearch = page.locator('header.app-header > .app-search-row > .app-search-field');
+    const searchCount = await homeSearch.count();
+    if (searchCount !== 1) {
+      throw new Error(`Expected exactly one Home search field, found ${searchCount}.`);
+    }
+    await homeSearch.waitFor({ state: 'visible', timeout: 15000 });
     await page.locator('#app-welcome').waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(1000);
 
     // Home -> Search -> QR scanner -> Back to Home.
-    await page.locator('.app-header .app-search-field').click();
+    await homeSearch.click();
     await page.locator('#app-search-view').waitFor({ state: 'visible', timeout: 10000 });
     await page.locator('.app-search-view-scan').click();
     await page.locator('#app-qr-scan-view').waitFor({ state: 'visible', timeout: 10000 });
@@ -69,7 +74,7 @@ const path = require('node:path');
       fullPage: false
     });
 
-    const viewportHeight = 844;
+    const viewportHeight = await page.evaluate(() => window.innerHeight);
     const report = {
       sequence: 'Home -> Search -> QR scanner -> Back to Home -> scroll',
       scrollY,
