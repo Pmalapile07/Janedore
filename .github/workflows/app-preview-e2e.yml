@@ -1,0 +1,54 @@
+name: App preview browser tests
+
+on:
+  push:
+    branches:
+      - app-design-prototype
+    paths:
+      - 'app-preview/**'
+      - 'tests/e2e/**'
+      - '.github/workflows/app-preview-e2e.yml'
+  workflow_dispatch:
+
+jobs:
+  bottom-navigation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out prototype branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install browser test dependencies
+        run: |
+          npm install --prefix /tmp/janedore-e2e playwright http-server
+          npx --yes playwright install --with-deps chromium
+
+      - name: Start local preview server
+        run: |
+          npx --yes http-server . -p 4173 -c-1 > /tmp/janedore-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/app-preview/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/janedore-preview.log
+          exit 1
+
+      - name: Run QR-to-Home bottom navigation test
+        run: node tests/e2e/bottom-nav-after-qr.cjs
+
+      - name: Upload screenshot and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: janedore-bottom-nav-e2e
+          path: |
+            artifacts/
+            /tmp/janedore-preview.log
+          if-no-files-found: warn
