@@ -3488,6 +3488,10 @@ function appAddCurrentProductToBag() {
   }
 }
 window.addEventListener('popstate', event => {
+  // Search is an overlay on the current page. Consume its history entry first
+  // so the first Back closes only Search and never navigates the page underneath.
+  const searchView = document.getElementById('app-search-view');
+  if (searchView && !searchView.hidden) { appCloseSearch(true); return; }
   if (document.getElementById('app-qr-scan-view') && !document.getElementById('app-qr-scan-view').hidden) { appCloseQRScan(true); return; }
   if (appCartView && !appCartView.hidden) { appCartClose(true); return; }
 
