@@ -1807,8 +1807,9 @@ body.app-product-open .app-product-gallery-slide{
   transform:none!important;
 }
 
-/* Keep the cart status dot at the top edge of the tote icon. */
-.bottom-nav .nav-cart-count{top:10px!important}
+/* Keep both status dots at the top edge of their navigation icons. */
+.bottom-nav .nav-cart-count,
+.bottom-nav .nav-wishlist-count{top:10px!important}
 
 
 /* Increase icon thickness by 0.55px, including every bottom-navigation icon. */
