@@ -156,6 +156,10 @@ function appDefaultTabMemory() {
 }
 
 function appSaveCurrentTabMemory() {
+  // Search is a temporary foreground page; never let it overwrite the tab
+  // screen that Search was opened from.
+  const searchView = document.getElementById('app-search-view');
+  if (searchView && !searchView.hidden) return;
   if (!appActiveTab) return;
   const memory = appTabMemories.get(appActiveTab) || appDefaultTabMemory();
   const collectionPage = document.getElementById('app-shop-page');
@@ -198,6 +202,9 @@ window.addEventListener('scroll', () => {
   appScrollSaveQueued = true;
   requestAnimationFrame(() => {
     appScrollSaveQueued = false;
+    // Scrolling Search must not be recorded as the underlying tab's state.
+    const searchView = document.getElementById('app-search-view');
+    if (searchView && !searchView.hidden) return;
     if (appCartView && !appCartView.hidden) return;
     const memory = appTabMemories.get(appActiveTab) || appDefaultTabMemory();
     const collectionPage = document.getElementById('app-shop-page');
