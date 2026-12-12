@@ -573,8 +573,8 @@ fetch('/api/app-homepage', { headers: { Accept: 'application/json' } })
     if (!strip) return;
     // Janedore's homepage category circles follow the intended department hierarchy.
     const categoryOrder = [
-      { name: 'Men', slug: 'men' },
       { name: 'Women', slug: 'women' },
+      { name: 'Men', slug: 'men' },
       { name: 'Kids', slug: 'kids' },
       { name: 'Homeware', slug: 'homeware' },
       { name: 'Brands', slug: 'brands' },
