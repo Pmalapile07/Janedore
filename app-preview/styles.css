@@ -1276,7 +1276,7 @@ body.app-launch-welcome .bottom-nav{display:none!important;visibility:hidden!imp
   height:49px;
 }
 body.app-product-nav-hidden .bottom-nav{
-  transform:translate(-50%,110%)!important;
+  transform:translateY(110%)!important;
   opacity:0!important;
   pointer-events:none!important;
 }
@@ -1839,9 +1839,12 @@ i[class*="ph-"]{
 .bottom-nav{
   position:fixed!important;
   z-index:900!important;
-  left:50%!important;
+  left:0!important;
+  right:0!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
   bottom:0!important;
-  transform:translateX(-50%)!important;
+  transform:none!important;
   width:min(100%,430px)!important;
   height:calc(64px + env(safe-area-inset-bottom,0px))!important;
   padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))!important;
