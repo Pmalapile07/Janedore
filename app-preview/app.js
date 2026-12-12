@@ -571,8 +571,9 @@ fetch('/api/app-homepage', { headers: { Accept: 'application/json' } })
 
     const strip = document.querySelector('.app-category-list');
     if (!strip) return;
-    // Janedore's homepage category circles follow the intended department hierarchy.
+    // All is the default full-home view; departments follow it in order.
     const categoryOrder = [
+      { name: 'All', slug: 'all' },
       { name: 'Women', slug: 'women' },
       { name: 'Men', slug: 'men' },
       { name: 'Kids', slug: 'kids' },
