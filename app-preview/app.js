@@ -4185,8 +4185,8 @@ function appOpenSearch() {
   if(location.hash!=='#search')history.pushState({appSearch:true},'',location.pathname+location.search+'#search');
   window.scrollTo({top:0,behavior:'instant'});
   appShopLoadProducts().then(()=>{if(!appSearchInput.value.trim())appSearchRenderRecent();else appSearchRender(appSearchInput.value);});
-  // Focus synchronously in the original tap event so iOS opens the keyboard immediately.
-  appSearchInput.focus({preventScroll:true});
+  // Do not auto-focus Search on entry: opening the iOS keyboard resizes the visual viewport
+  // and makes the fixed bottom navigation appear to jump. Focus only after the user taps the field.
 }
 function appCloseSearch(fromHistory=false) {
   if(!appSearchView||appSearchView.hidden)return;
