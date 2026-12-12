@@ -412,16 +412,6 @@ navItems.forEach(button => {
     const tabName = button.dataset.tab;
     const reselectingTab = button.classList.contains('selected');
 
-    // Shop is a landing page, not a scroll-restoring tab: every tap returns
-    // to the top so its search field never reappears over the category pills.
-    if (tabName === 'Shop') {
-      appTabMemories.set('Shop', appDefaultTabMemory());
-      appSelectNavigationTab(tabName, button);
-      appShowTabPage(tabName);
-      appRestoreScrollPosition(0);
-      return;
-    }
-
     if (reselectingTab && tabName !== 'Cart') {
       // Tapping an already-selected tab again returns it to its root screen
       // and clears that tab's remembered subpage and scroll position.
