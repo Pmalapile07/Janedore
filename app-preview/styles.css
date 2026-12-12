@@ -1969,3 +1969,14 @@ body.app-shop-browse-open .app-header-top .app-page-title{position:absolute;left
 .app-search-results-grid .app-new-in-brand,.app-search-results-grid .app-new-in-name,.app-search-results-grid .app-new-in-price{margin-left:12px;margin-right:12px}
 .app-search-empty{padding:28px 4px;color:#777;font:400 12px/1.5 Inter,Arial,sans-serif;text-align:center}
 body.app-search-open{overflow:hidden!important}
+
+/* Cart mirrors Product: the fixed checkout control and bottom navigation fold together. */
+body.app-cart-open .bottom-nav{
+  transition:transform .22s ease,opacity .22s ease;
+}
+body.app-cart-open .app-cart-sticky-checkout{
+  transition:bottom .22s ease;
+}
+body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
+  bottom:0!important;
+}
