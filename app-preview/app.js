@@ -214,6 +214,16 @@ window.addEventListener('scroll', () => {
       memory.screen = 'collection';
       memory.collectionScrollY = window.scrollY;
       appCollectionMemory.scrollY = window.scrollY;
+      if (memory.collectionState) {
+        memory.collectionState.category = appHomeSelectedCategory;
+        memory.collectionState.activeCategory = appShopPillActiveCategory;
+        memory.collectionState.gender = appShopBrowseGender;
+        memory.collectionState.title = appShopCollectionTitleOverride;
+        memory.collectionState.sortMode = appShopSortMode;
+        memory.collectionState.subcategoryFilter = appShopSubcategoryFilter;
+        memory.collectionState.brandFilter = appShopBrandFilter;
+        memory.collectionState.refineFilters = {...appShopRefineFilters};
+      }
       if (appActiveTab === 'Home') appHomeScreen = 'collection';
     } else {
       memory.screen = 'tab';
@@ -345,9 +355,14 @@ function appShowTabPage(tabName) {
     // A Shop tab can be several levels deep: directory → collection → product.
     // Restore the last child screen instead of always exposing the landing grid.
     if (memory.screen === 'product' && memory.productId) {
+      const returnToCollection = !!memory.productReturnToCollection;
+      const productScrollY = memory.productScrollY || 0;
       appOpenProduct(String(memory.productId), false).then(() => {
-        appProductReturnToCollection = !!memory.productReturnToCollection;
-        appRestoreScrollPosition(memory.productScrollY || 0);
+        appProductReturnToCollection = returnToCollection;
+        const restoredMemory = appTabMemories.get('Shop') || memory;
+        restoredMemory.productReturnToCollection = returnToCollection;
+        appTabMemories.set('Shop', restoredMemory);
+        appRestoreScrollPosition(productScrollY);
       });
       return;
     }
