@@ -333,14 +333,43 @@ function appShowTabPage(tabName) {
     const showBrowse = memory.screen === 'browse-directory';
     document.body.classList.toggle('app-shop-brands-open', showBrands);
     document.body.classList.toggle('app-shop-browse-open', showBrowse);
-    appShopDirectoryKey = showBrowse ? (memory.directoryKey || appShopDirectoryKey || '') : '';
-    if (shopGrid) shopGrid.hidden = showBrands || showBrowse;
+    appShopDirectoryKey = showBrowse ? (memory.directoryKey || '') : '';
+    if (shopGrid) shopGrid.hidden = showBrands || showBrowse || memory.screen === 'collection' || memory.screen === 'product';
     if (shopBrandsDirectory) shopBrandsDirectory.hidden = !showBrands;
     if (shopBrowseDirectory) {
       shopBrowseDirectory.hidden = !showBrowse;
       if (showBrowse && appShopDirectoryKey) shopBrowseDirectory.innerHTML = appBuildShopBrowseDirectoryHTML(appShopDirectoryKey);
     }
     appUpdateHeaderTitle('Shop');
+
+    // A Shop tab can be several levels deep: directory → collection → product.
+    // Restore the last child screen instead of always exposing the landing grid.
+    if (memory.screen === 'product' && memory.productId) {
+      appOpenProduct(String(memory.productId), false).then(() => {
+        appProductReturnToCollection = !!memory.productReturnToCollection;
+        appRestoreScrollPosition(memory.productScrollY || 0);
+      });
+      return;
+    }
+    if (memory.screen === 'collection') {
+      const state = memory.collectionState || {};
+      if (shopBrowseDirectory) shopBrowseDirectory.hidden = true;
+      document.body.classList.remove('app-shop-browse-open','app-shop-brands-open');
+      appOpenHomeCollection(state.category || 'all', false, {
+        gender:state.gender || 'all',
+        sortMode:state.sortMode || 'featured',
+        collectionTitle:state.title || ''
+      });
+      appShopRestorePillState(state.category || 'all', state.activeCategory || state.category || 'all', false);
+      appShopSubcategoryFilter = state.subcategoryFilter || appShopSubcategoryFilter;
+      appShopBrandFilter = state.brandFilter || appShopBrandFilter;
+      appShopSortMode = state.sortMode || appShopSortMode;
+      if (state.refineFilters) appShopRefineFilters = {...state.refineFilters};
+      if (state.returnPage) appCollectionReturn = {...state.returnPage};
+      appShopRenderProducts();
+      appRestoreScrollPosition(memory.collectionScrollY || 0);
+      return;
+    }
     appRestoreScrollPosition(memory.scrollY || 0);
     return;
   }
@@ -1889,6 +1918,17 @@ function appOpenHomeCollection(category, pushHistory = true, browseOptions = {})
   const tabMemory = appTabMemories.get(appActiveTab) || appDefaultTabMemory();
   tabMemory.screen = 'collection';
   tabMemory.collectionScrollY = 0;
+  tabMemory.collectionState = {
+    category:appHomeSelectedCategory,
+    activeCategory:appShopPillActiveCategory,
+    gender:appShopBrowseGender,
+    title:appShopCollectionTitleOverride,
+    sortMode:appShopSortMode,
+    subcategoryFilter:appShopSubcategoryFilter,
+    brandFilter:appShopBrandFilter,
+    refineFilters:{...appShopRefineFilters},
+    returnPage:appCollectionReturn ? {...appCollectionReturn} : null
+  };
   appTabMemories.set(appActiveTab,tabMemory);
   appPersistScrollMemories();
   if (pushHistory) {
