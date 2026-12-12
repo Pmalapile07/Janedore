@@ -571,14 +571,10 @@ fetch('/api/app-homepage', { headers: { Accept: 'application/json' } })
 
     const strip = document.querySelector('.app-category-list');
     if (!strip) return;
-    // Keep the homepage circles focused on Janedore's top-level shopping
-    // categories. All is the default homepage state, not a category; Women
-    // and Men belong inside department browsing rather than this top-level row.
+    // Janedore's homepage category circles follow the intended department hierarchy.
     const categoryOrder = [
-      { name: 'Clothing', slug: 'clothing' },
-      { name: 'Accessories', slug: 'accessories' },
-      { name: 'Beauty', slug: 'beauty' },
-      { name: 'Fragrance', slug: 'fragrance' },
+      { name: 'Men', slug: 'men' },
+      { name: 'Women', slug: 'women' },
       { name: 'Kids', slug: 'kids' },
       { name: 'Homeware', slug: 'homeware' },
       { name: 'Brands', slug: 'brands' },
