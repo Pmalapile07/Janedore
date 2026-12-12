@@ -357,6 +357,18 @@ function appShowTabPage(tabName) {
     if (memory.screen === 'product' && memory.productId) {
       const returnToCollection = !!memory.productReturnToCollection;
       const productScrollY = memory.productScrollY || 0;
+      const state = memory.collectionState || {};
+      if (returnToCollection) {
+        appHomeSelectedCategory = state.category || 'all';
+        appShopPillActiveCategory = state.activeCategory || appHomeSelectedCategory;
+        appShopBrowseGender = state.gender || 'all';
+        appShopCollectionTitleOverride = state.title || '';
+        appShopSortMode = state.sortMode || 'featured';
+        appShopSubcategoryFilter = state.subcategoryFilter || 'all';
+        appShopBrandFilter = state.brandFilter || 'all';
+        if (state.refineFilters) appShopRefineFilters = {...state.refineFilters};
+        if (state.returnPage) appCollectionReturn = {...state.returnPage};
+      }
       appOpenProduct(String(memory.productId), false).then(() => {
         appProductReturnToCollection = returnToCollection;
         const restoredMemory = appTabMemories.get('Shop') || memory;
