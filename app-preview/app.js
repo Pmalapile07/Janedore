@@ -159,26 +159,28 @@ function appSaveCurrentTabMemory() {
   if (!appActiveTab) return;
   const memory = appTabMemories.get(appActiveTab) || appDefaultTabMemory();
   const collectionPage = document.getElementById('app-shop-page');
-  if (appActiveTab === 'Shop' && document.body.classList.contains('app-shop-brands-open')) {
-    memory.screen = 'brands';
-    memory.scrollY = window.scrollY;
-  } else if (appActiveTab === 'Shop' && document.body.classList.contains('app-shop-browse-open')) {
-    memory.screen = 'browse-directory';
-    memory.scrollY = window.scrollY;
-  } else if (collectionPage && !collectionPage.hidden && (!appProductView || appProductView.hidden)) {
-    memory.screen = 'collection';
-    memory.collectionScrollY = window.scrollY;
-    if (appActiveTab === 'Home') {
-      appCollectionMemory.scrollY = window.scrollY;
-      appHomeScreen = 'collection';
-    }
-  } else if (appProductView && !appProductView.hidden) {
+  if (appProductView && !appProductView.hidden) {
+    // Product is the foreground screen even if its parent Shop directory's
+    // CSS state is still present behind it.
     memory.screen = 'product';
     memory.productId = appCurrentProduct && appCurrentProduct.id
       ? String(appCurrentProduct.id)
       : (appRenderedProductId || memory.productId || null);
     memory.productScrollY = window.scrollY;
     memory.productReturnToCollection = !!appProductReturnToCollection;
+  } else if (collectionPage && !collectionPage.hidden) {
+    memory.screen = 'collection';
+    memory.collectionScrollY = window.scrollY;
+    if (appActiveTab === 'Home') {
+      appCollectionMemory.scrollY = window.scrollY;
+      appHomeScreen = 'collection';
+    }
+  } else if (appActiveTab === 'Shop' && document.body.classList.contains('app-shop-brands-open')) {
+    memory.screen = 'brands';
+    memory.scrollY = window.scrollY;
+  } else if (appActiveTab === 'Shop' && document.body.classList.contains('app-shop-browse-open')) {
+    memory.screen = 'browse-directory';
+    memory.scrollY = window.scrollY;
   } else {
     memory.screen = 'tab';
     memory.scrollY = window.scrollY;
@@ -199,13 +201,7 @@ window.addEventListener('scroll', () => {
     if (appCartView && !appCartView.hidden) return;
     const memory = appTabMemories.get(appActiveTab) || appDefaultTabMemory();
     const collectionPage = document.getElementById('app-shop-page');
-    if (appActiveTab === 'Shop' && document.body.classList.contains('app-shop-brands-open')) {
-      memory.screen = 'brands';
-      memory.scrollY = window.scrollY;
-    } else if (appActiveTab === 'Shop' && document.body.classList.contains('app-shop-browse-open')) {
-      memory.screen = 'browse-directory';
-      memory.scrollY = window.scrollY;
-    } else if (appProductView && !appProductView.hidden) {
+    if (appProductView && !appProductView.hidden) {
       memory.screen = 'product';
       memory.productId = appCurrentProduct && appCurrentProduct.id ? String(appCurrentProduct.id) : (appRenderedProductId || memory.productId || null);
       memory.productScrollY = window.scrollY;
@@ -225,6 +221,12 @@ window.addEventListener('scroll', () => {
         memory.collectionState.refineFilters = {...appShopRefineFilters};
       }
       if (appActiveTab === 'Home') appHomeScreen = 'collection';
+    } else if (appActiveTab === 'Shop' && document.body.classList.contains('app-shop-brands-open')) {
+      memory.screen = 'brands';
+      memory.scrollY = window.scrollY;
+    } else if (appActiveTab === 'Shop' && document.body.classList.contains('app-shop-browse-open')) {
+      memory.screen = 'browse-directory';
+      memory.scrollY = window.scrollY;
     } else {
       memory.screen = 'tab';
       memory.scrollY = window.scrollY;
@@ -1925,6 +1927,9 @@ function appOpenHomeCollection(category, pushHistory = true, browseOptions = {})
   const shopDirectoryReturnKey = appActiveTab === 'Shop' && document.body.classList.contains('app-shop-browse-open')
     ? appShopDirectoryKey
     : '';
+  // The directory is now the parent of the collection, not the foreground
+  // page. Keep its key in appCollectionReturn and clear its visible-state flag.
+  document.body.classList.remove('app-shop-browse-open','app-shop-brands-open');
   appSaveCurrentTabMemory();
   const sourceMemory = appTabMemories.get(appActiveTab) || appDefaultTabMemory();
   appCollectionReturn = {
