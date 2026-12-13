@@ -47,6 +47,10 @@
           <button class="app-search-qr-trigger" type="button" aria-label="Scan code"><i class="ph-thin ph-barcode" aria-hidden="true"></i></button>
         </div>
       </div>
+      <div class="app-favorites-tabs-row" id="app-favorites-tabs" role="group" aria-label="Favorites sections">
+        <button type="button" class="app-favorites-tab is-selected" data-favorites-section="products" aria-pressed="true">Products</button>
+        <button type="button" class="app-favorites-tab" data-favorites-section="brands" aria-pressed="false">Brands</button>
+      </div>
     </header>
 
     <main class="app-tab-content" data-view="Home" aria-label="Home">
@@ -312,9 +316,13 @@
       </section>
     </main>
     <main class="app-tab-content app-favorites-page" data-view="Wishlist" aria-label="Favorites" hidden>
-      <div class="app-new-in-heading"><h2>Favorites</h2></div>
-      <p class="app-favorites-signin-note" id="app-favorites-signin-note"> <a href="/login?returnTo=%2Fapp-preview%2F">Sign in</a> to keep your favorites saved to your account and access them on any device.</p>
-      <div class="app-favorites-products" id="app-favorite-products"><p class="app-new-in-empty">Your favorites are loading...</p></div>
+      <p class="app-favorites-signin-note" id="app-favorites-signin-note" hidden><a href="/login?returnTo=%2Fapp-preview%2F">Sign in</a> to keep your favorites saved to your account and access them on any device.</p>
+      <section id="app-favorites-products-panel" aria-label="Favorite products">
+        <div class="app-favorites-products" id="app-favorite-products"><p class="app-new-in-empty">Your favorites are loading...</p></div>
+      </section>
+      <section id="app-favorites-brands-panel" aria-label="Favorite brands" hidden>
+        <div class="app-discover-brand-list app-shop-category-grid" id="app-favorite-brands"><p class="app-new-in-empty">Your favorite brands will appear here.</p></div>
+      </section>
     </main>
     <main class="app-tab-content app-account-page" data-view="Account" aria-label="Account" hidden>
       <section class="app-account-guest" id="app-account-guest">
