@@ -1158,11 +1158,6 @@ function appRenderFavoriteBrands() {
   const favorites = appReadBrandStorage(appBrandFavoritesKey);
   target.innerHTML = favorites.map(appBrandRowHTML).join('');
 }
-document.addEventListener('click', event => {
-  if (!event.target.closest('#app-favorites-shop')) return;
-  const homeButton = navItems.find(item => item.dataset.tab === 'Home');
-  if (homeButton) homeButton.click();
-});
 function appRecordRecentlyViewedBrand(brand) {
   if (!brand) return;
   const slug = appBrandSlug(brand);
