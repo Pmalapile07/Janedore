@@ -1125,7 +1125,7 @@ function appRenderFavoriteBrands() {
   const target = document.getElementById('app-favorite-brands');
   if (!target) return;
   const favorites = appReadBrandStorage(appBrandFavoritesKey);
-  target.innerHTML = favorites.length ? favorites.map(appBrandRowHTML).join('') : '<div class="app-favorites-empty"><h2>Your favorites are empty.</h2><p>Looking for brands and products you previously saved? Sign in to pick up where you left off.</p><a class="app-favorites-signin-button" href="/login?returnTo=%2Fapp-preview%2F">Sign in</a></div>';
+  target.innerHTML = favorites.length ? favorites.map(appBrandRowHTML).join('') : '<div class="app-favorites-empty"><h2>Your favorites are empty.</h2><p>Looking for brands and products you previously saved? Sign in to pick up where you left off.</p><a class="app-favorites-signin-button" href="/login?returnTo=%2Fapp-preview%2F">Log in</a></div>';
 }
 function appRecordRecentlyViewedBrand(brand) {
   if (!brand) return;
@@ -1249,7 +1249,7 @@ function appRenderFavoriteProducts() {
     .map(id => appProductCache.get(String(id)) || appShopProducts.find(item => String(item.id) === String(id)))
     .filter(Boolean);
   if (!products.length) {
-    target.innerHTML = '<div class="app-favorites-empty"><h2>Your favorites are empty.</h2><p>Looking for brands and products you previously saved? Sign in to pick up where you left off.</p><a class="app-favorites-signin-button" href="/login?returnTo=%2Fapp-preview%2F">Sign in</a></div>';
+    target.innerHTML = '<div class="app-favorites-empty"><h2>Your favorites are empty.</h2><p>Looking for brands and products you previously saved? Sign in to pick up where you left off.</p><a class="app-favorites-signin-button" href="/login?returnTo=%2Fapp-preview%2F">Log in</a></div>';
     appUpdateWishlistCardIndicators(target);
     return;
   }
