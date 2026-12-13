@@ -2045,3 +2045,6 @@ body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
 /* Keep the quantity control in its existing spot, spanning the available product-info width. */
 .app-cart-item-quantity-wrap{width:100%;min-width:0;box-sizing:border-box}
 .app-cart-item-controls{width:100%;min-width:0;box-sizing:border-box}
+
+/* The cart uses the same Phosphor Tote Simple SVG as the main website. */
+.bottom-nav .nav-item > .nav-cart-svg-icon path{stroke:none!important;stroke-width:0!important;paint-order:normal!important}
