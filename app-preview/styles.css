@@ -2075,9 +2075,9 @@ body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
 .app-category-list .app-category:focus-visible{outline:2px solid #111;outline-offset:2px}
 
 
-/* Center the homepage category pills in the space between the search field and hero. */
-.app-category-strip{padding:20px 0 28px;box-sizing:border-box}
-.app-category-list{align-items:center}
+/* Keep equal vertical spacing around the homepage category pills. The top gap starts after the full search-row container. */
+.app-category-strip{padding:20px 0 20px;box-sizing:border-box}
+.app-category-list{align-items:center;padding-right:12px!important}
 
 
 /* Favorites: vertically stacked Products and Brands sections, like homepage editorial rails. */
