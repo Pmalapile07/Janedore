@@ -2092,7 +2092,7 @@ body.app-favorites-active .app-favorites-tabs-row{display:flex}
   min-height:0;
   width:100%;
   box-sizing:border-box;
-  padding-top:0;
+  padding:0 16px;
 }
 .app-favorites-empty{
   display:flex;
@@ -2103,9 +2103,9 @@ body.app-favorites-active .app-favorites-tabs-row{display:flex}
   justify-content:center;
   gap:16px;
   margin:0;
-  padding:24px 16px;
+  padding:24px 0;
   text-align:left;
 }
 .app-favorites-empty h2{margin:0;color:#111;font:500 17px/1.3 Inter,Arial,sans-serif;text-align:left}
 .app-favorites-empty p{max-width:none;margin:0;color:#555;font:400 13px/1.5 Inter,Arial,sans-serif;text-align:left}
-.app-favorites-empty .app-favorites-signin-button{display:flex;align-items:center;justify-content:center;align-self:stretch;width:100%;min-width:0;height:46px;box-sizing:border-box;padding:0 20px;border:1px solid #111;border-radius:0;background:#fff;color:#111;text-decoration:none;font:500 12px Inter,Arial,sans-serif;text-transform:none;cursor:pointer}
+.app-favorites-empty .app-favorites-signin-button{display:flex;align-items:center;justify-content:center;align-self:stretch;width:100%;min-width:0;height:46px;box-sizing:border-box;padding:0 20px;border:1px solid #111;border-radius:0;background:#fff;color:#111;text-decoration:none;font:500 13px Inter,Arial,sans-serif;text-transform:none;cursor:pointer}
