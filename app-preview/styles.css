@@ -2048,3 +2048,12 @@ body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
 
 /* The cart uses the same Phosphor Tote Simple SVG as the main website. */
 .bottom-nav .nav-item > .nav-cart-svg-icon path{stroke:none!important;stroke-width:0!important;paint-order:normal!important}
+
+
+/* Homepage category navigation now matches the Shop collection pill system. */
+.app-category-strip{padding:10px 0 14px!important;overflow:hidden}
+.app-category-list{display:flex;align-items:center!important;gap:8px!important;padding:0 12px!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.app-category-list::-webkit-scrollbar{display:none}
+.app-category-list .app-category{flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:35px!important;height:35px!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:0!important;padding:0 13px!important;border:0!important;border-radius:999px!important;background:#F4F4F4!important;color:#111!important;font:500 11px Inter,Arial,sans-serif!important;line-height:1!important;white-space:nowrap!important;text-transform:none!important;letter-spacing:normal!important}
+.app-category-list .app-category.is-selected{background:#111!important;color:#fff!important}
+.app-category-list .app-category:focus-visible{outline:2px solid #111;outline-offset:2px}
