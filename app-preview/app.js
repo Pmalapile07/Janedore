@@ -1312,6 +1312,33 @@ let appShopPillActiveCategory = 'all';
 
 // Product cards show the product name without a repeated category/type suffix.
 // The stored product name remains unchanged; this only affects the card label.
+function appHomepageProductCardHTML(product, extraClass = '') {
+  const id = String(product && product.id || '');
+  const name = appDisplayProductCardName(product);
+  const regularPrice = Number(product && product.price) || 0;
+  const salePrice = product && product.salePrice == null || product && product.salePrice === '' ? NaN : Number(product.salePrice);
+  const sale = Number.isFinite(salePrice) && salePrice > 0 && salePrice < regularPrice;
+  const stock = Number(product && product.stock);
+  const badge = stock <= 0
+    ? 'Sold out'
+    : (String(product && product.badge || '').trim().toLowerCase() === 'pre-order'
+      ? 'Pre-order'
+      : sale
+        ? 'Sale'
+        : (product && product.badge && !['new','sale','sold out','sold','free delivery'].includes(String(product.badge).toLowerCase())
+          ? String(product.badge).trim()
+          : 'New'));
+  const price = sale
+    ? '<span class="app-new-in-sale-price">R' + appProductEscape(appFormatPriceAmount(salePrice)) + '</span><span class="app-new-in-old-price">R' + appProductEscape(appFormatPriceAmount(regularPrice)) + '</span><span class="app-discount-percentage">' + appDiscountPercentage(regularPrice, salePrice) + '</span>'
+    : '<span>R' + appProductEscape(appFormatPriceAmount(regularPrice)) + '</span>';
+  const image = product && product.imageUrl && /^https:\/\//i.test(product.imageUrl) ? product.imageUrl : '';
+  return '<article class="app-new-in-card' + (extraClass ? ' ' + extraClass : '') + (stock <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + appProductEscape(id) + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(name) + '">' +
+    '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
+    '<div class="app-new-in-brand">' + appProductEscape(appFormatBrandName(product && (product.brand || product.vendorName) || '')) + '</div>' +
+    '<div class="app-new-in-name">' + appProductEscape(name) + '</div>' +
+    '<div class="app-new-in-price">' + price + '</div></article>';
+}
+
 function appDisplayProductCardName(product) {
   const name = String(product && (product.name || product.title) || 'Product').trim();
   const slug = String(product && product.category || '').trim().toLowerCase();
@@ -2860,31 +2887,7 @@ async function appOpenProduct(productId, pushHistory = true) {
   const suggestedSection = document.getElementById('app-product-related');
   const suggestedTrack = document.getElementById('app-product-related-track');
   if (suggested.length) {
-    suggestedTrack.innerHTML = suggested.map(item => {
-      const regularPrice = Number(item.price) || 0;
-      const salePrice = item.salePrice == null || item.salePrice === '' ? NaN : Number(item.salePrice);
-      const sale = Number.isFinite(salePrice) && salePrice > 0 && salePrice < regularPrice;
-      const stock = Number(item.stock);
-      const badge = stock <= 0
-        ? 'Sold out'
-        : (String(item.badge || '').trim().toLowerCase() === 'pre-order'
-          ? 'Pre-order'
-          : sale
-            ? 'Sale'
-            : (item.badge && !['new','sale','sold out','sold','free delivery'].includes(String(item.badge).toLowerCase())
-              ? String(item.badge).trim()
-              : 'New'));
-      const price = sale
-        ? '<span class="app-new-in-sale-price">R' + appProductEscape(appFormatPriceAmount(salePrice)) + '</span><span class="app-new-in-old-price">R' + appProductEscape(appFormatPriceAmount(regularPrice)) + '</span><span class="app-discount-percentage">' + appDiscountPercentage(regularPrice, salePrice) + '</span>'
-        : '<span>R' + appProductEscape(appFormatPriceAmount(regularPrice)) + '</span>';
-      const image = appProductImages(item)[0] || item.imageUrl || '';
-      return '<article class="app-new-in-card' + (stock <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + appProductEscape(item.id) + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(item.name || item.title || 'Product') + '">' +
-        '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(item.name || item.title || 'Product') + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
-        '<div class="app-new-in-brand">' + appProductEscape(appFormatBrandName(item.brand || item.vendorName || '')) + '</div>' +
-        '<div class="app-new-in-name">' + appProductEscape(item.name || item.title || 'Product') + '</div>' +
-        '<div class="app-new-in-price">' + price + '</div>' +
-      '</article>';
-    }).join('');
+    suggestedTrack.innerHTML = suggested.map(item => appHomepageProductCardHTML(item)).join('');
     suggestedSection.hidden = false;
 
   } else {
@@ -2908,23 +2911,9 @@ async function appOpenProduct(productId, pushHistory = true) {
       [shuffledFrequentlyBought[i], shuffledFrequentlyBought[j]] = [shuffledFrequentlyBought[j], shuffledFrequentlyBought[i]];
     }
     const frequentlyBought = shuffledFrequentlyBought.slice(0, 4);
-    frequentlyBoughtTrack.innerHTML = frequentlyBought.map(item => {
-      const regularPrice = Number(item.price) || 0;
-      const salePrice = item.salePrice == null || item.salePrice === '' ? NaN : Number(item.salePrice);
-      const sale = Number.isFinite(salePrice) && salePrice > 0 && salePrice < regularPrice;
-      const stock = Number(item.stock);
-      const badge = sale ? 'Sale' : (String(item.badge || '').trim().toLowerCase() === 'pre-order' ? 'Pre-order' : '');
-      const price = sale
-        ? '<span class="app-new-in-sale-price">R' + appProductEscape(appFormatPriceAmount(salePrice)) + '</span><span class="app-new-in-old-price">R' + appProductEscape(appFormatPriceAmount(regularPrice)) + '</span><span class="app-discount-percentage">' + appDiscountPercentage(regularPrice, salePrice) + '</span>'
-        : '<span>R' + appProductEscape(appFormatPriceAmount(regularPrice)) + '</span>';
-      const image = appProductImages(item)[0] || item.imageUrl || '';
-      const name = item.name || item.title || 'Product';
-      return '<article class="app-new-in-card app-product-frequently-bought-card' + (stock <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + appProductEscape(item.id) + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(name) + '">' +
-        '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
-        '<div class="app-new-in-brand">' + appProductEscape(appFormatBrandName(item.brand || item.vendorName || '')) + '</div>' +
-        '<div class="app-new-in-name">' + appProductEscape(name) + '</div>' +
-        '<div class="app-new-in-price">' + price + '</div></article>';
-    }).join('');
+    frequentlyBoughtTrack.innerHTML = frequentlyBought.map(item =>
+      appHomepageProductCardHTML(item, 'app-product-frequently-bought-card')
+    ).join('');
     if (frequentlyBoughtSection) frequentlyBoughtSection.hidden = frequentlyBought.length === 0;
     appUpdateWishlistCardIndicators(frequentlyBoughtTrack);
   }
@@ -3279,28 +3268,7 @@ function appCartRenderRecentlyViewed(renderVersion) {
       return;
     }
     const cardsHTML = visible.map(function(product) {
-      const regularPrice = Number(product.price) || 0;
-      const salePrice = product.salePrice == null || product.salePrice === '' ? NaN : Number(product.salePrice);
-      const sale = Number.isFinite(salePrice) && salePrice > 0 && salePrice < regularPrice;
-      const badge = Number(product.stock) <= 0
-        ? 'Sold out'
-        : (String(product.badge || '').trim().toLowerCase() === 'pre-order'
-          ? 'Pre-order'
-          : sale
-            ? 'Sale'
-            : (product.badge && !['new','sale','sold out','sold','free delivery'].includes(String(product.badge).toLowerCase())
-              ? String(product.badge).trim()
-              : 'New'));
-      const price = sale
-        ? '<span class="app-new-in-sale-price">R' + appFormatPriceAmount(salePrice) + '</span><span class="app-new-in-old-price">R' + appFormatPriceAmount(regularPrice) + '</span><span class="app-discount-percentage">' + appDiscountPercentage(regularPrice, salePrice) + '</span>'
-        : '<span>R' + appFormatPriceAmount(regularPrice) + '</span>';
-      const image = appProductImages(product)[0] || product.imageUrl || '';
-      return '<article class="app-new-in-card' + (Number(product.stock) <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + appProductEscape(product.id || '') + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(product.name || product.title || 'Product') + '">' +
-        '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(product.name || product.title || 'Product') + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
-        '<div class="app-new-in-brand">' + appProductEscape(appFormatBrandName(product.brand || '')) + '</div>' +
-        '<div class="app-new-in-name">' + appProductEscape(product.name || product.title || 'Product') + '</div>' +
-        '<div class="app-new-in-price">' + price + '</div>' +
-      '</article>';
+      return appHomepageProductCardHTML(product);
     }).join('');
     // Cached products are painted immediately, then refreshed from Firestore.
     // Do not replace the slider DOM when the refreshed cards are identical:
@@ -4139,12 +4107,7 @@ function appSearchRenderRecent() {
   appSearchBody.innerHTML='<div class="app-search-section-head"><span class="app-search-section-title">Recent searches</span><button type="button" class="app-search-clear-recent" id="app-search-clear-recent">Clear</button></div><div class="app-search-recent-list">'+recent.map((entry,index)=>'<button type="button" class="app-search-recent-row" data-search-recent="'+index+'"><i class="ph-thin ph-clock-counter-clockwise" aria-hidden="true"></i><span>'+appSearchEscape(entry.label)+'</span><i class="ph-thin ph-arrow-up-left" aria-hidden="true"></i></button>').join('')+'</div>';
 }
 function appSearchProductCard(product) {
-  const id=String(product.id||''),name=product.name||product.title||'Product';
-  const regular=Number(product.price)||0,salePrice=Number(product.salePrice),sale=Number.isFinite(salePrice)&&salePrice>0&&salePrice<regular;
-  const badge=Number(product.stock)<=0?'Sold out':(sale?'Sale':'');
-  const image=appProductImages(product)[0]||product.imageUrl||'';
-  const price=sale?'<span class="app-new-in-sale-price">R'+appFormatPriceAmount(salePrice)+'</span><span class="app-new-in-old-price">R'+appFormatPriceAmount(regular)+'</span>':'<span>R'+appFormatPriceAmount(regular)+'</span>';
-  return '<article class="app-new-in-card'+(Number(product.stock)<=0?' is-sold-out':'')+'" data-product-id="'+appSearchEscape(id)+'" role="button" tabindex="0" aria-label="View '+appSearchEscape(name)+'"><div class="app-new-in-image">'+(badge?'<span class="app-new-in-badge'+(badge==='Sale'?' is-sale':'')+'">'+badge+'</span>':'')+(image?'<img src="'+appSearchEscape(image)+'" alt="'+appSearchEscape(name)+'" loading="lazy">':'')+'<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div><div class="app-new-in-brand">'+appSearchEscape(appFormatBrandName(product.brand||product.vendorName||''))+'</div><div class="app-new-in-name">'+appSearchEscape(appDisplayProductCardName(product))+'</div><div class="app-new-in-price">'+price+'</div></article>';
+  return appHomepageProductCardHTML(product);
 }
 function appSearchRender(value) {
   if(!appSearchBody)return;
