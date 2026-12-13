@@ -2065,3 +2065,15 @@ body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
 /* Center the homepage category pills in the space between the search field and hero. */
 .app-category-strip{padding:20px 0 28px;box-sizing:border-box}
 .app-category-list{align-items:center}
+
+
+/* Favorites uses the standard page title and replaces search with two matching section pills. */
+.app-favorites-tabs-row{display:none;gap:8px;padding:0 12px 8px}
+body.app-favorites-active .app-header .app-search-row{display:none}
+body.app-favorites-active .app-favorites-tabs-row{display:flex}
+.app-favorites-tab{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:42.5px;padding:0 16px;border:0;border-radius:24px;background:#f3f3f3;color:#888;font:500 12px Inter,Arial,sans-serif;cursor:pointer}
+.app-favorites-tab.is-selected{background:#111;color:#fff}
+.app-favorites-page{padding:0 0 132px}
+.app-favorites-page [hidden]{display:none!important}
+.app-favorites-page .app-favorites-products{padding-top:16px}
+.app-favorites-page #app-favorite-brands{padding-top:16px}
