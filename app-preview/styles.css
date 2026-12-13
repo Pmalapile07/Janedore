@@ -2116,3 +2116,7 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 .bottom-nav .nav-item > .home-mark{width:19.5px!important;height:19.5px!important}
 .bottom-nav .nav-item > .nav-svg-icon{width:22.5px!important;height:22.5px!important;flex:0 0 22.5px!important}
 .bottom-nav .nav-item > .nav-cart-svg-icon{width:22px!important;height:22px!important;flex:0 0 22px!important}
+
+
+/* Keep the tote optically consistent with the other bottom-nav SVG icons. */
+.bottom-nav .nav-item > .nav-cart-svg-icon{width:22.5px!important;height:22.5px!important;flex:0 0 22.5px!important;transform:none!important}
