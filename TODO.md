@@ -88,6 +88,17 @@ The previous Bob Go checkout investigation is complete. The customer confirmed t
 - **Open instead of Get:** once the app is built, make janedore.co.za links open the app when it's installed (Universal Links on iPhone, App Links on Android). On Android, Chrome can then tell the site the app is installed (related_applications in a web manifest, plus assetlinks.json), so the bar above the header says Open. iPhones never tell a website which apps are installed, so there the bar keeps Get, and the App Store shows Open for people who already have it.
 
 ## Admin
+
+### Product synchronisation (planned — not connected yet)
+- [ ] Add **Admin → Products → Product sync** as the home for brand store integrations.
+- [ ] Shopify-first connection using OAuth; each brand authorises its own store.
+- [ ] Import products and variants into Janedore's catalogue; keep Janedore product/variant IDs separate from external Shopify IDs.
+- [ ] Require Janedore product approval before imported products become visible in the storefront.
+- [ ] Synchronise product details, prices and variant-level inventory using Shopify webhooks, with scheduled reconciliation for missed events.
+- [ ] Show each brand's connection status, last successful sync, imported/approved/pending product counts and sync errors.
+- [ ] Later: send Janedore orders into the correct brand Shopify store and receive fulfilment/tracking updates; design this with multi-brand checkout, stock reservation, cancellations and refunds in mind.
+- [ ] Support non-Shopify brands through Janedore-managed catalogue/inventory, then add other platform connectors (e.g. WooCommerce) without making Shopify IDs the core data model.
+- [ ] Keep the vendor experience low-maintenance: no duplicate routine product or inventory entry where a supported integration is connected.
 - **Product ⋯ > Show preview:** open the product's page inside the website editor (admin > Online Store), the way Shopify's Show preview does.
 
 ## Customer account and address validation
