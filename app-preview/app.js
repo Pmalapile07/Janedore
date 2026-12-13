@@ -591,28 +591,12 @@ fetch('/api/app-homepage', { headers: { Accept: 'application/json' } })
 
     strip.replaceChildren();
     categories.forEach(category => {
-      const item = document.createElement('div');
-      item.className = 'app-category' + (category.slug === 'all' ? ' is-selected' : '');
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'app-category app-shop-category-pill' + (category.slug === 'all' ? ' is-selected' : '');
       item.dataset.category = category.slug;
-      item.setAttribute('role', 'button');
       item.setAttribute('aria-pressed', String(category.slug === 'all'));
-
-      const circle = document.createElement('span');
-      circle.className = 'app-category-circle';
-      circle.setAttribute('aria-hidden', 'true');
-      if (category.slug === 'sale') {
-        circle.classList.add('is-sale');
-      } else if (category.slug === 'brands') {
-        circle.classList.add('is-brands');
-      }
-      if (category.slug !== 'brands' && category.imageUrl && /^https:\/\//i.test(category.imageUrl)) {
-        circle.style.backgroundImage = 'url("' + category.imageUrl.replace(/"/g, '') + '")';
-        circle.classList.add('has-image');
-      }
-
-      const label = document.createElement('span');
-      label.textContent = category.name;
-      item.append(circle, label);
+      item.textContent = category.name;
       strip.appendChild(item);
     });
   })
