@@ -282,15 +282,8 @@ function appSelectNavigationTab(tabName, activeButton) {
     if (active) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
 
-    // Keep the regular thin Phosphor icon for every tab, including the
-    // selected tab. Selection is shown by the navigation indicator only.
-    if (item.dataset.tab !== 'Home') {
-      const icon = item.querySelector('i[class*="ph-"]');
-      if (icon) {
-        icon.classList.remove('ph-fill', 'ph');
-        icon.classList.add('ph-thin');
-      }
-    }
+    // Keep each navigation icon in Phosphor Regular (the existing "ph" class).
+    // Changing tabs must never downgrade it to Thin or Fill.
   });
   moveNavIndicator(activeButton);
 }
