@@ -79,6 +79,7 @@
       <button class="sidebar-sub-btn" onclick="switchTab('categories')">Categories</button>
       <button class="sidebar-sub-btn" onclick="switchTab('collections')">Collections</button>
       <button class="sidebar-sub-btn" onclick="window._showToast('Inventory isn\'t available yet')">Inventory</button>
+      <button class="sidebar-sub-btn" id="product-sync-tab-btn" onclick="switchTab('productSync')" style="display:none;">Product sync</button>
       <button class="sidebar-sub-btn" onclick="window._showToast('Purchase orders isn\'t available yet')">Purchase orders</button>
       <button class="sidebar-sub-btn" onclick="window._showToast('Gift cards isn\'t available yet')">Gift cards</button>
       <button class="sidebar-sub-btn" onclick="switchTab('vendors')">Brands</button>
@@ -176,6 +177,7 @@
       <button class="more-menu-subitem" onclick="closeMoreMenu();switchTab('categories')">Categories</button>
       <button class="more-menu-subitem" onclick="closeMoreMenu();switchTab('collections')">Collections</button>
       <button class="more-menu-subitem" onclick="closeMoreMenu();window._showToast('Inventory isn\'t available yet')">Inventory</button>
+      <button class="more-menu-subitem" id="product-sync-more-item" onclick="closeMoreMenu();switchTab('productSync')" style="display:none;">Product sync</button>
       <button class="more-menu-subitem" onclick="closeMoreMenu();window._showToast('Purchase orders isn\'t available yet')">Purchase orders</button>
       <button class="more-menu-subitem" onclick="closeMoreMenu();window._showToast('Gift cards isn\'t available yet')">Gift cards</button>
       <button class="more-menu-subitem" onclick="closeMoreMenu();switchTab('vendors')">Brands</button>
@@ -279,6 +281,7 @@ fetch('/api/cloudinary-config')
 
 <script src="admin-dashboard.js"></script>
 <script src="admin-products.js"></script>
+<script src="admin-product-sync.js"></script>
 <script src="admin-size-guides.js"></script>
 <script src="admin-collections.js"></script>
 <script src="admin-orders.js"></script>
