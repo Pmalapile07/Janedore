@@ -1004,7 +1004,7 @@ document.addEventListener('click', event => {
     appOpenHomeCollection(browseItem.dataset.shopCollection, true, {
       gender:browseItem.dataset.shopGender || 'all',
       sortMode:browseItem.dataset.shopSort || 'featured',
-      collectionTitle:(appShopDirectoryTitles[appShopDirectoryKey] || 'Shop') + ' — ' + (browseItem.dataset.shopLabel || browseItem.textContent.trim())
+      collectionTitle:(appShopDirectoryTitles[appShopDirectoryKey] || 'Shop') + ', ' + (browseItem.dataset.shopLabel || browseItem.textContent.trim())
     });
     return;
   }
