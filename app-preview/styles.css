@@ -1984,3 +1984,54 @@ body.app-cart-open .app-cart-sticky-checkout{
 body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
   bottom:0!important;
 }
+
+
+/* Search, cart recommendations, Suggested Products and Frequently Bought With
+   use the same product-card typography as the homepage sections. */
+.app-search-results-grid .app-new-in-brand,
+.app-cart-recent-track .app-new-in-brand,
+.app-product-related-track .app-new-in-brand,
+.app-product-frequently-bought-track .app-new-in-brand{
+  margin-top:8px!important;
+  margin-bottom:3px!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1.3!important;
+  letter-spacing:0!important;
+  text-transform:none!important;
+}
+.app-search-results-grid .app-new-in-name,
+.app-cart-recent-track .app-new-in-name,
+.app-product-related-track .app-new-in-name,
+.app-product-frequently-bought-track .app-new-in-name{
+  display:block!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:0!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  font-size:12px!important;
+  font-weight:400!important;
+  line-height:1.45!important;
+  letter-spacing:0!important;
+  text-transform:none!important;
+}
+.app-search-results-grid .app-new-in-price,
+.app-cart-recent-track .app-new-in-price,
+.app-product-related-track .app-new-in-price,
+.app-product-frequently-bought-track .app-new-in-price{
+  margin-top:3px!important;
+  margin-bottom:8px!important;
+  font-size:11px!important;
+  font-weight:600!important;
+  line-height:1.3!important;
+}
+.app-search-results-grid .app-new-in-image,
+.app-cart-recent-track .app-new-in-image,
+.app-product-related-track .app-new-in-image,
+.app-product-frequently-bought-track .app-new-in-image{
+  aspect-ratio:25/33!important;
+}
