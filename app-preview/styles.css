@@ -2060,3 +2060,8 @@ body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
 
 /* Optically size the fuller Tote Simple silhouette to match the neighboring nav icons. */
 .bottom-nav .nav-item > .nav-cart-svg-icon{transform:scale(.84)!important;transform-origin:center center}
+
+
+/* Center the homepage category pills in the space between the search field and hero. */
+.app-category-strip{padding:20px 0 28px;box-sizing:border-box}
+.app-category-list{align-items:center}
