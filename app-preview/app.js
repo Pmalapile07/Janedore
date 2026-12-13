@@ -1329,7 +1329,8 @@ function appHomepageProductCardHTML(product, extraClass = '') {
   const price = sale
     ? '<span class="app-new-in-sale-price">R' + appProductEscape(appFormatPriceAmount(salePrice)) + '</span><span class="app-new-in-old-price">R' + appProductEscape(appFormatPriceAmount(regularPrice)) + '</span><span class="app-discount-percentage">' + appDiscountPercentage(regularPrice, salePrice) + '</span>'
     : '<span>R' + appProductEscape(appFormatPriceAmount(regularPrice)) + '</span>';
-  const image = product && product.imageUrl && /^https:\/\//i.test(product.imageUrl) ? product.imageUrl : '';
+  const productImageCandidates = appProductImages(product);
+  const image = productImageCandidates.find(url => typeof url === 'string' && /^https:\/\//i.test(url)) || '';
   return '<article class="app-new-in-card' + (extraClass ? ' ' + extraClass : '') + (stock <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + appProductEscape(id) + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(name) + '">' +
     '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
     '<div class="app-new-in-brand">' + appProductEscape(appFormatBrandName(product && (product.brand || product.vendorName) || '')) + '</div>' +
@@ -3454,16 +3455,13 @@ function appRenderCart(skipHydration) {
   const orderSummary = '<section class="app-cart-order-summary"><h2>Order summary</h2>' +
     '<div class="app-cart-order-summary-row"><span>Delivery</span><strong>Calculated at checkout</strong></div>' +
     '</section>';
-  const recentSection = '<section class="app-cart-recent" id="app-cart-recent" hidden><h2>Recently viewed</h2><div class="app-cart-recent-track" id="app-cart-recent-track"></div><div class="app-new-in-progress app-cart-recent-progress" id="app-cart-recent-progress" role="progressbar" aria-label="Recently viewed slider position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="app-new-in-progress-fill"></span></div></section>';
   appCartContent.innerHTML = (deliveryBanner ? '<div class="app-cart-delivery-slot" id="app-cart-delivery-slot">' + deliveryBanner + '</div>' : '') +
     '<div class="app-cart-items">' + cards + '</div>' +
     appCartPromoHtml() +
-    orderSummary +
-    recentSection;
+    orderSummary;
   if (stepper) stepper.hidden = false;
   const stickyCheckout = document.getElementById('app-cart-sticky-checkout');
   if (stickyCheckout) stickyCheckout.hidden = false;
-  appCartRenderRecentlyViewed(renderVersion);
   if (!skipHydration) {
     appCartHydrateItems(items).then(function() {
       if (renderVersion === appCartRenderVersion && appCartView && !appCartView.hidden) appRenderCart(true);
@@ -3477,8 +3475,6 @@ if (appCartView) {
 }
 if (appCartContent) {
   appCartContent.addEventListener('click', function(event) {
-    const recentCard = event.target.closest('.app-cart-recent-card[data-product-id]');
-    if (recentCard) { appOpenProduct(recentCard.dataset.productId); return; }
     // Open the exact product represented by a cart row. Quantity controls
     // remain independent and must never trigger product navigation.
     const cartProduct = event.target.closest('.app-cart-item[data-product-id]');
