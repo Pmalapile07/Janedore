@@ -1299,6 +1299,9 @@ function appRenderFavoriteProducts() {
 let appShopLoaded = false;
 let appShopLoading = null;
 let appShopSortMode = 'featured';
+let appShopSortWasSelected = false;
+let appShopRefineSortTouched = false;
+let appShopRefineSortCleared = false;
 let appShopBrandFilter = 'all';
 let appShopRefineFilters = {department:'all',category:'all',subcategory:'all',brands:[],sizes:[],colours:[],materials:[],minPrice:'39',maxPrice:'10000'};
 let appShopRefineDraft = null;
@@ -1628,6 +1631,7 @@ function appShopRefineOpen() {
   if(!sheet||!backdrop)return;
   appShopRefineDraft={...appShopRefineFilters,brands:[...appShopRefineFilters.brands],sizes:[...appShopRefineFilters.sizes],colours:[...appShopRefineFilters.colours],materials:[...(appShopRefineFilters.materials||[])]};
   appShopRefineSortDraft=appShopSortMode;
+  appShopRefineSortTouched=false;appShopRefineSortCleared=false;
   appShopRefineRenderChoices(appShopBaseProducts());
   sheet.hidden=false;backdrop.hidden=false;
   requestAnimationFrame(()=>{sheet.classList.add('is-open');backdrop.classList.add('is-visible')});
@@ -1647,7 +1651,32 @@ function appShopDate(product) {
   const parsed = Date.parse(value || product.created_at || '');
   return Number.isFinite(parsed) ? parsed : 0;
 }
+function appShopUpdateSortPill() {
+  const label=document.getElementById('app-shop-sort-label');
+  if(!label)return;
+  const names={featured:'Featured',newest:'Newest','price-low':'Price: low to high','price-high':'Price: high to low'};
+  label.textContent=appShopSortWasSelected?(names[appShopSortMode]||'Sort'):'Sort';
+  document.querySelectorAll('[data-shop-sort-option]').forEach(option=>{
+    const selected=option.dataset.shopSortOption===appShopSortMode;
+    option.classList.toggle('is-selected',selected);
+    option.setAttribute('aria-pressed',String(selected));
+  });
+}
+function appShopSortOpen() {
+  const sheet=document.getElementById('app-shop-sort-menu'),backdrop=document.getElementById('app-shop-sort-backdrop');
+  if(!sheet||!backdrop)return;
+  appShopUpdateSortPill();sheet.hidden=false;backdrop.hidden=false;
+  requestAnimationFrame(()=>{sheet.classList.add('is-open');backdrop.classList.add('is-visible')});
+  document.body.classList.add('app-sort-open');
+}
+function appShopSortClose() {
+  const sheet=document.getElementById('app-shop-sort-menu'),backdrop=document.getElementById('app-shop-sort-backdrop');
+  if(sheet){sheet.classList.remove('is-open');setTimeout(()=>{if(!sheet.classList.contains('is-open'))sheet.hidden=true},220)}
+  if(backdrop){backdrop.classList.remove('is-visible');setTimeout(()=>{if(!backdrop.classList.contains('is-visible'))backdrop.hidden=true},220)}
+  document.body.classList.remove('app-sort-open');
+}
 function appShopRenderProducts() {
+  appShopUpdateSortPill();
   const grid = document.getElementById('app-shop-product-grid');
   if (!grid) return;
   const selectedCategory = String(appHomeSelectedCategory || 'all').toLowerCase();
@@ -1716,6 +1745,8 @@ function appShopRenderProducts() {
 const appShopPillBar = document.querySelector('.app-shop-pill-bar');
 if (appShopPillBar) {
   appShopPillBar.addEventListener('click', event => {
+    const sortToggle=event.target.closest('#app-shop-sort-toggle');
+    if(sortToggle){appShopSortOpen();sortToggle.setAttribute('aria-expanded','true');return;}
     const refineToggle=event.target.closest('#app-shop-refine-toggle');
     if(refineToggle){appShopRefineOpen();refineToggle.setAttribute('aria-expanded','true');return;}
     const categoryChoice=event.target.closest('[data-app-category-filter]');
@@ -1726,6 +1757,17 @@ if (appShopPillBar) {
     }
   });
 }
+const sortSheet=document.getElementById('app-shop-sort-menu');
+const sortBackdrop=document.getElementById('app-shop-sort-backdrop');
+const sortClose=()=>{appShopSortClose();document.getElementById('app-shop-sort-toggle')?.setAttribute('aria-expanded','false');};
+document.getElementById('app-shop-sort-close')?.addEventListener('click',sortClose);
+sortBackdrop?.addEventListener('click',sortClose);
+sortSheet?.addEventListener('click',event=>{
+  const option=event.target.closest('[data-shop-sort-option]');if(!option)return;
+  appShopSortMode=option.dataset.shopSortOption;appShopSortWasSelected=true;
+  appShopSortClose();document.getElementById('app-shop-sort-toggle')?.setAttribute('aria-expanded','false');
+  appShopRenderProducts();
+});
 const refineSheet=document.getElementById('app-shop-refine-menu');
 const refineBackdrop=document.getElementById('app-shop-refine-backdrop');
 const refineClose=()=>appShopRefineClose();
@@ -1742,7 +1784,7 @@ refineSheet?.addEventListener('click',event=>{
   if(choice){
     const attr=choice.hasAttribute('data-refine-brand')?'brands':choice.hasAttribute('data-refine-size')?'sizes':choice.hasAttribute('data-refine-colour')?'colours':choice.hasAttribute('data-refine-material')?'materials':'sort';
     const dataKey=attr==='brands'?'brand':attr==='sizes'?'size':attr==='colours'?'colour':attr==='materials'?'material':'sort',value=choice.getAttribute('data-refine-'+dataKey);
-    if(attr==='sort')appShopRefineSortDraft=value;
+    if(attr==='sort'){appShopRefineSortDraft=value;appShopRefineSortTouched=true;appShopRefineSortCleared=false;}
     else{const list=appShopRefineDraft[attr]||(appShopRefineDraft[attr]=[]),index=list.indexOf(value);if(index>=0)list.splice(index,1);else list.push(value);}
     appShopRefineRenderChoices(appShopBaseProducts());return;
   }
@@ -1767,11 +1809,11 @@ const syncRefinePrice=(source)=>{
 }));
 document.getElementById('app-refine-clear')?.addEventListener('click',()=>{
   appShopRefineDraft={department:'all',category:'all',subcategory:'all',brands:[],sizes:[],colours:[],materials:[],minPrice:'39',maxPrice:'10000'};
-  appShopRefineSortDraft='featured';appShopRefineRenderChoices(appShopBaseProducts());
+  appShopRefineSortDraft='featured';appShopRefineSortTouched=true;appShopRefineSortCleared=true;appShopRefineRenderChoices(appShopBaseProducts());
 });
 document.getElementById('app-refine-apply')?.addEventListener('click',()=>{
   appShopRefineFilters={...appShopRefineDraft,brands:[...appShopRefineDraft.brands],sizes:[...appShopRefineDraft.sizes],colours:[...appShopRefineDraft.colours],materials:[...(appShopRefineDraft.materials||[])]};
-  appShopSortMode=appShopRefineSortDraft;appShopBrandFilter='all';
+  appShopSortMode=appShopRefineSortDraft; if(appShopRefineSortTouched)appShopSortWasSelected=!appShopRefineSortCleared; appShopBrandFilter='all';
   appShopRefineClose();appShopRenderProducts();
 });
 const refineDrag=document.getElementById('app-shop-refine-drag-zone');
