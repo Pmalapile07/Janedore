@@ -2076,7 +2076,7 @@ body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
 
 
 /* Keep equal vertical spacing around the homepage category pills. The top gap starts after the full search-row container. */
-.app-category-strip{padding:20px 0 20px;box-sizing:border-box}
+.app-category-strip{padding:20px 0 20px!important;box-sizing:border-box}
 .app-category-list{align-items:center;justify-content:flex-end!important;padding-right:12px!important}
 
 
