@@ -583,7 +583,8 @@ body.app-cart-open.app-cart-empty-state .bottom-nav{display:grid!important}
 .app-shop-gift-cards{position:relative;overflow:hidden;background:#809ADD!important;color:#fff}
 .app-shop-gift-cards>span{position:relative;z-index:1;color:#fff}
 .app-shop-gift-card-art{position:absolute;top:0;right:-4px;width:34%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
-@media(max-width:360px){.app-shop-category-grid .app-shop-category-tile,.app-shop-category-grid .app-shop-more-tile{min-height:152.46px;padding:13px;font-size:15px}}
+/* Keep Shop destination tiles at the same intended size on narrow Android viewports.
+   The previous <=360px override enlarged every tile to 152.46px. */
 
 
 /* Keep the updated icon sizes and visible labels on the floating glass navigation. */
