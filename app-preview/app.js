@@ -748,32 +748,7 @@ fetch('/api/app-new-in', { headers: { Accept: 'application/json' } })
       return;
     }
     const escapeText = value => String(value == null ? '' : value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-    track.innerHTML = products.map(product => {
-      const regularPrice = Number(product.price) || 0;
-      const salePrice = product.salePrice == null || product.salePrice === '' ? NaN : Number(product.salePrice);
-      const sale = Number.isFinite(salePrice) && salePrice > 0 && salePrice < regularPrice;
-      const badge = Number(product.stock) <= 0
-        ? 'Sold out'
-        : (String(product.badge || '').trim().toLowerCase() === 'pre-order'
-          ? 'Pre-order'
-          : sale
-            ? 'Sale'
-            : (product.badge && !['new','sale','sold out','sold','free delivery'].includes(String(product.badge).toLowerCase())
-              ? String(product.badge).trim()
-              : 'New'));
-      const price = sale
-        ? '<span class="app-new-in-sale-price">R' + escapeText(appFormatPriceAmount(salePrice)) + '</span><span class="app-new-in-old-price">R' + escapeText(appFormatPriceAmount(regularPrice)) + '</span><span class="app-discount-percentage">' + appDiscountPercentage(regularPrice, salePrice) + '</span>'
-        : '<span>R' + escapeText(appFormatPriceAmount(regularPrice)) + '</span>';
-      const image = product.imageUrl && /^https:\/\//i.test(product.imageUrl)
-        ? '<img src="' + escapeText(product.imageUrl) + '" alt="' + escapeText(product.name) + '" loading="lazy">'
-        : '';
-      return '<article class="app-new-in-card' + (product.stock <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + escapeText(product.id || '') + '" role="button" tabindex="0" aria-label="View ' + escapeText(product.name) + '">' +
-        '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + escapeText(badge) + '</span>' : '') + image + '<button class="app-new-in-wishlist" type="button" aria-label="Add to favorites" aria-pressed="false"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
-        '<div class="app-new-in-brand">' + escapeText(appFormatBrandName(product.brand)) + '</div>' +
-        '<div class="app-new-in-name">' + escapeText(appDisplayProductCardName(product)) + '</div>' +
-        '<div class="app-new-in-price">' + price + '</div>' +
-      '</article>';
-    }).join('');
+    track.innerHTML = products.map(product => appHomepageProductCardHTML(product)).join('');
   })
   .catch(error => {
     const track = document.getElementById('app-new-in-track');
