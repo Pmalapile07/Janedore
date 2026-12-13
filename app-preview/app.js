@@ -335,8 +335,8 @@ function appShowTabPage(tabName) {
   tabViews.forEach(view => { view.hidden = view.dataset.view !== tabName; });
   if (tabName === 'Account') appRenderAccountPage();
   if (tabName === 'Wishlist') {
-    appRenderFavoriteProducts();
-    appShopLoadProducts().then(() => appRenderFavoriteProducts());
+    appRenderFavoritesPage();
+    appShopLoadProducts().then(() => appRenderFavoritesPage());
   }
 
   // Shop uses its own static category landing grid. The separate
@@ -1100,32 +1100,63 @@ function appRenderRecentBrands() {
   target.innerHTML = recent.length ? recent.map(appBrandRowHTML).join('') : '<p class="app-new-in-empty">Brands you view will appear here.</p>';
 }
 
-// Favorites switches between saved products and saved brands.
-const appFavoritesTabs = document.getElementById('app-favorites-tabs');
+// Favorites presents saved products and brands as stacked editorial sections.
 const appFavoritesProductsPanel = document.getElementById('app-favorites-products-panel');
 const appFavoritesBrandsPanel = document.getElementById('app-favorites-brands-panel');
-function appSelectFavoritesSection(section) {
-  const showBrands = section === 'brands';
-  appFavoritesTabs?.querySelectorAll('[data-favorites-section]').forEach(button => {
-    const selected = button.dataset.favoritesSection === section;
-    button.classList.toggle('is-selected', selected);
-    button.setAttribute('aria-pressed', String(selected));
-  });
-  if (appFavoritesProductsPanel) appFavoritesProductsPanel.hidden = showBrands;
-  if (appFavoritesBrandsPanel) appFavoritesBrandsPanel.hidden = !showBrands;
-  if (showBrands) appRenderFavoriteBrands();
-  else appRenderFavoriteProducts();
+const appFavoritesEmptyState = document.getElementById('app-favorites-empty');
+function appRenderFavoritesPage() {
+  const productIds = [...appWishlistProductIds];
+  const products = productIds
+    .map(id => appProductCache.get(String(id)) || appShopProducts.find(item => String(item.id) === String(id)))
+    .filter(Boolean);
+  const brands = appReadBrandStorage(appBrandFavoritesKey);
+  const waitingForProducts = !appShopLoaded && productIds.length > 0;
+  const hasProducts = products.length > 0;
+  const hasBrands = brands.length > 0;
+  if (appFavoritesProductsPanel) appFavoritesProductsPanel.hidden = !hasProducts;
+  if (appFavoritesBrandsPanel) appFavoritesBrandsPanel.hidden = !hasBrands;
+  if (appFavoritesEmptyState) appFavoritesEmptyState.hidden = waitingForProducts || hasProducts || hasBrands;
+  if (waitingForProducts && appFavoritesProductsPanel) appFavoritesProductsPanel.hidden = false;
+  if (waitingForProducts) {
+    const target = document.getElementById('app-favorite-products');
+    if (target) target.innerHTML = '<p class="app-new-in-empty">Loading your favorites...</p>';
+  } else {
+    appRenderFavoriteProducts();
+  }
+  appRenderFavoriteBrands();
+  const page = document.querySelector('.app-favorites-page');
+  if (page) page.classList.toggle('is-empty', !waitingForProducts && !hasProducts && !hasBrands);
 }
-if (appFavoritesTabs) appFavoritesTabs.addEventListener('click', event => {
-  const button = event.target.closest('[data-favorites-section]');
-  if (button) appSelectFavoritesSection(button.dataset.favoritesSection);
-});
-
+function appRenderFavoriteProducts() {
+  const target = document.getElementById('app-favorite-products');
+  if (!target) return;
+  const products = [...appWishlistProductIds]
+    .map(id => appProductCache.get(String(id)) || appShopProducts.find(item => String(item.id) === String(id)))
+    .filter(Boolean);
+  target.innerHTML = products.map(product => {
+    const id = String(product.id || '');
+    const image = appProductImages(product)[0] || product.imageUrl || '';
+    const name = product.name || product.title || 'Product';
+    const regularPrice = Number(product.price) || 0;
+    const salePrice = Number(product.salePrice);
+    const onSale = Number.isFinite(salePrice) && salePrice > 0 && salePrice < regularPrice;
+    const price = onSale
+      ? '<span class="app-new-in-sale-price">R' + appFormatPriceAmount(salePrice) + '</span><span class="app-new-in-old-price">R' + appFormatPriceAmount(regularPrice) + '</span>'
+      : '<span>R' + appFormatPriceAmount(regularPrice) + '</span>';
+    const badge = Number(product.stock) <= 0 ? 'Sold out' : (onSale ? 'Sale' : '');
+    return '<article class="app-new-in-card' + (Number(product.stock) <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + appProductEscape(id) + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(name) + '">' +
+      '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + badge + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Remove from favorites" aria-pressed="true"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
+      '<div class="app-new-in-brand">' + appProductEscape(appFormatBrandName(product.brand || product.vendorName || '')) + '</div>' +
+      '<div class="app-new-in-name">' + appProductEscape(name) + '</div>' +
+      '<div class="app-new-in-price">' + price + '</div></article>';
+  }).join('');
+  appUpdateWishlistCardIndicators(target);
+}
 function appRenderFavoriteBrands() {
   const target = document.getElementById('app-favorite-brands');
   if (!target) return;
   const favorites = appReadBrandStorage(appBrandFavoritesKey);
-  target.innerHTML = favorites.length ? favorites.map(appBrandRowHTML).join('') : '<div class="app-favorites-empty"><h2>Your favorites are empty.</h2><p>Looking for brands and products you previously saved? Sign in to pick up where you left off.</p><a class="app-favorites-signin-button" href="/login?returnTo=%2Fapp-preview%2F">Sign in</a></div>';
+  target.innerHTML = favorites.map(appBrandRowHTML).join('');
 }
 function appRecordRecentlyViewedBrand(brand) {
   if (!brand) return;
@@ -1148,7 +1179,7 @@ document.addEventListener('click', event => {
     const exists = favorites.some(item => String(item.slug) === slug);
     const next = exists ? favorites.filter(item => String(item.slug) !== slug) : [{id:brand.id || slug,slug,name:appBrandName(brand),logoUrl:brand.logoUrl || '',category:brand.category || brand.primaryCategory || ''}, ...favorites];
     appWriteBrandStorage(appBrandFavoritesKey, next);
-    appRenderFavoriteBrands();
+    appRenderFavoritesPage();
     document.querySelectorAll('[data-brand-favorite="' + CSS.escape(slug) + '"]').forEach(button => {
       button.setAttribute('aria-pressed', String(!exists));
       button.setAttribute('aria-label', (!exists ? 'Remove ' : 'Add ') + appBrandName(brand) + (!exists ? ' from favorites' : ' to favorites'));
