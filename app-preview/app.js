@@ -3395,8 +3395,8 @@ function appRenderCart(skipHydration) {
   const recentSection = '<section class="app-cart-recent" id="app-cart-recent" hidden><h2>Recently viewed</h2><div class="app-cart-recent-track" id="app-cart-recent-track"></div><div class="app-new-in-progress app-cart-recent-progress" id="app-cart-recent-progress" role="progressbar" aria-label="Recently viewed slider position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="app-new-in-progress-fill"></span></div></section>';
   appCartContent.innerHTML = (deliveryBanner ? '<div class="app-cart-delivery-slot" id="app-cart-delivery-slot">' + deliveryBanner + '</div>' : '') +
     '<div class="app-cart-items">' + cards + '</div>' +
-    orderSummary +
     appCartPromoHtml() +
+    orderSummary +
     recentSection;
   if (stepper) stepper.hidden = false;
   const stickyCheckout = document.getElementById('app-cart-sticky-checkout');
@@ -3410,7 +3410,6 @@ function appRenderCart(skipHydration) {
 }
 if (appCartView) {
   appCartView.addEventListener('click', function(event) {
-    if (event.target.closest('#app-cart-back')) { appCartClose(false); return; }
     if (event.target.closest('#app-cart-checkout')) { window.location.href = '/checkout'; return; }
   });
 }
