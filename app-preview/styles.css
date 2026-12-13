@@ -2118,3 +2118,18 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 /* Keep the tote at the shared navigation size; its filled outline must not receive the extra SVG stroke used by the other icons. */
 .bottom-nav .nav-item > .nav-cart-svg-icon{width:22.5px!important;height:22.5px!important;flex:0 0 22.5px!important;transform:none!important}
 .bottom-nav .nav-item > .nav-cart-svg-icon path{stroke:none!important;stroke-width:0!important;paint-order:normal!important}
+
+
+/* Bottom navigation: Phosphor Web Regular icons share one consistent size.
+   Keep the custom Home mark unchanged. */
+.bottom-nav .nav-item > .nav-regular-icon{
+  display:block!important;
+  width:22.5px!important;
+  height:22.5px!important;
+  flex:0 0 22.5px!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:22.5px!important;
+  line-height:1!important;
+  -webkit-text-stroke:0!important;
+}
