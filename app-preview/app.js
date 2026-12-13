@@ -1120,19 +1120,12 @@ if (appFavoritesTabs) appFavoritesTabs.addEventListener('click', event => {
   const button = event.target.closest('[data-favorites-section]');
   if (button) appSelectFavoritesSection(button.dataset.favoritesSection);
 });
-const appFavoritesPage = document.querySelector('.app-favorites-page');
-if (appFavoritesPage) appFavoritesPage.addEventListener('click', event => {
-  if (!event.target.closest('[data-favorites-continue-shopping]')) return;
-  const homeButton = navItems.find(item => item.dataset.tab === 'Home');
-  if (homeButton) appSelectNavigationTab('Home', homeButton);
-  appShowTabPage('Home');
-});
 
 function appRenderFavoriteBrands() {
   const target = document.getElementById('app-favorite-brands');
   if (!target) return;
   const favorites = appReadBrandStorage(appBrandFavoritesKey);
-  target.innerHTML = favorites.length ? favorites.map(appBrandRowHTML).join('') : '<div class="app-favorites-empty"><p>Your favorite brands are empty.</p><button type="button" data-favorites-continue-shopping>Continue shopping</button></div>';
+  target.innerHTML = favorites.length ? favorites.map(appBrandRowHTML).join('') : '<div class="app-favorites-empty"><h2>Your favorites are empty.</h2><p>Looking for brands and products you previously saved? Sign in to pick up where you left off.</p><a class="app-favorites-signin-button" href="/login?returnTo=%2Fapp-preview%2F">Sign in</a></div>';
 }
 function appRecordRecentlyViewedBrand(brand) {
   if (!brand) return;
@@ -1256,7 +1249,7 @@ function appRenderFavoriteProducts() {
     .map(id => appProductCache.get(String(id)) || appShopProducts.find(item => String(item.id) === String(id)))
     .filter(Boolean);
   if (!products.length) {
-    target.innerHTML = '<div class="app-favorites-empty"><p>Your favorites are empty.</p><button type="button" data-favorites-continue-shopping>Continue shopping</button></div>';
+    target.innerHTML = '<div class="app-favorites-empty"><h2>Your favorites are empty.</h2><p>Looking for brands and products you previously saved? Sign in to pick up where you left off.</p><a class="app-favorites-signin-button" href="/login?returnTo=%2Fapp-preview%2F">Sign in</a></div>';
     appUpdateWishlistCardIndicators(target);
     return;
   }
