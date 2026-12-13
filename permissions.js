@@ -201,6 +201,7 @@
   var TAB_MODULE_MAP = {
     dashboard:  'dashboard',
     products:   'products',
+    productSync: 'integrations',
     orders:     'orders',
     messages:   'inbox',
     reviews:    'reviews',
@@ -254,6 +255,8 @@
     // default in the HTML and only shown to Super Admin.
     var isSA = window._isSuperAdmin();
     var superAdminOnlyIds = [
+      'product-sync-tab-btn', // Shopify/product integration management
+      'product-sync-more-item', // mobile Product sync entry
       'vendors-tab-btn',   // sidebar vendors tab
       'vendors-more-item', // more menu vendors item
       'settings-tab-btn',  // sidebar settings tab
