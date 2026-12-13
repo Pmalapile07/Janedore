@@ -2149,3 +2149,6 @@ body.app-favorites-active .app-header .app-search-row{display:none}
   line-height:1!important;
   -webkit-text-stroke:0!important;
 }
+
+/* Match product Add to Bag / Sold Out text to the homepage hero Shop Now action. */
+.app-tab-content[data-view="Product"] .app-product-sticky-add{font-size:11px!important;font-weight:300!important}
