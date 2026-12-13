@@ -1254,9 +1254,6 @@ function appRenderFavoriteProducts() {
   const products = savedIds
     .map(id => appProductCache.get(String(id)) || appShopProducts.find(item => String(item.id) === String(id)))
     .filter(Boolean);
-  const signInNote = document.getElementById('app-favorites-signin-note');
-  const signedIn = !!(appAuth.currentUser && !appAuth.currentUser.isAnonymous);
-  if (signInNote) signInNote.hidden = signedIn;
   if (!products.length) {
     target.innerHTML = '<div class="app-favorites-empty"><p>Your favorites are empty.</p><button type="button" id="app-favorites-continue-shopping">Continue shopping</button></div>';
     appUpdateWishlistCardIndicators(target);
