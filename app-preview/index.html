@@ -221,10 +221,21 @@
       <div class="app-shop-pill-bar">
         <div class="app-shop-pill-scroll" role="group" aria-label="Sort, filter and browse collections">
           <button type="button" class="app-shop-control-pill app-shop-refine-toggle" id="app-shop-refine-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="app-shop-refine-menu"><i class="ph-thin ph-funnel-simple" aria-hidden="true"></i><span>Refine</span></button>
+          <button type="button" class="app-shop-control-pill app-shop-sort-toggle" id="app-shop-sort-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="app-shop-sort-menu"><span id="app-shop-sort-label">Sort</span></button>
           <button type="button" class="app-shop-category-pill app-shop-all-pill" id="app-shop-all-toggle" data-app-category-filter="all">All</button>
           <div class="app-shop-category-pills" id="app-shop-category-pills" role="group" aria-label="Collections"></div>
         </div>
       </div>
+      <div class="app-shop-sort-backdrop" id="app-shop-sort-backdrop" hidden></div>
+      <section class="app-shop-sort-sheet" id="app-shop-sort-menu" role="dialog" aria-modal="true" aria-labelledby="app-shop-sort-title" hidden>
+        <header class="app-shop-sort-header"><h2 id="app-shop-sort-title">Sort by</h2><button type="button" id="app-shop-sort-close" aria-label="Close sorting options"><i class="ph-thin ph-x" aria-hidden="true"></i></button></header>
+        <div class="app-shop-sort-options">
+          <button type="button" data-shop-sort-option="featured" aria-pressed="false">Featured</button>
+          <button type="button" data-shop-sort-option="newest" aria-pressed="false">Newest</button>
+          <button type="button" data-shop-sort-option="price-low" aria-pressed="false">Price: low to high</button>
+          <button type="button" data-shop-sort-option="price-high" aria-pressed="false">Price: high to low</button>
+        </div>
+      </section>
       <div class="app-shop-refine-backdrop" id="app-shop-refine-backdrop" hidden></div>
       <section class="app-shop-refine-sheet" id="app-shop-refine-menu" role="dialog" aria-modal="true" aria-labelledby="app-shop-refine-title" hidden>
         <div class="app-shop-refine-drag-zone" id="app-shop-refine-drag-zone"><span class="app-shop-refine-drag-handle"></span></div>
