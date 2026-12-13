@@ -662,12 +662,6 @@ const appFavoriteProducts = document.getElementById('app-favorite-products');
 if (appFavoriteProducts) {
   appFavoriteProducts.addEventListener('click', event => {
     if (event.target.closest('.app-new-in-wishlist')) return;
-    if (event.target.closest('#app-favorites-continue-shopping')) {
-      const homeButton = navItems.find(item => item.dataset.tab === 'Home');
-      if (homeButton) appSelectNavigationTab('Home', homeButton);
-      appShowTabPage('Home');
-      return;
-    }
     const card = event.target.closest('.app-new-in-card[data-product-id]');
     if (card) appOpenProduct(card.dataset.productId);
   });
@@ -1126,12 +1120,19 @@ if (appFavoritesTabs) appFavoritesTabs.addEventListener('click', event => {
   const button = event.target.closest('[data-favorites-section]');
   if (button) appSelectFavoritesSection(button.dataset.favoritesSection);
 });
+const appFavoritesPage = document.querySelector('.app-favorites-page');
+if (appFavoritesPage) appFavoritesPage.addEventListener('click', event => {
+  if (!event.target.closest('[data-favorites-continue-shopping]')) return;
+  const homeButton = navItems.find(item => item.dataset.tab === 'Home');
+  if (homeButton) appSelectNavigationTab('Home', homeButton);
+  appShowTabPage('Home');
+});
 
 function appRenderFavoriteBrands() {
   const target = document.getElementById('app-favorite-brands');
   if (!target) return;
   const favorites = appReadBrandStorage(appBrandFavoritesKey);
-  target.innerHTML = favorites.length ? favorites.map(appBrandRowHTML).join('') : '<p class="app-new-in-empty">Your favorite brands will appear here.</p>';
+  target.innerHTML = favorites.length ? favorites.map(appBrandRowHTML).join('') : '<div class="app-favorites-empty"><p>Your favorite brands are empty.</p><button type="button" data-favorites-continue-shopping>Continue shopping</button></div>';
 }
 function appRecordRecentlyViewedBrand(brand) {
   if (!brand) return;
@@ -1255,7 +1256,7 @@ function appRenderFavoriteProducts() {
     .map(id => appProductCache.get(String(id)) || appShopProducts.find(item => String(item.id) === String(id)))
     .filter(Boolean);
   if (!products.length) {
-    target.innerHTML = '<div class="app-favorites-empty"><p>Your favorites are empty.</p><button type="button" id="app-favorites-continue-shopping">Continue shopping</button></div>';
+    target.innerHTML = '<div class="app-favorites-empty"><p>Your favorites are empty.</p><button type="button" data-favorites-continue-shopping>Continue shopping</button></div>';
     appUpdateWishlistCardIndicators(target);
     return;
   }
