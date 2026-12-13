@@ -71,6 +71,7 @@
 
     <div class="sidebar-section-label">Products</div>
     <button class="sidebar-btn" data-tab="products" onclick="switchTab('products')"><span class="sidebar-icon"><i class="ph-light ph-barcode"></i></span>Products</button>
+    <button class="sidebar-btn" id="product-sync-tab-btn" data-tab="productSync" onclick="switchTab('productSync')" style="display:none;"><span class="sidebar-icon"><i class="ph-light ph-arrows-clockwise"></i></span>Product sync</button>
     <button class="sidebar-btn" data-tab="reviews" onclick="switchTab('reviews')"><span class="sidebar-icon"><i class="ph-light ph-star"></i></span>Reviews</button>
 
     <div class="sidebar-section-label">Customers</div>
@@ -160,6 +161,7 @@
     <div class="more-menu-sublist" id="more-sub-products">
       <button class="more-menu-subitem" onclick="closeMoreMenu();switchTab('categories')">Categories</button>
       <button class="more-menu-subitem" onclick="closeMoreMenu();switchTab('collections')">Collections</button>
+      <button class="more-menu-subitem" id="product-sync-more-item" onclick="closeMoreMenu();switchTab('productSync')" style="display:none;">Product sync</button>
       <button class="more-menu-subitem" onclick="closeMoreMenu();window._showToast('Inventory isn\'t available yet')">Inventory</button>
       <button class="more-menu-subitem" onclick="closeMoreMenu();window._showToast('Purchase orders isn\'t available yet')">Purchase orders</button>
       <button class="more-menu-subitem" onclick="closeMoreMenu();window._showToast('Gift cards isn\'t available yet')">Gift cards</button>
@@ -261,6 +263,7 @@ fetch('/api/cloudinary-config')
 
 <script src="admin-dashboard.js"></script>
 <script src="admin-products.js"></script>
+<script src="admin-product-sync.js"></script>
 <script src="admin-size-guides.js"></script>
 <script src="admin-collections.js"></script>
 <script src="admin-orders.js"></script>
