@@ -571,9 +571,7 @@ fetch('/api/app-homepage', { headers: { Accept: 'application/json' } })
       { name: 'Women', slug: 'women' },
       { name: 'Men', slug: 'men' },
       { name: 'Kids', slug: 'kids' },
-      { name: 'Homeware', slug: 'homeware' },
-      { name: 'Brands', slug: 'brands' },
-      { name: 'Sale', slug: 'sale' }
+      { name: 'Homeware', slug: 'homeware' }
     ];
     const configuredCategories = Array.isArray(content.categories) ? content.categories : [];
     const categories = categoryOrder.map(category => {
