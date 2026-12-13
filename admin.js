@@ -373,7 +373,7 @@
   // ─── TAB NAVIGATION ──────────────────────────────────────────
 
   var TAB_TITLES = {
-    dashboard: '', products: 'Products', categories: 'Categories', collections: 'Collections', orders: 'Orders',
+    dashboard: '', products: 'Products', productSync: 'Product sync', categories: 'Categories', collections: 'Collections', orders: 'Orders',
     messages: 'Inbox', reviews: 'Reviews', newsletter: 'Newsletter',
     vendors: 'Vendors', customers: 'Customers', settings: 'Settings',
     admins: 'Admins', pages: 'Pages', discounts: 'Discounts', vendorRequests: 'Vendor Requests',
@@ -428,7 +428,7 @@
     if (typeof closeMoreMenu === 'function') closeMoreMenu();
 
     var TAB_MODULE_MAP = {
-      dashboard: 'dashboard', products: 'products', categories: 'products', collections: 'collections', orders: 'orders',
+      dashboard: 'dashboard', products: 'products', productSync: 'integrations', categories: 'products', collections: 'collections', orders: 'orders',
       messages: 'inbox', reviews: 'reviews', newsletter: 'newsletter',
       vendors: 'vendors', customers: 'customers', settings: 'settings',
       admins: 'admins', pages: 'pages', discounts: 'discounts',
@@ -483,6 +483,7 @@
     switch (window._currentTab) {
       case 'dashboard':   if (window._renderDashboardTab)   window._renderDashboardTab();   break;
       case 'products':    if (window._renderProductsTab)    window._renderProductsTab();    break;
+      case 'productSync': if (window._renderProductSyncTab) window._renderProductSyncTab(); break;
       case 'categories': if (window._renderCategoriesTab) window._renderCategoriesTab(); break;
       case 'collections': if (window._renderCollectionsTab) window._renderCollectionsTab(); break;
       case 'messages':    if (window._renderMessagesTab)    window._renderMessagesTab();    break;
