@@ -257,11 +257,12 @@ function appUpdateHeaderTitle(tabName) {
   const directoryOpen = brandDirectoryOpen || browseDirectoryOpen;
   document.body.classList.toggle('app-search-qr-visible', tabName === 'Home' || tabName === 'Shop' || tabName === 'Discover');
   document.body.classList.toggle('app-account-active', tabName === 'Account');
+  document.body.classList.toggle('app-favorites-active', tabName === 'Wishlist');
   if (searchLabel) {
     searchLabel.textContent = brandDirectoryOpen ? 'Search brands' : (browseDirectoryOpen ? 'Browse categories' : 'Search products and brands');
     searchLabel.setAttribute('aria-label', searchLabel.textContent);
   }
-  const pageTitles = {Shop:brandDirectoryOpen?'A–Z Brands':(browseDirectoryOpen?(appShopDirectoryTitles[appShopDirectoryKey]||'Shop'):'Shop'),Discover:'Brands'};
+  const pageTitles = {Shop:brandDirectoryOpen?'A–Z Brands':(browseDirectoryOpen?(appShopDirectoryTitles[appShopDirectoryKey]||'Shop'):'Shop'),Discover:'Brands',Wishlist:'Favorites'};
   const isPageTitle = Object.prototype.hasOwnProperty.call(pageTitles, tabName);
   logo.hidden = isPageTitle;
   pageTitle.hidden = !isPageTitle;
@@ -1104,6 +1105,28 @@ function appRenderRecentBrands() {
   const recent = appReadBrandStorage(appRecentBrandsKey);
   target.innerHTML = recent.length ? recent.map(appBrandRowHTML).join('') : '<p class="app-new-in-empty">Brands you view will appear here.</p>';
 }
+
+// Favorites switches between saved products and saved brands.
+const appFavoritesTabs = document.getElementById('app-favorites-tabs');
+const appFavoritesProductsPanel = document.getElementById('app-favorites-products-panel');
+const appFavoritesBrandsPanel = document.getElementById('app-favorites-brands-panel');
+function appSelectFavoritesSection(section) {
+  const showBrands = section === 'brands';
+  appFavoritesTabs?.querySelectorAll('[data-favorites-section]').forEach(button => {
+    const selected = button.dataset.favoritesSection === section;
+    button.classList.toggle('is-selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+  if (appFavoritesProductsPanel) appFavoritesProductsPanel.hidden = showBrands;
+  if (appFavoritesBrandsPanel) appFavoritesBrandsPanel.hidden = !showBrands;
+  if (showBrands) appRenderFavoriteBrands();
+  else appRenderFavoriteProducts();
+}
+if (appFavoritesTabs) appFavoritesTabs.addEventListener('click', event => {
+  const button = event.target.closest('[data-favorites-section]');
+  if (button) appSelectFavoritesSection(button.dataset.favoritesSection);
+});
+
 function appRenderFavoriteBrands() {
   const target = document.getElementById('app-favorite-brands');
   if (!target) return;
