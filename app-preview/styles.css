@@ -1919,7 +1919,7 @@ body.app-cart-open .bottom-nav{display:grid!important;z-index:900!important}
 .app-shop-browse-list ul{list-style:none;margin:0;padding:0}
 .app-shop-browse-list li{margin:0;border-top:1px solid #f1f1f1}
 .app-shop-browse-list li:first-child{border-top:0}
-.app-shop-browse-list li button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:56px;margin:0;padding:16px 0;border:0;background:transparent;color:#222;text-align:left;font:400 13px/1.35 Inter,Arial,sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none}
+.app-shop-browse-list li button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:56px;margin:0;padding:14px 0;border:0;background:transparent;color:#222;text-align:left;font:400 13px/1.35 Inter,Arial,sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none}
 .app-shop-browse-list li button:active{color:#111}
 .app-shop-browse-list .app-brands-az-chevron{flex:0 0 auto;color:#888;font-size:16px}
 body.app-shop-browse-open .app-header-top{position:relative;padding-left:14px;padding-right:14px}
