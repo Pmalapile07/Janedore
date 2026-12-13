@@ -1794,9 +1794,9 @@ body.app-product-open .app-product-gallery-slide{
   position:absolute!important;
   top:30px!important;
   right:calc(50% - 15px)!important;
-  width:10px!important;
-  min-width:10px!important;
-  height:10px!important;
+  width:5px!important;
+  min-width:5px!important;
+  height:5px!important;
   padding:0!important;
   border:0!important;
   border-radius:50%!important;
@@ -1810,7 +1810,7 @@ body.app-product-open .app-product-gallery-slide{
 
 /* Keep both status dots at the top edge of their navigation icons. */
 .bottom-nav .nav-cart-count,
-.bottom-nav .nav-wishlist-count{top:10px!important}
+.bottom-nav .nav-wishlist-count{top:8px!important}
 
 
 /* Increase icon thickness by 0.55px, including every bottom-navigation icon. */
