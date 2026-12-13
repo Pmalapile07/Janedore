@@ -2084,6 +2084,15 @@ body.app-favorites-active .app-favorites-tabs-row{display:flex}
 .app-favorites-page [hidden]{display:none!important}
 .app-favorites-page .app-favorites-products{padding-top:16px}
 .app-favorites-page #app-favorite-brands{padding-top:16px}
+.app-favorites-page .app-favorites-products:has(.app-favorites-empty),
+.app-favorites-page #app-favorite-brands:has(.app-favorites-empty){
+  display:flex;
+  flex:1 1 auto;
+  min-height:0;
+  width:100%;
+  box-sizing:border-box;
+  padding-top:0;
+}
 .app-favorites-empty{
   display:flex;
   flex:1 1 auto;
