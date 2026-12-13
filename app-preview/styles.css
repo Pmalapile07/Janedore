@@ -2099,7 +2099,7 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 .app-favorites-page.is-empty{
   display:flex;
   flex-direction:column;
-  min-height:calc(100dvh - 56px - env(safe-area-inset-top,0px) - 64px - env(safe-area-inset-bottom,0px));
+  min-height:calc(100dvh - 132px - env(safe-area-inset-bottom,0px));
   padding-bottom:0;
 }
 .app-favorites-page.is-empty .app-favorites-content{
