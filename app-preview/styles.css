@@ -2057,3 +2057,6 @@ body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
 .app-category-list .app-category{flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:35px!important;height:35px!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:0!important;padding:0 13px!important;border:0!important;border-radius:999px!important;background:#F4F4F4!important;color:#111!important;font:500 11px Inter,Arial,sans-serif!important;line-height:1!important;white-space:nowrap!important;text-transform:none!important;letter-spacing:normal!important}
 .app-category-list .app-category.is-selected{background:#111!important;color:#fff!important}
 .app-category-list .app-category:focus-visible{outline:2px solid #111;outline-offset:2px}
+
+/* Optically size the fuller Tote Simple silhouette to match the neighboring nav icons. */
+.bottom-nav .nav-item > .nav-cart-svg-icon{transform:scale(.84)!important;transform-origin:center center}
