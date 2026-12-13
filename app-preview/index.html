@@ -47,10 +47,6 @@
           <button class="app-search-qr-trigger" type="button" aria-label="Scan code"><i class="ph-thin ph-barcode" aria-hidden="true"></i></button>
         </div>
       </div>
-      <div class="app-favorites-tabs-row" id="app-favorites-tabs" role="group" aria-label="Favorites sections">
-        <button type="button" class="app-favorites-tab is-selected" data-favorites-section="products" aria-pressed="true">Products</button>
-        <button type="button" class="app-favorites-tab" data-favorites-section="brands" aria-pressed="false">Brands</button>
-      </div>
     </header>
 
     <main class="app-tab-content" data-view="Home" aria-label="Home">
@@ -316,12 +312,21 @@
       </section>
     </main>
     <main class="app-tab-content app-favorites-page" data-view="Wishlist" aria-label="Favorites" hidden>
-      <section id="app-favorites-products-panel" aria-label="Favorite products">
-        <div class="app-favorites-products" id="app-favorite-products"><p class="app-new-in-empty">Your favorites are loading...</p></div>
-      </section>
-      <section id="app-favorites-brands-panel" aria-label="Favorite brands" hidden>
-        <div class="app-discover-brand-list app-shop-category-grid" id="app-favorite-brands"><p class="app-new-in-empty">Your favorite brands will appear here.</p></div>
-      </section>
+      <div class="app-favorites-content" id="app-favorites-content">
+        <section class="app-favorites-section" id="app-favorites-products-panel" aria-label="Favorite products" hidden>
+          <div class="app-new-in-heading"><h2>Products</h2></div>
+          <div class="app-favorites-products" id="app-favorite-products"></div>
+        </section>
+        <section class="app-favorites-section" id="app-favorites-brands-panel" aria-label="Favorite brands" hidden>
+          <div class="app-new-in-heading"><h2>Brands</h2></div>
+          <div class="app-discover-brand-list app-shop-category-grid" id="app-favorite-brands"></div>
+        </section>
+        <div class="app-favorites-empty" id="app-favorites-empty" hidden>
+          <h2>Your favorites are empty.</h2>
+          <p>Save the products and brands you love, and they’ll be waiting here when you need them.</p>
+          <button type="button" class="app-favorites-signin-button" id="app-favorites-shop">Explore Janedore</button>
+        </div>
+      </div>
     </main>
     <main class="app-tab-content app-account-page" data-view="Account" aria-label="Account" hidden>
       <section class="app-account-guest" id="app-account-guest">
