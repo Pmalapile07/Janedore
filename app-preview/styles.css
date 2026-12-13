@@ -2036,3 +2036,12 @@ body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
 .app-product-frequently-bought-track .app-new-in-image{
   aspect-ratio:25/33!important;
 }
+
+
+/* Cart refinements: code directly precedes the order summary; remove separator rules. */
+.app-cart-promo{border-top:0!important;border-bottom:0!important}
+.app-cart-order-summary{border-top:0!important;border-bottom:0!important}
+
+/* Keep the quantity control in its existing spot, spanning the available product-info width. */
+.app-cart-item-quantity-wrap{width:100%;min-width:0;box-sizing:border-box}
+.app-cart-item-controls{width:100%;min-width:0;box-sizing:border-box}
