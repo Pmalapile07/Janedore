@@ -4293,7 +4293,7 @@ function appSearchRender(value) {
     product.department,product.description,product.productType
   ].some(field=>String(field||'').toLowerCase().includes(query)));
 
-  if (!appBrandDirectoryLoaded && !appBrandDirectoryLoading) {
+  if (!appBrandDirectoryLoaded) {
     appPreloadBrandDirectory().then(brands => {
       if (Array.isArray(brands) && appSearchInput && appSearchInput.value.trim().toLowerCase() === query) appSearchRender(appSearchInput.value);
     });
