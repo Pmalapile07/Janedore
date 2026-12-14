@@ -1009,8 +1009,16 @@ document.addEventListener('click', event => {
   const letterLink = event.target.closest('.app-brands-az-index a[data-brand-letter]');
   if (letterLink) {
     event.preventDefault();
-    const target = document.getElementById('app-brands-letter-' + letterLink.dataset.brandLetter);
-    if (target) window.scrollTo({top:target.getBoundingClientRect().top + window.scrollY - 112,behavior:'smooth'});
+    const searchView = letterLink.closest('#app-search-view');
+    const target = searchView
+      ? searchView.querySelector('#app-brands-letter-' + letterLink.dataset.brandLetter)
+      : document.getElementById('app-brands-letter-' + letterLink.dataset.brandLetter);
+    if (target && searchView) {
+      const body = searchView.querySelector('#app-search-view-body');
+      if (body) body.scrollTo({top:target.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 12,behavior:'smooth'});
+    } else if (target) {
+      window.scrollTo({top:target.getBoundingClientRect().top + window.scrollY - 112,behavior:'smooth'});
+    }
   }
 });
 
@@ -4286,8 +4294,8 @@ function appSearchRender(value) {
   ].some(field=>String(field||'').toLowerCase().includes(query)));
 
   if (!appBrandDirectoryLoaded && !appBrandDirectoryLoading) {
-    appPreloadBrandDirectory().then(() => {
-      if (appSearchInput && appSearchInput.value.trim().toLowerCase() === query) appSearchRender(appSearchInput.value);
+    appPreloadBrandDirectory().then(brands => {
+      if (Array.isArray(brands) && appSearchInput && appSearchInput.value.trim().toLowerCase() === query) appSearchRender(appSearchInput.value);
     });
   }
   const brands=(appBrandDirectoryData||[]).filter(brand=>
