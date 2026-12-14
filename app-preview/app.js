@@ -3417,6 +3417,15 @@ function appCartRenderRecentlyViewed(renderVersion) {
 }
 function appCartOpen() {
   if (!appCartView) return;
+  // Cart must fully replace the fixed Search layer when opened from Search.
+  const searchView = document.getElementById('app-search-view');
+  if (searchView && !searchView.hidden) {
+    searchView.hidden = true;
+    document.body.classList.remove('app-search-open');
+    appSearchPreviousPage = null;
+    appSearchPreviousFocus = null;
+    if (location.hash === '#search') history.replaceState(null, '', location.pathname + location.search);
+  }
   const alreadyOpen = !appCartView.hidden;
   if (!alreadyOpen) {
     const selected = navItems.find(function(item) { return item.classList.contains('selected') && item.dataset.tab !== 'Cart'; });
