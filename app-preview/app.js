@@ -4036,7 +4036,7 @@ async function appQRStartCamera() {
   if (result) result.hidden = true;
   if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     frame.classList.add('has-error');
-    status.textContent = 'Camera access requires a secure connection (HTTPS) and a supported browser.';
+    status.textContent = 'Camera access requires HTTPS and a supported browser. Open Janedore directly in Chrome and try again.';
     return;
   }
   if (!window.ZXingBrowser || !window.ZXingBrowser.BrowserMultiFormatReader) {
@@ -4045,11 +4045,25 @@ async function appQRStartCamera() {
     return;
   }
   try {
+    // Request permission directly so Chrome can show its camera prompt and
+    // surface the actual browser permission error before ZXing starts decoding.
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false
+    });
+    if (requestId !== appQRCameraRequest || document.getElementById('app-qr-scan-view')?.hidden) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    appQRMediaStream = stream;
+    video.muted = true;
+    video.playsInline = true;
+    video.srcObject = stream;
+    await video.play();
     appQRReader = appQRReader || new window.ZXingBrowser.BrowserMultiFormatReader();
     appQRScanActive = true;
     status.textContent = 'Point your camera at a brand QR code or product barcode.';
-    const controls = await appQRReader.decodeFromVideoDevice(undefined, video, (decoded, error, controls) => {
-      if (controls && !appQRReaderControls) appQRReaderControls = controls;
+    const controls = await appQRReader.decodeFromStream(stream, video, (decoded, error) => {
       if (!appQRScanActive || requestId !== appQRCameraRequest) return;
       if (decoded) {
         const rawFormat = decoded.getBarcodeFormat ? decoded.getBarcodeFormat() : null;
@@ -4066,15 +4080,25 @@ async function appQRStartCamera() {
     frame.classList.add('is-live');
   } catch (error) {
     if (requestId !== appQRCameraRequest) return;
+    appQRStopDetection();
+    if (appQRMediaStream) {
+      appQRMediaStream.getTracks().forEach(track => track.stop());
+      appQRMediaStream = null;
+    }
+    video.pause();
+    video.srcObject = null;
     frame.classList.add('has-error');
-    if (error && (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError')) {
-      status.textContent = 'Camera permission was denied. Allow camera access in your browser or device settings, then try again.';
+    console.warn('[APP SCAN] Camera start failed:', error && error.name, error && error.message);
+    if (error && (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError' || error.name === 'SecurityError')) {
+      status.textContent = 'Chrome blocked camera access. In Chrome, open Janedore site settings, set Camera to Allow, then reload this page and try again.';
     } else if (error && error.name === 'NotFoundError') {
       status.textContent = 'No camera was found on this device.';
-    } else if (error && error.name === 'NotReadableError') {
-      status.textContent = 'The camera is already in use by another app. Close it and try again.';
+    } else if (error && (error.name === 'NotReadableError' || error.name === 'AbortError')) {
+      status.textContent = 'The camera could not be opened. Close other apps using the camera, then try again.';
+    } else if (error && error.name === 'OverconstrainedError') {
+      status.textContent = 'The rear camera could not be selected. Check your camera settings and try again.';
     } else {
-      status.textContent = 'The camera could not be started. Please check your camera settings and try again.';
+      status.textContent = 'The camera could not be started. Check Chrome camera permission and try again.';
     }
   }
 }
