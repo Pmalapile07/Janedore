@@ -2172,4 +2172,4 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 .app-search-view .app-brands-az-index{margin:0 0 14px}
 
 /* Favorites section labels match the Products and Brands labels in search results. */
-.app-favorites-section .app-new-in-heading h2{font:400 11px Inter,Arial,sans-serif;color:#777;letter-spacing:normal;text-transform:none}
+.app-favorites-section .app-new-in-heading h2{font:400 11px Inter,Arial,sans-serif!important;color:#777;letter-spacing:normal;text-transform:none}
