@@ -2161,3 +2161,12 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 
 /* Match product Add to Bag / Sold Out text to the homepage hero Shop Now action. */
 .app-tab-content[data-view="Product"] .app-product-sticky-add{font-size:11px!important;font-weight:300!important}
+
+
+/* Search product names align with the brand and price labels on the same card. */
+.app-search-results-grid .app-new-in-name{margin-left:12px!important;margin-right:12px!important}
+/* Search reuses the existing Shop category-pill and A–Z brand-directory components. */
+.app-search-category-pills{margin:0 0 18px;padding:0 0 2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.app-search-category-pills::-webkit-scrollbar{display:none}
+.app-search-view .app-brands-az-list{padding:0 2px 18px}
+.app-search-view .app-brands-az-index{margin:0 0 14px}
