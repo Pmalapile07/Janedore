@@ -2972,6 +2972,96 @@ document.addEventListener('keydown', event => {
   if (card && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); appOpenProduct(card.dataset.productId); }
 });
 
+/* Full-screen product image viewer with pinch and double-tap zoom. */
+let appProductImageViewer = null;
+function appOpenProductImageViewer(imageUrl, altText) {
+  if (!imageUrl) return;
+  if (!appProductImageViewer) {
+    const viewer = document.createElement('div');
+    viewer.className = 'app-product-image-viewer';
+    viewer.setAttribute('role', 'dialog');
+    viewer.setAttribute('aria-modal', 'true');
+    viewer.setAttribute('aria-label', 'Full-screen product image');
+    viewer.innerHTML = '<button type="button" class="app-product-image-viewer-close" aria-label="Close image"><i class="ph-thin ph-x" aria-hidden="true"></i></button><img class="app-product-image-viewer-image" alt="">';
+    document.body.appendChild(viewer);
+    appProductImageViewer = viewer;
+    const image = viewer.querySelector('img');
+    const close = () => {
+      viewer.classList.remove('is-open');
+      image.style.transform = '';
+      image.dataset.scale = '1';
+      image.dataset.x = '0';
+      image.dataset.y = '0';
+      document.body.classList.remove('app-product-image-viewer-open');
+    };
+    viewer.querySelector('.app-product-image-viewer-close').addEventListener('click', close);
+    viewer.addEventListener('click', event => { if (event.target === viewer) close(); });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && viewer.classList.contains('is-open')) close();
+    });
+    let startDistance = 0, startScale = 1, startX = 0, startY = 0, startMidX = 0, startMidY = 0;
+    let lastTap = 0, dragStartX = 0, dragStartY = 0;
+    const pointDistance = (a,b) => Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+    const applyTransform = (scale,x,y) => {
+      const nextScale = Math.max(1, Math.min(4, scale));
+      image.dataset.scale = String(nextScale);
+      image.dataset.x = String(nextScale === 1 ? 0 : x);
+      image.dataset.y = String(nextScale === 1 ? 0 : y);
+      image.style.transform = 'translate3d(' + (nextScale === 1 ? 0 : x) + 'px,' + (nextScale === 1 ? 0 : y) + 'px,0) scale(' + nextScale + ')';
+    };
+    image.addEventListener('touchstart', event => {
+      if (event.touches.length === 2) {
+        startDistance = pointDistance(event.touches[0],event.touches[1]);
+        startScale = Number(image.dataset.scale || 1);
+        startX = Number(image.dataset.x || 0);
+        startY = Number(image.dataset.y || 0);
+        startMidX = (event.touches[0].clientX + event.touches[1].clientX) / 2;
+        startMidY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+      } else if (event.touches.length === 1) {
+        dragStartX = event.touches[0].clientX - Number(image.dataset.x || 0);
+        dragStartY = event.touches[0].clientY - Number(image.dataset.y || 0);
+        const now = Date.now();
+        if (now - lastTap < 280) applyTransform(Number(image.dataset.scale || 1) > 1 ? 1 : 2,0,0);
+        lastTap = now;
+      }
+    }, {passive:true});
+    image.addEventListener('touchmove', event => {
+      if (event.touches.length === 2 && startDistance) {
+        event.preventDefault();
+        const distance = pointDistance(event.touches[0],event.touches[1]);
+        const midX = (event.touches[0].clientX + event.touches[1].clientX) / 2;
+        const midY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+        const scale = Math.max(1,Math.min(4,startScale * distance / startDistance));
+        applyTransform(scale,startX + midX - startMidX,startY + midY - startMidY);
+      } else if (event.touches.length === 1 && Number(image.dataset.scale || 1) > 1) {
+        event.preventDefault();
+        applyTransform(Number(image.dataset.scale || 1),event.touches[0].clientX-dragStartX,event.touches[0].clientY-dragStartY);
+      }
+    }, {passive:false});
+    image.addEventListener('touchend', () => { startDistance = 0; });
+    image.addEventListener('dblclick', event => {
+      event.preventDefault();
+      applyTransform(Number(image.dataset.scale || 1) > 1 ? 1 : 2,0,0);
+    });
+  }
+  const image = appProductImageViewer.querySelector('img');
+  image.src = imageUrl;
+  image.alt = altText || 'Product image';
+  image.dataset.scale = '1';
+  image.dataset.x = '0';
+  image.dataset.y = '0';
+  image.style.transform = '';
+  appProductImageViewer.classList.add('is-open');
+  document.body.classList.add('app-product-image-viewer-open');
+}
+document.addEventListener('click', event => {
+  const image = event.target.closest('.app-product-gallery-slide img');
+  if (!image) return;
+  event.preventDefault();
+  event.stopPropagation();
+  appOpenProductImageViewer(image.currentSrc || image.src, image.alt);
+});
+
 function appUpdateProductImageWishlist() {
   const button = document.getElementById('app-product-wishlist');
   if (!button) return;
