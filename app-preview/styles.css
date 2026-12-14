@@ -2058,9 +2058,9 @@ body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
 .app-cart-promo{border-top:0!important;border-bottom:0!important}
 .app-cart-order-summary{border-top:0!important;border-bottom:0!important}
 
-/* Keep the quantity selector compact at half the cart product-card width. */
-.app-cart-item-quantity-wrap{width:calc((100vw - 24px)/2);max-width:200px;min-width:0;box-sizing:border-box}
-.app-cart-item-controls{width:100%;min-width:0;box-sizing:border-box}
+/* Keep the quantity selector at half the available product-info card width. */
+.app-cart-item-quantity-wrap{width:100%;min-width:0;box-sizing:border-box}
+.app-cart-item-controls{width:50%;min-width:0;box-sizing:border-box}
 
 /* The cart uses the same Phosphor Tote Simple SVG as the main website. */
 .bottom-nav .nav-item > .nav-cart-svg-icon path{stroke:none!important;stroke-width:0!important;paint-order:normal!important}
