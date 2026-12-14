@@ -4255,17 +4255,59 @@ function appSearchRenderRecent() {
 function appSearchProductCard(product) {
   return appHomepageProductCardHTML(product);
 }
+function appSearchCategoryOptions(query) {
+  const options = new Map();
+  const add = (value) => {
+    const name = String(value || '').trim();
+    if (!name) return;
+    const key = name.toLocaleLowerCase();
+    if (key.includes(query) && !options.has(key)) options.set(key, name);
+  };
+  const taxonomy = window.JDTaxonomy;
+  if (taxonomy && Array.isArray(taxonomy.DEPARTMENTS)) {
+    taxonomy.DEPARTMENTS.forEach(department => {
+      (department.categories || []).forEach(category => add(category.name));
+    });
+  }
+  appShopProducts.forEach(product => {
+    add(product.category);
+    add(product.productType);
+  });
+  return [...options.values()].sort((a,b)=>a.localeCompare(b));
+}
 function appSearchRender(value) {
   if(!appSearchBody)return;
   const query=String(value||'').trim().toLowerCase();
-  const products=appShopProducts.filter(product=>[product.name,product.title,product.brand,product.vendorName,product.category,product.department,product.description,product.productType].some(field=>String(field||'').toLowerCase().includes(query)));
   if(!query){appSearchRenderRecent();return;}
-  const suggestions=[];const seen=new Set();
-  const add=(type,label)=>{const key=type+':'+String(label).toLowerCase();if(label&&!seen.has(key)&&String(label).toLowerCase().includes(query)){seen.add(key);suggestions.push({type,label});}};
-  products.forEach(product=>{add('brand',product.brand||product.vendorName||'');add('category',product.category||product.department||'');});
-  appSearchSuggestions=suggestions.slice(0,6);
-  const suggestionHTML=appSearchSuggestions.length?'<div class="app-search-section-title">Suggestions</div><div class="app-search-suggestions">'+appSearchSuggestions.map((item,index)=>'<button type="button" class="app-search-suggestion" data-search-suggestion="'+index+'"><i class="ph-thin '+(item.type==='brand'?'ph-storefront':'ph-squares-four')+'" aria-hidden="true"></i><span>'+appSearchEscape(item.label)+'</span><small>'+(item.type==='brand'?'Brand':'Category')+'</small></button>').join('')+'</div>':'';
-  appSearchBody.innerHTML=suggestionHTML+'<div class="app-search-results-title">'+products.length+' result'+(products.length===1?'':'s')+'</div>'+(products.length?'<div class="app-search-results-grid">'+products.map(appSearchProductCard).join('')+'</div>':'<p class="app-search-empty">No results found. Try another search.</p>');
+
+  const products=appShopProducts.filter(product=>[
+    product.name,product.title,product.brand,product.vendorName,product.category,
+    product.department,product.description,product.productType
+  ].some(field=>String(field||'').toLowerCase().includes(query)));
+
+  if (!appBrandDirectoryLoaded && !appBrandDirectoryLoading) {
+    appPreloadBrandDirectory().then(() => {
+      if (appSearchInput && appSearchInput.value.trim().toLowerCase() === query) appSearchRender(appSearchInput.value);
+    });
+  }
+  const brands=(appBrandDirectoryData||[]).filter(brand=>
+    String(brand.name||brand.brandName||brand.brand||'').trim().toLowerCase().includes(query)
+  );
+  const categories=appSearchCategoryOptions(query);
+  const categoryHTML=categories.length
+    ? '<div class="app-shop-category-pills app-search-category-pills">'+categories.map(category=>
+        '<button type="button" class="app-shop-category-pill'+(category.toLowerCase()===query?' is-selected':'')+'" data-search-category="'+appSearchEscape(category)+'">'+appSearchEscape(category)+'</button>'
+      ).join('')+'</div>'
+    : '';
+  const brandHTML=brands.length
+    ? '<div class="app-search-results-title">Brands</div>'+appBuildBrandDirectoryHTML(brands)
+    : '';
+  const productHTML=products.length
+    ? '<div class="app-search-results-title">Products</div><div class="app-search-results-grid">'+products.map(appSearchProductCard).join('')+'</div>'
+    : '';
+  const hasResults=categories.length||brands.length||products.length;
+  appSearchBody.innerHTML=categoryHTML+brandHTML+productHTML+
+    (!hasResults?'<p class="app-search-empty">No results found. Try another search.</p>':'');
   appUpdateWishlistCardIndicators(appSearchBody);
 }
 function appOpenSearch() {
@@ -4311,7 +4353,9 @@ document.addEventListener('click',event=>{
   if(event.target.closest('#app-search-view-clear')){appSearchInput.value='';appSearchInput.focus();appSearchRenderRecent();event.preventDefault();return;}
   if(event.target.closest('#app-search-clear-recent')){try{localStorage.removeItem(appSearchRecentKey);}catch(error){}appSearchRenderRecent();return;}
   const recent=event.target.closest('[data-search-recent]');if(recent){const entry=appSearchRecentLoad()[Number(recent.dataset.searchRecent)];if(entry){appSearchInput.value=entry.label;appSearchRender(entry.label);}return;}
-  const suggestion=event.target.closest('[data-search-suggestion]');if(suggestion){const item=appSearchSuggestions[Number(suggestion.dataset.searchSuggestion)];if(item){appSearchInput.value=item.label;appSearchRender(item.label);}return;}
+  const category=event.target.closest('[data-search-category]');
+  if(category){appSearchInput.value=category.dataset.searchCategory||category.textContent.trim();appSearchRender(appSearchInput.value);return;}
+    const suggestion=event.target.closest('[data-search-suggestion]');if(suggestion){const item=appSearchSuggestions[Number(suggestion.dataset.searchSuggestion)];if(item){appSearchInput.value=item.label;appSearchRender(item.label);}return;}
   const card=event.target.closest('#app-search-view .app-new-in-card[data-product-id]');if(card&&!event.target.closest('.app-new-in-wishlist')){appSearchRememberTyped();if(appSearchInput.value.trim())appSearchRecentSave({type:'query',label:appSearchInput.value.trim()});appSearchScrollTop=appSearchBody?appSearchBody.scrollTop:0;appSearchView.hidden=true;document.body.classList.remove('app-search-open');appProductReturnToSearch=true;appOpenProduct(card.dataset.productId);return;}
 });
 appSearchInput?.addEventListener('input',()=>{const clear=document.getElementById('app-search-view-clear');if(clear)clear.hidden=!appSearchInput.value;appSearchRender(appSearchInput.value);});
