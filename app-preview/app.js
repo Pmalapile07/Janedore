@@ -873,7 +873,7 @@ function appFormatBrandDisplayName(value) {
   return String(value == null ? '' : value).trim().toLocaleLowerCase().replace(/(^|[\\s'-])([a-z])/g, (match, separator, letter) => separator + letter.toLocaleUpperCase());
 }
 
-function appBuildBrandDirectoryHTML(brands) {
+function appBuildBrandDirectoryHTML(brands, includeIndex = true) {
   const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('');
   const groups = {};
   (brands || []).slice().sort((a, b) => {
@@ -912,7 +912,7 @@ function appBuildBrandDirectoryHTML(brands) {
 
   return (list ? '<div class="app-brands-az-list">' + list + '</div>' :
     '<p class="app-brands-loading">No brands are currently available.</p>') +
-    '<nav class="app-brands-az-index" aria-label="Jump to brand letter">' + index + '</nav>';
+    (includeIndex ? '<nav class="app-brands-az-index" aria-label="Jump to brand letter">' + index + '</nav>' : '');
 }
 
 function appPreloadBrandDirectory() {
@@ -4308,7 +4308,7 @@ function appSearchRender(value) {
       ).join('')+'</div>'
     : '';
   const brandHTML=brands.length
-    ? '<div class="app-search-results-title">Brands</div>'+appBuildBrandDirectoryHTML(brands)
+    ? '<div class="app-search-results-title">Brands</div>'+appBuildBrandDirectoryHTML(brands, false)
     : '';
   const productHTML=products.length
     ? '<div class="app-search-results-title">Products</div><div class="app-search-results-grid">'+products.map(appSearchProductCard).join('')+'</div>'
