@@ -1132,23 +1132,8 @@ function appRenderFavoriteProducts() {
   const products = [...appWishlistProductIds]
     .map(id => appProductCache.get(String(id)) || appShopProducts.find(item => String(item.id) === String(id)))
     .filter(Boolean);
-  target.innerHTML = products.map(product => {
-    const id = String(product.id || '');
-    const image = appProductImages(product)[0] || product.imageUrl || '';
-    const name = product.name || product.title || 'Product';
-    const regularPrice = Number(product.price) || 0;
-    const salePrice = Number(product.salePrice);
-    const onSale = Number.isFinite(salePrice) && salePrice > 0 && salePrice < regularPrice;
-    const price = onSale
-      ? '<span class="app-new-in-sale-price">R' + appFormatPriceAmount(salePrice) + '</span><span class="app-new-in-old-price">R' + appFormatPriceAmount(regularPrice) + '</span>'
-      : '<span>R' + appFormatPriceAmount(regularPrice) + '</span>';
-    const badge = Number(product.stock) <= 0 ? 'Sold out' : (onSale ? 'Sale' : '');
-    return '<article class="app-new-in-card' + (Number(product.stock) <= 0 ? ' is-sold-out' : '') + '" data-product-id="' + appProductEscape(id) + '" role="button" tabindex="0" aria-label="View ' + appProductEscape(name) + '">' +
-      '<div class="app-new-in-image">' + (badge ? '<span class="app-new-in-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + badge + '</span>' : '') + (image ? '<img src="' + appProductEscape(image) + '" alt="' + appProductEscape(name) + '" loading="lazy">' : '') + '<button class="app-new-in-wishlist" type="button" aria-label="Remove from favorites" aria-pressed="true"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button></div>' +
-      '<div class="app-new-in-brand">' + appProductEscape(appFormatBrandName(product.brand || product.vendorName || '')) + '</div>' +
-      '<div class="app-new-in-name">' + appProductEscape(name) + '</div>' +
-      '<div class="app-new-in-price">' + price + '</div></article>';
-  }).join('');
+  // Use the same complete product-card renderer as the other product rails.
+  target.innerHTML = products.map(product => appHomepageProductCardHTML(product)).join('');
   appUpdateWishlistCardIndicators(target);
 }
 function appRenderFavoriteBrands() {
