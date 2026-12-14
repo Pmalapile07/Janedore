@@ -2017,7 +2017,8 @@ body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
 .app-search-results-grid .app-new-in-brand,
 .app-cart-recent-track .app-new-in-brand,
 .app-product-related-track .app-new-in-brand,
-.app-product-frequently-bought-track .app-new-in-brand{
+.app-product-frequently-bought-track .app-new-in-brand,
+.app-favorites-products .app-new-in-brand{
   margin-top:8px!important;
   margin-bottom:3px!important;
   font-size:12px!important;
@@ -2029,7 +2030,8 @@ body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
 .app-search-results-grid .app-new-in-name,
 .app-cart-recent-track .app-new-in-name,
 .app-product-related-track .app-new-in-name,
-.app-product-frequently-bought-track .app-new-in-name{
+.app-product-frequently-bought-track .app-new-in-name,
+.app-favorites-products .app-new-in-name{
   display:block!important;
   min-height:0!important;
   height:auto!important;
@@ -2048,7 +2050,8 @@ body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
 .app-search-results-grid .app-new-in-price,
 .app-cart-recent-track .app-new-in-price,
 .app-product-related-track .app-new-in-price,
-.app-product-frequently-bought-track .app-new-in-price{
+.app-product-frequently-bought-track .app-new-in-price,
+.app-favorites-products .app-new-in-price{
   margin-top:3px!important;
   margin-bottom:8px!important;
   font-size:11px!important;
