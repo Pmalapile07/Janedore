@@ -4196,6 +4196,7 @@ let appSearchPreviousFocus = null;
 let appSearchPreviousUrl = '';
 let appSearchPreviousPage = null;
 let appSearchScrollTop = 0;
+let appSearchLastQuery = '';
 function appSearchCapturePage() {
   const header = document.querySelector('.app-header');
   const collection = document.getElementById('app-shop-page');
@@ -4330,8 +4331,8 @@ function appOpenSearch() {
   document.body.classList.remove('app-product-nav-hidden');
   appProductLastScrollY = 0;
   document.body.classList.add('app-search-open');
-  appSearchInput.value='';const clear=document.getElementById('app-search-view-clear');if(clear)clear.hidden=true;
-  appSearchRenderRecent();
+  appSearchInput.value=appSearchLastQuery;const clear=document.getElementById('app-search-view-clear');if(clear)clear.hidden=!appSearchLastQuery;
+  if(appSearchLastQuery.trim())appSearchRender(appSearchLastQuery);else appSearchRenderRecent();
   if(location.hash!=='#search')history.pushState({appSearch:true},'',location.pathname+location.search+'#search');
   window.scrollTo({top:0,behavior:'instant'});
   appShopLoadProducts().then(()=>{if(!appSearchInput.value.trim())appSearchRenderRecent();else appSearchRender(appSearchInput.value);});
@@ -4352,7 +4353,7 @@ function appSearchRememberTyped() {const value=appSearchInput&&appSearchInput.va
 document.addEventListener('click',event=>{
   if(event.target.closest('.app-search-field')||event.target.closest('.app-shop-search-hint')){if(event.target.closest('.app-search-qr-trigger'))return;event.preventDefault();appOpenSearch();return;}
   if(event.target.closest('#app-search-view-back')){appSearchRememberTyped();appCloseSearch();return;}
-  if(event.target.closest('#app-search-view-clear')){appSearchInput.value='';appSearchInput.focus();appSearchRenderRecent();event.preventDefault();return;}
+  if(event.target.closest('#app-search-view-clear')){appSearchInput.value='';appSearchLastQuery='';appSearchInput.focus();appSearchRenderRecent();event.preventDefault();return;}
   if(event.target.closest('#app-search-clear-recent')){try{localStorage.removeItem(appSearchRecentKey);}catch(error){}appSearchRenderRecent();return;}
   const recent=event.target.closest('[data-search-recent]');if(recent){const entry=appSearchRecentLoad()[Number(recent.dataset.searchRecent)];if(entry){appSearchInput.value=entry.label;appSearchRender(entry.label);}return;}
   const category=event.target.closest('[data-search-category]');
@@ -4360,7 +4361,7 @@ document.addEventListener('click',event=>{
     const suggestion=event.target.closest('[data-search-suggestion]');if(suggestion){const item=appSearchSuggestions[Number(suggestion.dataset.searchSuggestion)];if(item){appSearchInput.value=item.label;appSearchRender(item.label);}return;}
   const card=event.target.closest('#app-search-view .app-new-in-card[data-product-id]');if(card&&!event.target.closest('.app-new-in-wishlist')){appSearchRememberTyped();if(appSearchInput.value.trim())appSearchRecentSave({type:'query',label:appSearchInput.value.trim()});appSearchScrollTop=appSearchBody?appSearchBody.scrollTop:0;appSearchView.hidden=true;document.body.classList.remove('app-search-open');appProductReturnToSearch=true;appOpenProduct(card.dataset.productId);return;}
 });
-appSearchInput?.addEventListener('input',()=>{const clear=document.getElementById('app-search-view-clear');if(clear)clear.hidden=!appSearchInput.value;appSearchRender(appSearchInput.value);});
+appSearchInput?.addEventListener('input',()=>{appSearchLastQuery=appSearchInput.value;const clear=document.getElementById('app-search-view-clear');if(clear)clear.hidden=!appSearchInput.value;appSearchRender(appSearchInput.value);});
 appSearchInput?.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();appSearchRememberTyped();appCloseSearch();}else if(event.key==='Enter'){appSearchRememberTyped();appSearchInput.blur();}});
 appSearchBody?.addEventListener('keydown',event=>{const card=event.target.closest('.app-new-in-card[data-product-id]');if(card&&(event.key==='Enter'||event.key===' ')){event.preventDefault();appSearchRememberTyped();appSearchScrollTop=appSearchBody?appSearchBody.scrollTop:0;appSearchView.hidden=true;document.body.classList.remove('app-search-open');appProductReturnToSearch=true;appOpenProduct(card.dataset.productId);}});
 
