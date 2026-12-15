@@ -1517,3 +1517,33 @@
     color:#fff !important;
   }
 </style>
+
+
+<style id="janedore-android-phone-auth-refinement">
+  /* Keep the complete lower sign-in area inside the phone preview on Android-sized screens. */
+  @media (max-width:767px) {
+    .cs-hero .cs-hero-phone {
+      height:440px !important;
+      overflow:visible !important;
+    }
+  }
+
+  /* Crimson phone display with the animated Janedore mark in white. */
+  .cs-hero .cs-phone-mockup .device-screen,
+  .cs-hero .cs-phone-screen-content {
+    background:#C3143B !important;
+    color:#fff !important;
+  }
+  .cs-hero .cs-phone-status { color:#fff !important; }
+  .cs-hero .cs-phone-monogram { color:#fff !important; }
+  .cs-hero .cs-phone-welcome-shape { fill:#fff !important; }
+  .cs-hero .cs-phone-welcome-reveal { stroke:#fff !important; }
+
+  /* White sign-in buttons and white outlines remain distinct on the crimson screen. */
+  .cs-hero .cs-phone-auth-button {
+    background:#fff !important;
+    border:1px solid #fff !important;
+    color:#111 !important;
+  }
+  .cs-hero .cs-phone-apple { color:#111 !important; }
+</style>
