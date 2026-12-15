@@ -1754,3 +1754,22 @@
     mix-blend-mode:normal !important;
   }
 </style>
+
+
+<style id="janedore-full-viewport-hero-mist">
+  /* The hero's old side margins and rounded card clipped the mist short of the screen edges. */
+  .cs-hero {
+    margin-left:0 !important;
+    margin-right:0 !important;
+    border-radius:0 !important;
+    width:100% !important;
+    max-width:none !important;
+  }
+  .cs-hero::before,
+  .cs-hero::after {
+    left:0 !important;
+    right:0 !important;
+    width:100% !important;
+    border-radius:0 !important;
+  }
+</style>
