@@ -1795,3 +1795,24 @@
     border-radius:0 !important;
   }
 </style>
+
+
+<style id="janedore-remove-hero-mist">
+  /* Remove the decorative mist completely and restore the inset hero card. */
+  .cs-hero::before,
+  .cs-hero::after {
+    content:none !important;
+    display:none !important;
+    opacity:0 !important;
+    background:none !important;
+    filter:none !important;
+    -webkit-mask-image:none !important;
+    mask-image:none !important;
+  }
+  .cs-hero {
+    width:auto !important;
+    max-width:none !important;
+    margin:0 12px 0 !important;
+    border-radius:20px !important;
+  }
+</style>
