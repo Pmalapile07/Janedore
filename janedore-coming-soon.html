@@ -1715,3 +1715,42 @@
     background:#C3143B !important;
   }
 </style>
+
+
+<style id="janedore-square-mist-and-protected-phone-mark">
+  /* Keep the mist full-bleed and square-edged, blending cleanly into the crimson hero. */
+  .cs-hero::before,
+  .cs-hero::after {
+    border-radius:0 !important;
+    background-color:transparent !important;
+  }
+  .cs-hero::before {
+    background:linear-gradient(to top,
+      #fff 0%,
+      #fff 38%,
+      rgba(255,255,255,.96) 56%,
+      rgba(255,255,255,.72) 76%,
+      rgba(255,255,255,0) 100%) !important;
+    filter:none !important;
+  }
+
+  /* Keep the phone and its screen above the mist without changing their position or transform. */
+  .cs-hero .cs-hero-phone {
+    z-index:20 !important;
+  }
+  .cs-hero .cs-phone-mockup {
+    z-index:21 !important;
+  }
+  .cs-hero .cs-phone-mockup .device-screen {
+    position:relative !important;
+    isolation:isolate !important;
+    opacity:1 !important;
+  }
+  .cs-hero .cs-phone-monogram {
+    position:relative !important;
+    z-index:22 !important;
+    opacity:1 !important;
+    filter:none !important;
+    mix-blend-mode:normal !important;
+  }
+</style>
