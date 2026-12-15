@@ -1260,6 +1260,22 @@
     var travel = phoneMedia.matches ? 310 : 235;
     var y = travel * (1 - progress);
     heroPhone.style.setProperty('transform', 'translate3d(-50%,' + y.toFixed(2) + 'px,0)', 'important');
+
+    // Keep the headline fixed. If the revealed phone enters its horizontal
+    // and vertical space, move only the phone down until the two no longer overlap.
+    var heroContent = heroPhone.closest('.cs-hero') && heroPhone.closest('.cs-hero').querySelector('.cs-hero-content');
+    var headline = heroContent && heroContent.querySelector('h1');
+    if (headline && progress > 0) {
+      var phoneRect = heroPhone.getBoundingClientRect();
+      var textRect = headline.getBoundingClientRect();
+      var overlapsHorizontally = phoneRect.left < textRect.right && phoneRect.right > textRect.left;
+      var overlapsVertically = phoneRect.top < textRect.bottom && phoneRect.bottom > textRect.top;
+      if (overlapsHorizontally && overlapsVertically) {
+        y += phoneRect.bottom - textRect.top + 18;
+        heroPhone.style.setProperty('transform', 'translate3d(-50%,' + y.toFixed(2) + 'px,0)', 'important');
+      }
+    }
+
     var heroCard = heroPhone.closest('.cs-hero');
     if (heroCard) heroCard.style.setProperty('--hero-fog-progress', progress.toFixed(3));
   }
@@ -1560,4 +1576,60 @@
   .cs-hero .cs-phone-monogram { color:#C3143B !important; }
   .cs-hero .cs-phone-welcome-shape { fill:#C3143B !important; }
   .cs-hero .cs-phone-welcome-reveal { stroke:#C3143B !important; }
+</style>
+
+
+<style id="janedore-consistent-phone-crop-and-text-protection">
+  /* Keep the same cropped phone presentation on iOS and Android. */
+  @media (max-width:767px) {
+    .cs-hero .cs-hero-phone {
+      height:380px !important;
+      max-height:380px !important;
+      overflow:hidden !important;
+      clip-path:inset(0) !important;
+    }
+  }
+
+  /* The headline never moves and always paints above the phone. */
+  .cs-hero .cs-hero-content {
+    position:relative !important;
+    z-index:12 !important;
+  }
+  .cs-hero .cs-hero-content h1 {
+    position:relative !important;
+    z-index:13 !important;
+  }
+  .cs-hero .cs-hero-phone,
+  .cs-hero .cs-phone-mockup {
+    z-index:7 !important;
+  }
+
+  /* Anchor the white mist to the true bottom edge of the red hero. */
+  .cs-hero::before,
+  .cs-hero::after {
+    position:absolute !important;
+    left:0 !important;
+    right:0 !important;
+    bottom:0 !important;
+    top:auto !important;
+    width:100% !important;
+    pointer-events:none !important;
+    background:#fff !important;
+    z-index:9 !important;
+  }
+  .cs-hero::before {
+    height:34% !important;
+    min-height:150px !important;
+    opacity:calc(var(--hero-fog-progress, 0) * 1) !important;
+    filter:url(#janedore-phone-fog) !important;
+    -webkit-mask-image:linear-gradient(to top, #000 0%, #000 48%, rgba(0,0,0,.78) 72%, transparent 100%) !important;
+    mask-image:linear-gradient(to top, #000 0%, #000 48%, rgba(0,0,0,.78) 72%, transparent 100%) !important;
+  }
+  .cs-hero::after {
+    height:29% !important;
+    min-height:132px !important;
+    opacity:calc(var(--hero-fog-progress, 0) * .9) !important;
+    background:linear-gradient(to top, #fff 0%, #fff 45%, rgba(255,255,255,.72) 72%, transparent 100%) !important;
+    filter:blur(9px) !important;
+  }
 </style>
