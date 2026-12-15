@@ -1773,3 +1773,25 @@
     border-radius:0 !important;
   }
 </style>
+
+
+<style id="janedore-true-edge-to-edge-mist">
+  /* Break the hero out of any centered or padded parent so the mist reaches both viewport edges. */
+  .cs-hero {
+    position:relative !important;
+    box-sizing:border-box !important;
+    width:100vw !important;
+    max-width:none !important;
+    margin-left:calc(50% - 50vw) !important;
+    margin-right:calc(50% - 50vw) !important;
+    border-radius:0 !important;
+    overflow:hidden !important;
+  }
+  .cs-hero::before {
+    left:0 !important;
+    right:0 !important;
+    width:auto !important;
+    max-width:none !important;
+    border-radius:0 !important;
+  }
+</style>
