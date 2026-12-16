@@ -2173,3 +2173,19 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 
 /* Favorites section labels match the Products and Brands labels in search results. */
 .app-favorites-section .app-new-in-heading h2{font:400 11px Inter,Arial,sans-serif!important;color:#777;letter-spacing:normal;text-transform:none}
+
+
+/* Empty Wishlist and My Bag actions: black fill, white text, no border. */
+.app-favorites-signin-button,
+.app-cart-empty #app-cart-shop{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:#000!important;
+  color:#fff!important;
+}
+.app-favorites-signin-button:hover,
+.app-cart-empty #app-cart-shop:hover{
+  background:#222!important;
+  color:#fff!important;
+}
