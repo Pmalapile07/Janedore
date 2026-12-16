@@ -27,3 +27,17 @@
   flex: 0 0 52px; width: 52px; height: 52px; border-radius: 50%; background: #111; overflow: hidden;
   display: flex; align-items: center; justify-content: center; font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 600; color: #fff;
 }
+
+
+/* Wishlist empty-state primary action matches the solid black site buttons. */
+.wish-page.is-empty .cart-empty-btn {
+  background:#000 !important;
+  color:#fff !important;
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+}
+.wish-page.is-empty .cart-empty-btn:hover {
+  background:#222 !important;
+  color:#fff !important;
+}
