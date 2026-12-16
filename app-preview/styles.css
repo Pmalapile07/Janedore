@@ -2189,3 +2189,11 @@ body.app-favorites-active .app-header .app-search-row{display:none}
   background:#222!important;
   color:#fff!important;
 }
+
+
+/* Match Add to Bag typography to the Continue shopping cart action. */
+.app-product-view .app-product-sticky-add,
+.app-tab-content[data-view="Product"] .app-product-sticky-add{
+  font-size:13px!important;
+  font-weight:500!important;
+}
