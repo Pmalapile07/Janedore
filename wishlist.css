@@ -6,7 +6,24 @@
 /* Signed out: "Sign in to save your wishlist..." under the heading, in
    the account page's subtitle style (.account-hello). */
 .wish-signin-note { font-family: 'Inter', sans-serif; font-size: 13px; color: #666; line-height: 1.5; margin: 0 0 24px; }
-.wish-signin-link { padding: 0; border: 0; background: none; font: inherit; color: #111; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.wish-signin-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 3px 0 0;
+  padding: 8px 14px;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0;
+  background: #000 !important;
+  color: #fff !important;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+.wish-signin-link:hover { background: #222 !important; color: #fff !important; }
 /* Empty wishlist uses the empty bag's layout (.cart-empty, cart.css). */
 .wish-page.is-empty { max-width: none; padding-top: 0; }
 .wish-page.is-empty .cart-suggestions { padding-top: 0; }
