@@ -854,7 +854,7 @@ function renderCartPage() {
     DOM.cartPageContent.innerHTML = `<div class="cart-empty">
       <i class="ph ph-tote-simple cart-empty-icon" aria-hidden="true"></i>
       <div class="cart-empty-title">Your bag is empty</div>
-      <button class="cart-empty-btn" onclick="navigateTo('products')">Continue shopping</button>
+      <button class="cart-empty-btn" style="background:#000!important;color:#fff!important;border:0!important;outline:0!important;box-shadow:none!important;" onclick="navigateTo('products')">Continue shopping</button>
     </div>${cartSliderHtml(useRecent ? 'Recently viewed' : 'New arrivals', picks)}`;
     if (picks.length) initSliderLeadingTracking('cart-slider-grid');
     return;
