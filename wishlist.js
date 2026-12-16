@@ -179,6 +179,6 @@ function wishEmptyHtml(icon, title, btnLabel, btnAction, sub) {
       ${icon === 'favorite' ? heartIconHtml(false, 'cart-empty-icon') : `<i class="ph ${icon} cart-empty-icon" aria-hidden="true"></i>`}
       <div class="cart-empty-title">${title}</div>
       ${sub ? `<div class="wish-empty-sub">${sub}</div>` : ''}
-      <button class="cart-empty-btn" onclick="${btnAction}">${btnLabel}</button>
+      <button class="cart-empty-btn" style="background:#000!important;color:#fff!important;border:0!important;outline:0!important;box-shadow:none!important;" onclick="${btnAction}">${btnLabel}</button>
     </div>${cartSliderHtml(useRecent ? 'Recently viewed' : 'New arrivals', picks, 'wish-slider-grid')}`;
 }
