@@ -2238,3 +2238,13 @@ body.app-favorites-active .app-header .app-search-row{display:none}
   font-size:20px!important;
   font-weight:400!important;
 }
+
+
+/* Search history uses Janedore's existing category pills, product cards and brand rows. */
+.app-search-recent-pills{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
+.app-search-recent-query{min-height:30px;padding:6px 12px;border:1px solid #e8e8e8;border-radius:20px;background:#fff;color:#222;font:400 11px Inter,Arial,sans-serif}
+.app-search-recent-brands{display:flex;flex-direction:column;margin:0 0 16px}
+.app-search-recent-brand{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 2px;border-bottom:1px solid #f1f1f1;color:#222;text-decoration:none;font:500 12px Inter,Arial,sans-serif}
+.app-search-recent-brand .app-brands-az-logo{flex:0 0 38px;width:38px;height:38px}
+.app-search-recent-brand>span:nth-child(2){flex:1;min-width:0}
+.app-search-recent-brand>i{font-size:15px;color:#999}
