@@ -2248,3 +2248,12 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 .app-search-recent-brand .app-brands-az-logo{flex:0 0 38px;width:38px;height:38px}
 .app-search-recent-brand>span:nth-child(2){flex:1;min-width:0}
 .app-search-recent-brand>i{font-size:15px;color:#999}
+
+
+/* Recent searches heading matches the Products heading on the Favorites page. */
+.app-search-section-title{
+  color:#777!important;
+  font:400 11px Inter,Arial,sans-serif!important;
+  letter-spacing:normal!important;
+  text-transform:none!important;
+}
