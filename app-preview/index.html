@@ -22,6 +22,15 @@
   <link rel="stylesheet" href="styles.css?v=20261209-white-splash">
 </head>
 <body class="app-launch-welcome">
+  <script>
+    // Independent fallback: reveal the app even if a later external script
+    // fails to load or app.js stops before its own welcome-screen timer.
+    window.setTimeout(function () {
+      if (document.body) document.body.classList.remove('app-launch-welcome');
+      var welcome = document.getElementById('app-welcome');
+      if (welcome) welcome.hidden = true;
+    }, 6000);
+  </script>
   <section class="app-welcome" id="app-welcome" aria-label="JANEDORE loading">
     <svg class="app-welcome-mark" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JANEDORE">
       <defs>
