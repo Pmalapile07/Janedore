@@ -4363,6 +4363,7 @@ function appOpenSearch() {
 }
 function appCloseSearch(fromHistory=false) {
   if(!appSearchView||appSearchView.hidden)return;
+  appSearchOriginTab = null;
   if(!fromHistory&&location.hash==='#search'){history.back();return;}
   appSearchView.hidden=true;
   document.body.classList.remove('app-search-open');
