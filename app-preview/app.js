@@ -469,16 +469,6 @@ navItems.forEach(button => {
     const qrScanView = document.getElementById('app-qr-scan-view');
     if (qrScanView && !qrScanView.hidden) appCloseQRScan(false);
     const tabName = button.dataset.tab;
-    // Search is a temporary overlay: hide it while visiting another tab,
-    // then reopen it when the user returns to the tab where it was launched.
-    const searchWasOpen = !!(appSearchView && !appSearchView.hidden);
-    if (searchWasOpen) {
-      if (tabName === appActiveTab) return;
-      appSearchOriginTab = appActiveTab;
-      appSearchView.hidden = true;
-      document.body.classList.remove('app-search-open');
-      if (location.hash === '#search') history.replaceState(null, '', location.pathname + location.search);
-    }
     const reselectingTab = button.classList.contains('selected');
 
     if (reselectingTab && tabName !== 'Cart') {
@@ -494,14 +484,12 @@ navItems.forEach(button => {
       appPersistScrollMemories();
       appSelectNavigationTab(tabName, button);
       appShowTabPage(tabName);
-      if (appSearchOriginTab === tabName) { appSearchOriginTab = null; appOpenSearch(); }
       window.scrollTo({top:0,behavior:'instant'});
       return;
     }
 
     appSelectNavigationTab(tabName, button);
     appNavigateToTab(tabName, button);
-    if (appSearchOriginTab === tabName) { appSearchOriginTab = null; appOpenSearch(); }
   });
 });
 
@@ -4209,7 +4197,6 @@ let appSearchPreviousUrl = '';
 let appSearchPreviousPage = null;
 let appSearchScrollTop = 0;
 let appSearchLastQuery = '';
-let appSearchOriginTab = null;
 function appSearchCapturePage() {
   const header = document.querySelector('.app-header');
   const collection = document.getElementById('app-shop-page');
@@ -4363,7 +4350,6 @@ function appOpenSearch() {
 }
 function appCloseSearch(fromHistory=false) {
   if(!appSearchView||appSearchView.hidden)return;
-  appSearchOriginTab = null;
   if(!fromHistory&&location.hash==='#search'){history.back();return;}
   appSearchView.hidden=true;
   document.body.classList.remove('app-search-open');
