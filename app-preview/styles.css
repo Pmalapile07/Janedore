@@ -2292,3 +2292,61 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 .bottom-nav .nav-item.selected>svg *,
 .bottom-nav .nav-item.selected>.home-mark *,
 .bottom-nav .nav-item.selected>.brands-nav-mark *{fill:#E6EDD4!important;stroke:#E6EDD4!important}
+
+
+/* Restore the floating navigation pill on every app surface. Keep purchase
+   actions visible above it rather than hiding either control while scrolling. */
+.bottom-nav{
+  position:fixed!important;left:50%!important;right:auto!important;
+  bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;
+  transform:translateX(-50%)!important;opacity:1!important;visibility:visible!important;
+  pointer-events:auto!important;display:grid!important;
+  width:min(calc(100% - 32px),398px)!important;height:66px!important;
+  padding:5px 7px!important;box-sizing:border-box!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  border:1px solid rgba(255,255,255,.58)!important;border-radius:999px!important;
+  background:rgba(255,255,255,.18)!important;
+  backdrop-filter:blur(36px) saturate(200%)!important;
+  -webkit-backdrop-filter:blur(36px) saturate(200%)!important;
+  box-shadow:0 5px 26px rgba(0,0,0,.07),inset 0 1px 0 rgba(255,255,255,.7)!important;
+}
+.bottom-nav .nav-item{height:54px!important;border-radius:999px!important}
+body.app-product-nav-hidden .bottom-nav{
+  display:grid!important;transform:translateX(-50%)!important;
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+}
+body.app-product-open .bottom-nav,body.app-cart-open .bottom-nav{display:grid!important;z-index:900!important}
+
+/* Product Add to Bag and Cart Checkout remain separate rounded pills above
+   the navigation pill, including while the page is being scrolled. */
+.app-product-sticky-bar{
+  position:fixed!important;left:50%!important;right:auto!important;
+  bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;
+  transform:translateX(-50%)!important;width:min(calc(100% - 32px),398px)!important;
+  height:auto!important;min-height:0!important;padding:0!important;gap:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+body.app-product-nav-hidden .app-product-sticky-bar{
+  bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;
+}
+.app-product-sticky-add{
+  width:100%!important;min-width:0!important;height:50px!important;min-height:50px!important;
+  border-radius:999px!important;box-shadow:0 4px 14px rgba(0,0,0,.12)!important;
+}
+.app-cart-sticky-checkout{
+  position:fixed!important;left:50%!important;right:auto!important;
+  bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;
+  transform:translateX(-50%)!important;width:min(calc(100% - 32px),398px)!important;
+  height:auto!important;min-height:0!important;padding:8px 12px 10px!important;
+  gap:8px!important;background:rgba(255,255,255,.96)!important;
+  border:1px solid rgba(0,0,0,.06)!important;border-radius:22px!important;
+  box-shadow:0 4px 18px rgba(0,0,0,.08)!important;overflow:visible!important;
+}
+body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
+  bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;
+}
+.app-cart-sticky-checkout>#app-cart-checkout{
+  width:100%!important;max-width:none!important;height:49px!important;min-height:49px!important;
+  flex:0 0 49px!important;border-radius:999px!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.12)!important;
+}
