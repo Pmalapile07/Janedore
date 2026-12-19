@@ -318,6 +318,22 @@ function getCartItemLineTotal(item) { return getCartItemUnitPrice(item) * item.q
 
 // --- Aggregate cart calculations ---
 function getCartTotalQty() { return S.cart.reduce((a, i) => a + i.qty, 0); }
+// Original catalogue value before any product-level sale price is applied.
+function getCartItemOriginalUnitPrice(item) {
+  const product = PRODUCTS.find(p => p.id === item.productId);
+  return product ? (Number(product.price) || 0) : (Number(item.price) || Number(item.salePrice) || 0);
+}
+function getCartOriginalSubtotal() {
+  return S.cart.reduce((total, item) => total + getCartItemOriginalUnitPrice(item) * item.qty, 0);
+}
+// Product markdowns are separate from customer-entered promo-code discounts.
+function getCartProductSavings() {
+  return S.cart.reduce((total, item) => {
+    const original = getCartItemOriginalUnitPrice(item);
+    const current = getCartItemUnitPrice(item);
+    return total + Math.max(0, original - current) * item.qty;
+  }, 0);
+}
 function getCartSubtotal() { return S.cart.reduce((a, i) => a + getCartItemLineTotal(i), 0); }
 
 // --- Discount calculations ---
@@ -939,6 +955,8 @@ function renderCartPage() {
   const hasSoldOut = cartHasSoldOutItem();
   html += `<div class="cart-card cart-totals">
     <div class="cart-totals-head"><span>Total to pay</span><span>${formatPrice(finalTotal + shipping.fee)}</span></div>
+    <div class="cart-totals-row"><span>Original subtotal</span><span>${formatPrice(getCartOriginalSubtotal())}</span></div>
+    ${getCartProductSavings() > 0 ? `<div class="cart-totals-row discount"><span>Product savings</span><span>-${formatPrice(getCartProductSavings())}</span></div>` : ''}
     <div class="cart-totals-row"><span>Subtotal</span><span>${formatPrice(getCartSubtotal())}</span></div>
     ${appliedDiscount ? `<div class="cart-totals-row discount"><span>Discount (${sanitizeHTML(appliedDiscount.code)}) <button class="cart-page-remove-discount" onclick="removePromoCode()" aria-label="Remove discount">×</button></span><span>-${formatPrice(discountAmount)}</span></div>` : ''}
     <div class="cart-totals-row"><span>Delivery fee${shipping.packages > 1 ? ` (${shipping.packages} packages)` : ''}</span><span>${'Calculated at checkout'}</span></div>
