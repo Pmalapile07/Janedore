@@ -4255,7 +4255,7 @@ function appSearchBrandRowsHTML(brands) {
   ).map(brand => {
     const name = appFormatBrandDisplayName(brand.name || brand.brandName || brand.brand || brand.label || '');
     const slug = String(brand.slug || brand.id || '');
-    const logoUrl = /^https?:\\/\\//i.test(String(brand.logoUrl || '').trim()) ? String(brand.logoUrl).trim() : '';
+    const logoUrl = /^https?:\/\//i.test(String(brand.logoUrl || '').trim()) ? String(brand.logoUrl).trim() : '';
     const logo = '<span class="app-brands-az-logo" aria-hidden="true">' +
       (logoUrl ? '<img src="' + appBrandEscape(logoUrl) + '" alt="" loading="lazy">' : '') +
       '</span>';
