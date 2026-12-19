@@ -2159,7 +2159,7 @@ document.querySelector('.app-shop-category-grid')?.addEventListener('click', eve
   if (!tile) return;
   if (tile.classList.contains('app-shop-brands-tile')) return;
   const label = tile.querySelector('span')?.textContent?.trim() || tile.textContent.trim();
-  const key = ({'New In':'new-in','Women':'women','Men':'men','Kids':'kids','Homeware':'homeware','Shoes':'shoes','Bags':'bags','Accessories':'accessories','Jewellery':'jewelry','Beauty':'beauty','Fragrances':'parfum','Lifestyle':'lifestyle','Activewear':'activewear','Streetwear':'streetwear','Sale':'sale','Gift Cards':'gift-cards'})[label];
+  const key = ({'New In':'new-in','Women':'women','Men':'men','Kids':'kids','Homeware':'homeware','Shoes':'shoes','Bags':'bags','Accessories':'accessories','Jewellery':'jewelry','Beauty':'beauty','Fragrances':'parfum','Lifestyle':'lifestyle','Activewear':'activewear','Streetwear':'streetwear','Offers':'sale','Gift Cards':'gift-cards'})[label];
   if (!key) return;
   event.preventDefault();
   if (appShopBrowseMenus[key]) appOpenShopDirectory(key);
