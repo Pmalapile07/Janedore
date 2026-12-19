@@ -837,6 +837,7 @@ function toggleCartPromoCode() {
   if (!fields || !button) return;
   fields.hidden = false;
   button.hidden = true;
+  button.setAttribute('aria-expanded', 'true');
 }
 
 function renderCartPage() {
@@ -921,29 +922,38 @@ function renderCartPage() {
     if (pouch) html += `<div class="cart-card cart-addon-item"><div class="cart-addon-img" style="background-image:url('${getProductThumbnail(pouch)}');"></div><div class="cart-addon-info"><div class="cart-addon-title">ADD-ON</div><div class="cart-addon-name">${sanitizeHTML(pouch.name)}</div><div class="cart-addon-price">${formatPrice(pouch.price)}</div></div><button class="cart-addon-btn" onclick="addPouchToCart();">Add</button></div>`;
   }
 
-  html += `<div class="cart-card cart-code">
-    <div class="cart-code-heading">
-      <span class="cart-card-title">Apply a code</span>
-      <button class="cart-code-toggle" type="button" onclick="toggleCartPromoCode()" aria-label="Add a promo code" aria-expanded="false" aria-controls="cart-code-fields"><i class="ph ph-plus" aria-hidden="true"></i></button>
-    </div>
-    <div class="cart-code-fields" id="cart-code-fields" hidden>
-      <label class="cart-code-label" for="cart-promo-input">Enter a promo code</label>
-      <div class="cart-code-row">
-        <input id="cart-promo-input" type="text" placeholder="Enter code" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter')applyPromoCode()">
-        <button type="button" onclick="applyPromoCode()">Apply</button>
+  const discountAmount = getDiscountAmount();
+  const subtotal = getCartSubtotal();
+  const originalSubtotal = S.cart.reduce((total, item) => {
+    const product = getCartProduct(item.productId);
+    const originalUnitPrice = product ? (Number(product.price) || 0) : (Number(item.price) || 0);
+    return total + originalUnitPrice * item.qty;
+  }, 0);
+  const hasSaleSubtotal = originalSubtotal > subtotal;
+  const hasSoldOut = cartHasSoldOutItem();
+
+  html += `</div><div class="cart-checkout-dock">
+    <div class="cart-card cart-code">
+      <div class="cart-code-heading">
+        <span class="cart-card-title">Apply a code</span>
+        <button class="cart-code-toggle" type="button" onclick="toggleCartPromoCode()" aria-label="Add a promo code" aria-expanded="false" aria-controls="cart-code-fields"><i class="ph ph-plus" aria-hidden="true"></i></button>
+      </div>
+      <div class="cart-code-fields" id="cart-code-fields" hidden>
+        <label class="cart-code-label" for="cart-promo-input">Enter a promo code</label>
+        <div class="cart-code-row">
+          <input id="cart-promo-input" type="text" placeholder="Enter code" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter')applyPromoCode()">
+          <button type="button" onclick="applyPromoCode()">Apply</button>
+        </div>
       </div>
     </div>
+    <div class="cart-card cart-totals">
+      <div class="cart-totals-heading">Order summary</div>
+      <div class="cart-totals-row"><span>Delivery</span><span>Calculated at checkout</span></div>
+      ${appliedDiscount ? `<div class="cart-totals-row discount"><span>Discount (${sanitizeHTML(appliedDiscount.code)}) <button class="cart-page-remove-discount" onclick="removePromoCode()" aria-label="Remove discount">×</button></span><span>-${formatPrice(discountAmount)}</span></div>` : ''}
+      <div class="cart-totals-row cart-subtotal-row"><span>Subtotal</span><span class="cart-subtotal-prices">${hasSaleSubtotal ? `<s>${formatPrice(originalSubtotal)}</s>` : ''}<strong${hasSaleSubtotal ? ' class="is-sale"' : ''}>${formatPrice(subtotal)}</strong></span></div>
+      <button class="cart-checkout-btn"${hasSoldOut ? ' disabled' : ''} onclick="handleCheckoutClick()">Checkout Now</button>
+    </div>
   </div>`;
-
-  const discountAmount = getDiscountAmount();
-  const hasSoldOut = cartHasSoldOutItem();
-  html += `<div class="cart-card cart-totals">
-    <div class="cart-totals-head"><span>Total to pay</span><span>${formatPrice(finalTotal + shipping.fee)}</span></div>
-    <div class="cart-totals-row"><span>Subtotal</span><span>${formatPrice(getCartSubtotal())}</span></div>
-    ${appliedDiscount ? `<div class="cart-totals-row discount"><span>Discount (${sanitizeHTML(appliedDiscount.code)}) <button class="cart-page-remove-discount" onclick="removePromoCode()" aria-label="Remove discount">×</button></span><span>-${formatPrice(discountAmount)}</span></div>` : ''}
-    <div class="cart-totals-row"><span>Delivery fee${shipping.packages > 1 ? ` (${shipping.packages} packages)` : ''}</span><span>${'Calculated at checkout'}</span></div>
-    <button class="cart-checkout-btn"${hasSoldOut ? ' disabled' : ''} onclick="handleCheckoutClick()">Proceed to checkout</button>
-  </div></div>`;
   const inspired = cartInspiredProducts();
   html += cartSliderHtml('Inspired by your bag', inspired);
   DOM.cartPageContent.innerHTML = html;
