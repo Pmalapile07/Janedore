@@ -406,6 +406,8 @@ function renderCheckoutSummary() {
     }).join('');
   }
 
+  const productSavings = getCartProductSavings();
+  const originalSubtotal = getCartOriginalSubtotal();
   const discountRow = discountAmount > 0
     ? `<div class="checkout-totals-row discount"><span>Discount${appliedDiscount ? ' (' + sanitizeHTML(appliedDiscount.code) + ')' : ''} <button type="button" class="cart-page-remove-discount" onclick="removePromoCode()" aria-label="Remove discount">×</button></span><span>-${formatPrice(discountAmount)}</span></div>`
     : '';
@@ -414,6 +416,8 @@ function renderCheckoutSummary() {
     : '';
   const totalsHtml = `<div class="checkout-totals-head${vatLine ? ' has-vat' : ''}"><span>Total to pay</span><span>${formatPrice(total)}</span></div>
     ${vatLine}
+    <div class="checkout-totals-row"><span>Original subtotal</span><span>${formatPrice(originalSubtotal)}</span></div>
+    ${productSavings > 0 ? `<div class="checkout-totals-row discount"><span>Product savings</span><span>-${formatPrice(productSavings)}</span></div>` : ''}
     <div class="checkout-totals-row"><span>Subtotal</span><span>${formatPrice(subtotal)}</span></div>
     ${discountRow}
     <div class="checkout-totals-row"><span>Delivery fee${packages > 1 ? ' (' + packages + ' packages)' : ''}</span><span>${bobGoCheckoutQuote ? (shipping === 0 ? 'Free' : formatPrice(shipping)) : 'Calculated at checkout'}</span></div>`;
