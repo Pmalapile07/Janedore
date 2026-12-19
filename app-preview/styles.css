@@ -393,10 +393,10 @@ body.app-cart-open.app-cart-empty-state .bottom-nav{display:grid!important}
 
 /* App bag progress mirrors the website's three compact header circles. */
 .app-checkout-steps{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;margin-left:auto;padding:0;background:transparent}
-.app-checkout-step{width:32px;height:32px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1.5px solid #d5d5d5;border-radius:50%;background:#fff;color:#777;font:500 14px/1 Inter,Arial,sans-serif}
-.app-checkout-step i{display:none;font-size:16px}
-.app-checkout-step.is-current{border:2px solid #809ADD;background:#fff;color:#111}
-.app-checkout-step.is-done{border:2px solid #E0EBFF;background:#E0EBFF;color:#111}
+.app-checkout-step{width:32px;height:32px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1.5px solid #111;border-radius:50%;background:#111;color:#fff;font:500 14px/1 Inter,Arial,sans-serif}
+.app-checkout-step i{display:none;font-size:16px;color:#fff}
+.app-checkout-step.is-current{border:2px solid #111;background:#111;color:#fff}
+.app-checkout-step.is-done{border:2px solid #111;background:#111;color:#fff}
 .app-checkout-step.is-done .app-checkout-step-num{display:none}
 .app-checkout-step.is-done i{display:block}
 
