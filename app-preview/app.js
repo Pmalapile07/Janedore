@@ -3171,8 +3171,21 @@ async function appCartHydrateItems(items) {
       if (!item.vendorId && product.vendorId) { item.vendorId = product.vendorId; changed = true; }
       if (!item.brand && product.brand) { item.brand = product.brand; changed = true; }
       if (!item.name && (product.name || product.title)) { item.name = product.name || product.title; changed = true; }
-      if (item.price == null && product.price != null) { item.price = product.price; changed = true; }
-      if (item.salePrice == null && product.salePrice != null) { item.salePrice = product.salePrice; changed = true; }
+      // Keep cart pricing aligned with the current product record. A stored
+      // zero/old salePrice must not hide a sale that is now active.
+      const currentPrice = Number(product.price);
+      const currentSalePrice = Number(product.salePrice);
+      if (Number.isFinite(currentPrice) && currentPrice > 0 && Number(item.price) !== currentPrice) {
+        item.price = currentPrice;
+        changed = true;
+      }
+      const validSalePrice = Number.isFinite(currentSalePrice) && currentSalePrice > 0 && currentSalePrice < currentPrice
+        ? currentSalePrice
+        : 0;
+      if (Number(item.salePrice) !== validSalePrice) {
+        item.salePrice = validSalePrice;
+        changed = true;
+      }
       if (!item.thumbnail) {
         const images = appProductImages(product);
         if (images.length) { item.thumbnail = images[0]; changed = true; }
