@@ -2273,3 +2273,22 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 /* Search pills all use the same neutral grey treatment, including selected pills. */
 .app-search-view .app-shop-category-pill,
 .app-search-view .app-search-recent-query{border:0!important;background:#F4F4F4!important;color:#111!important;box-shadow:none!important}
+
+
+/* Shop Offers tile: keep the heading and discount message together. */
+.app-shop-sale-tile{align-items:center!important}
+.app-shop-sale-copy{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.app-shop-sale-copy>span{position:relative;z-index:1;color:#fff;font:500 16px/1.2 Inter,Arial,sans-serif}
+.app-shop-sale-copy>small{color:#fff;font:400 11px/1.35 Inter,Arial,sans-serif}
+.app-shop-sale-copy>small sup{position:relative;top:-.25em;margin-left:1px;font-size:.72em;line-height:0;vertical-align:super}
+
+/* Bottom navigation: black status dots and sage-green selected icon only. */
+.bottom-nav .nav-cart-count,
+.bottom-nav .nav-wishlist-count{background:#111!important}
+.bottom-nav .nav-item.selected>i,
+.bottom-nav .nav-item.selected>.home-mark,
+.bottom-nav .nav-item.selected>.brands-nav-mark,
+.bottom-nav .nav-item.selected>svg{color:#E6EDD4!important;fill:#E6EDD4!important;stroke:#E6EDD4!important}
+.bottom-nav .nav-item.selected>svg *,
+.bottom-nav .nav-item.selected>.home-mark *,
+.bottom-nav .nav-item.selected>.brands-nav-mark *{fill:#E6EDD4!important;stroke:#E6EDD4!important}
