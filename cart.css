@@ -334,6 +334,42 @@ body:has(#page-checkout.active) #main-nav .search-bar-row {
 .cart-checkout-btn:hover { background: #333; }
 .cart-checkout-btn:disabled { background: #ccc; cursor: not-allowed; }
 
+
+/* Sticky cart checkout area: promo code, order summary and checkout
+   action stay together at the bottom of the app preview. */
+.cart-page:not(.is-empty) { padding-bottom: 420px; }
+.cart-checkout-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 840;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 10px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fff;
+  box-shadow: 0 -4px 18px rgba(0,0,0,0.06);
+}
+.cart-checkout-dock .cart-card { padding: 8px 12px; }
+.cart-checkout-dock .cart-code-heading { min-height: 28px; }
+.cart-checkout-dock .cart-code-heading .cart-card-title { font-size: 14px; }
+.cart-checkout-dock .cart-code-toggle { width: 28px; height: 28px; font-size: 19px; }
+.cart-checkout-dock .cart-code-label { margin-top: 8px; }
+.cart-totals-heading { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.cart-checkout-dock .cart-totals-row { margin: 5px 0; font-size: 12px; }
+.cart-checkout-dock .cart-checkout-btn { margin-top: 8px; height: 42px; }
+.cart-subtotal-prices { display: inline-flex; align-items: center; gap: 8px; }
+.cart-subtotal-prices s { color: #999; font-size: 11px; font-weight: 400; }
+.cart-subtotal-prices strong { font-size: 13px; font-weight: 600; }
+.cart-subtotal-prices strong.is-sale { color: #c0392b; }
+@media (min-width: 660px) {
+  .cart-checkout-dock { padding-left: 10px; padding-right: 10px; }
+}
+
 /* Empty bag: plain white page, no cards — bag icon, message, a black
    Continue Shopping button, then a product slider (#cart-slider-grid
    shares the New Arrivals slider rules in product-grid.css). */
