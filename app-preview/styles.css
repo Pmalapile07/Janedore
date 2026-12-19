@@ -346,7 +346,7 @@ body.app-product-image-viewer-open{overflow:hidden!important}
 .app-cart-item-controls>span{min-width:22px;text-align:center;font:500 12px/1 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums}
 .app-cart-item-controls .app-cart-qty-action{display:flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:transparent;color:#111;cursor:pointer}
 .app-cart-item-controls .app-cart-qty-action i{font-size:15px;line-height:1}
-.app-cart-item-badge{box-sizing:border-box;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:static;display:inline-flex;align-items:center;padding:3px 5px;background:#F4F4F4;color:#111;font:500 8px/1 Inter,Arial,sans-serif;letter-spacing:0;text-transform:uppercase}
+.app-cart-item-badge{box-sizing:border-box;max-width:none;min-height:18px;overflow:visible;text-overflow:clip;white-space:nowrap;position:static;display:inline-flex;align-items:center;justify-content:center;padding:4px 7px;border:0;border-radius:2px;background:#fff;color:#111;font:500 9px/1 Inter,Arial,sans-serif;letter-spacing:0;text-transform:uppercase}
 .app-cart-item-badge.is-sale{background:#C3143B;color:#fff}
 .app-cart-item-price{align-self:end;justify-self:end;white-space:nowrap;font:500 12px Inter,Arial,sans-serif}.app-cart-item-price.is-sale{display:inline-flex;align-items:baseline;gap:6px}.app-cart-item-price.is-sale strong{color:#C3143B;font:600 12px Inter,Arial,sans-serif}.app-cart-item-price.is-sale s{color:#000;font:400 calc(1em + 0.5px) Inter,Arial,sans-serif;text-decoration:line-through}
 .app-cart-summary{margin-top:22px;padding:18px 0;border-top:0}
@@ -588,7 +588,7 @@ body.app-cart-open.app-cart-empty-state .bottom-nav{display:grid!important}
 .app-shop-designers-tile{position:relative;overflow:hidden;background:#fff;color:#000}
 .app-shop-designers-tile>span{position:relative;z-index:1;color:#000}
 .app-shop-designers-art{position:absolute;top:0;right:0;width:12.92%;height:100%;object-fit:contain;object-position:center;filter:brightness(0);pointer-events:none}
-.app-shop-gift-cards{position:relative;overflow:hidden;background:#809ADD!important;color:#fff}
+.app-shop-gift-cards{position:relative;overflow:hidden;background:#000!important;color:#fff}
 .app-shop-gift-cards>span{position:relative;z-index:1;color:#fff}
 .app-shop-gift-card-art{position:absolute;top:0;right:-4px;width:34%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
 /* Keep Shop destination tiles at the same intended size on narrow Android viewports.
