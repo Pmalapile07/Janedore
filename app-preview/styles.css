@@ -2304,3 +2304,20 @@ body.app-favorites-active .app-header .app-search-row{display:none}
   color:#111!important;
   -webkit-text-fill-color:#111!important;
 }
+
+
+/* Cart consistency: match Checkout now to Add to bag typography, and align
+   the subtotal amount with its label. */
+.app-cart-sticky-checkout>#app-cart-checkout{
+  font-family:Inter,Arial,sans-serif!important;
+  font-size:13px!important;
+  font-weight:500!important;
+  letter-spacing:0!important;
+  text-transform:none!important;
+}
+.app-cart-sticky-total>strong{
+  font-family:Inter,Arial,sans-serif!important;
+  font-size:13px!important;
+  font-weight:600!important;
+  line-height:1.2!important;
+}
