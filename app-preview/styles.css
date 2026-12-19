@@ -362,7 +362,7 @@ body.app-product-image-viewer-open{overflow:hidden!important}
 /* Website-style added-to-bag / wishlist feedback. */
 .app-added-toast{position:fixed;z-index:1200;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom) + 76px + 12px);width:auto;max-width:398px;margin:0 auto;min-height:56px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:16px;background:#E6EDD4;color:#111;font-family:Inter,Arial,sans-serif;overflow:hidden;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 .app-added-toast.show{opacity:1;transform:translateY(0);pointer-events:auto}
-.app-added-toast-progress{position:absolute;top:0;left:0;width:100%;height:4px;background:#fff;transform-origin:left center}
+.app-added-toast-progress{position:absolute;top:0;left:0;width:100%;height:4px;background:#111;transform-origin:left center}
 .app-added-toast-icon{font-size:21px;line-height:1;flex-shrink:0}
 .app-added-toast-text{flex:1;min-width:0;font-size:13px;font-weight:500}
 .app-added-toast-close{flex:0 0 28px;width:28px;height:28px;margin:-4px -6px -4px 0;padding:0;border:0;background:transparent;color:#111;display:flex;align-items:center;justify-content:center;font-size:18px}
@@ -407,7 +407,7 @@ body.app-cart-open.app-cart-empty-state .bottom-nav{display:grid!important}
 .app-cart-delivery-copy p{margin:0 0 9px;font:400 12px/1.45 Inter,Arial,sans-serif}
 .app-cart-delivery-copy p strong{font-weight:600}
 .app-cart-delivery-track{height:4px;width:100%;overflow:hidden;background:rgba(255,255,255,.55)}
-.app-cart-delivery-track span{display:block;height:100%;background:#fff;transition:width .25s ease}
+.app-cart-delivery-track span{display:block;height:100%;background:#111;transition:width .25s ease}
 
 /* Discount code and matching totals. */
 .app-cart-promo{margin-top:20px;padding:16px 0;border-top:1px solid #e5e5e5;border-bottom:0}
