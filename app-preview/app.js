@@ -4249,6 +4249,23 @@ function appSearchRecentSave(entry) {
   const user=appAuth.currentUser;
   if(user&&!user.isAnonymous) appProductDb.collection('customers').doc(user.uid).set({recentSearches:list},{merge:true}).catch(error=>console.warn('[APP SEARCH] Could not save recent searches:',error.message));
 }
+function appSearchBrandRowsHTML(brands) {
+  const rows = (brands || []).slice().sort((a,b) =>
+    String(a.name || a.brandName || a.brand || a.label || '').localeCompare(String(b.name || b.brandName || b.brand || b.label || ''))
+  ).map(brand => {
+    const name = appFormatBrandDisplayName(brand.name || brand.brandName || brand.brand || brand.label || '');
+    const slug = String(brand.slug || brand.id || '');
+    const logoUrl = /^https?:\\/\\//i.test(String(brand.logoUrl || '').trim()) ? String(brand.logoUrl).trim() : '';
+    const logo = '<span class="app-brands-az-logo" aria-hidden="true">' +
+      (logoUrl ? '<img src="' + appBrandEscape(logoUrl) + '" alt="" loading="lazy">' : '') +
+      '</span>';
+    return '<a class="app-search-brand-row" href="/brands/' + encodeURIComponent(slug) + '" data-brand-link data-brand-slug="' + appBrandEscape(slug) + '">' +
+      logo + '<span class="app-brands-az-name">' + appBrandEscape(name) + '</span>' +
+      '<i class="ph-thin ph-caret-right app-brands-az-chevron" aria-hidden="true"></i></a>';
+  }).join('');
+  return rows ? '<div class="app-search-brand-list">' + rows + '</div>' : '';
+}
+
 function appSearchRenderRecent() {
   if(!appSearchBody)return;
   const recent=appSearchRecentLoad();
@@ -4259,7 +4276,7 @@ function appSearchRenderRecent() {
   const brands=recent.filter(entry=>entry.type==='brand').map(entry=>appBrandDirectoryData.find(brand=>String(brand.slug||brand.id)===String(entry.slug))||entry).filter(entry=>entry.name||entry.label);
   const categoryHTML=categories.length?'<div class="app-search-recent-pills">'+categories.map(entry=>'<button type="button" class="app-shop-category-pill" data-search-recent-category="'+appSearchEscape(entry.label)+'">'+appSearchEscape(entry.label)+'</button>').join('')+'</div>':'';
   const queryHTML=queries.length?'<div class="app-search-recent-pills app-search-recent-query-pills">'+queries.map(entry=>'<button type="button" class="app-search-recent-query" data-search-recent-query="'+appSearchEscape(entry.label)+'">'+appSearchEscape(entry.label)+'</button>').join('')+'</div>':'';
-  const brandHTML=brands.length?'<div class="app-search-results-title">Brands</div><div class="app-search-recent-brands">'+brands.map(brand=>{const name=String(brand.name||brand.brandName||brand.brand||brand.label||'').trim();const slug=String(brand.slug||brand.id||'');const logo=String(brand.logoUrl||'');return '<a class="app-search-recent-brand" href="/brands/'+encodeURIComponent(slug)+'" data-brand-link data-brand-slug="'+appSearchEscape(slug)+'"><span class="app-brands-az-logo">'+(logo.startsWith('https://')?'<img src="'+appSearchEscape(logo)+'" alt="" loading="lazy">':'')+'</span><span>'+appSearchEscape(name)+'</span><i class="ph-thin ph-caret-right" aria-hidden="true"></i></a>';}).join('')+'</div>':'';
+  const brandHTML=brands.length?'<div class="app-search-results-title">Brands</div>'+appSearchBrandRowsHTML(brands):'';
   const productHTML=products.length?'<div class="app-search-results-title">Products</div><div class="app-search-results-grid">'+products.map(appSearchProductCard).join('')+'</div>':'';
   appSearchBody.innerHTML='<div class="app-search-section-head"><span class="app-search-section-title">Recent searches</span><button type="button" class="app-search-clear-recent" id="app-search-clear-recent">Clear</button></div>'+categoryHTML+queryHTML+brandHTML+productHTML;
   appUpdateWishlistCardIndicators(appSearchBody);
@@ -4312,7 +4329,7 @@ function appSearchRender(value) {
       ).join('')+'</div>'
     : '';
   const brandHTML=brands.length
-    ? '<div class="app-search-results-title">Brands</div>'+appBuildBrandDirectoryHTML(brands, false)
+    ? '<div class="app-search-results-title">Brands</div>'+appSearchBrandRowsHTML(brands)
     : '';
   const productHTML=products.length
     ? '<div class="app-search-results-title">Products</div><div class="app-search-results-grid">'+products.map(appSearchProductCard).join('')+'</div>'
