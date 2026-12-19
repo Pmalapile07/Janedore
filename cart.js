@@ -967,19 +967,7 @@ function renderCartPage() {
     </div>
   </div>`;
 
-  html += `<div class="cart-card cart-code">
-    <div class="cart-code-heading">
-      <span class="cart-card-title">Apply a code</span>
-      <button class="cart-code-toggle" type="button" onclick="toggleCartPromoCode()" aria-label="Add a promo code" aria-expanded="false" aria-controls="cart-code-fields"><i class="ph ph-plus" aria-hidden="true"></i></button>
-    </div>
-    <div class="cart-code-fields" id="cart-code-fields" hidden>
-      <label class="cart-code-label" for="cart-promo-input">Enter a promo code</label>
-      <div class="cart-code-row">
-        <input id="cart-promo-input" type="text" placeholder="Enter code" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter')applyPromoCode()">
-        <button type="button" onclick="applyPromoCode()">Apply</button>
-      </div>
-    </div>
-  </div></div>`;
+  html += `</div>`;
   const inspired = cartInspiredProducts();
   html += cartSliderHtml('Inspired by your bag', inspired);
   DOM.cartPageContent.innerHTML = html;
