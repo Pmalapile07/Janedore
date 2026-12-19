@@ -2093,20 +2093,20 @@ const appShopBrowseMenus = {
     ['Activewear','activewear','men'],['Streetwear','streetwear','men']
   ],
   kids:[
-    ['All','kids','all'],['Girls’ clothing','girls','all'],['Boys’ clothing','boys','all'],['Baby clothing','baby','all'],
-    ['Kids’ shoes','kids-shoes','all'],['Kids’ accessories','kids-accessories','all'],['Kids’ care','kids-care','all'],
+    ['All','kids','all'],['Girls','girls','all'],['Boys','boys','all'],['Baby','baby','all'],
+    ['Shoes','kids-shoes','all'],['Accessories','kids-accessories','all'],['Care','kids-care','all'],
     ['Nursery','nursery','all'],['Toys & play','toys-play','all']
   ],
   homeware:[['All','homeware','all'],['Tableware','tableware','all'],['Drinkware','drinkware','all'],['Kitchen','kitchen','all'],['Candles','candles','all'],['Home fragrance','home-fragrance','all'],['Décor','decor','all'],['Bedding','bedding','all'],['Bath & towels','bath','all'],['Cushions & throws','cushions','all'],['Lighting','lighting','all'],['Wall art','wall-art','all'],['Storage','storage','all']],
-  shoes:[['All shoes','shoes','all'],['Sneakers','sneakers','all'],['Heels','heels','all'],['Flats','flats','all'],['Boots','boots','all'],['Sandals','sandals','all'],['Slides','slides','all'],['Wedges','wedges','all'],['Loafers','loafers','all'],['Formal shoes','formal-shoes','all'],['Sports shoes','sports-shoes','all'],['Flip-flops','flip-flops','all']],
-  bags:[['All bags','bags','all'],['Handbags','handbags','all'],['Shoulder bags','shoulder-bags','all'],['Crossbody bags','crossbody-bags','all'],['Tote bags','tote-bags','all'],['Clutches','clutches','all'],['Backpacks','backpacks','all'],['Travel bags','travel-bags','all'],['Laptop bags','laptop-bags','all']],
-  accessories:[['All accessories','accessories','all'],['Jewellery','jewelry','all'],['Sunglasses','sunglasses','all'],['Belts','belts','all'],['Hats & caps','hats','all'],['Scarves','scarves','all'],['Hair accessories','hair-accessories','all'],['Wallets & purses','wallets','all'],['Watches','watches','all']],
-  jewelry:[['All jewellery','jewelry','all'],['Earrings','earrings','all'],['Necklaces','necklaces','all'],['Rings','rings','all'],['Bracelets','bracelets','all'],['Bangles','bangles','all'],['Anklets','anklets','all'],['Jewellery sets','jewelry-sets','all']],
-  beauty:[['All beauty','beauty','all'],['Fragrance','parfum','all'],['Skincare','skincare','all'],['Makeup','makeup','all'],['Hair care','hair-care','all'],['Bath & body','bath-body','all'],['Nails','nails','all'],['Beauty tools','beauty-tools','all']],
-  parfum:[['All fragrances','parfum','all'],['Perfume','perfume','all'],['Body mists','body-mists','all'],['Home fragrance','home-fragrance','all']],
-  lifestyle:[['All lifestyle','lifestyle','all'],['Travel','travel','all'],['Wellness','wellness','all'],['Tech accessories','tech-accessories','all'],['Leisure','leisure','all']],
-  activewear:[['All activewear','activewear','all'],['Leggings','leggings','all'],['Joggers','joggers','all'],['Tops','tops','all'],['Sports shoes','sports-shoes','all']],
-  streetwear:[['All streetwear','streetwear','all'],['T-shirts','t-shirts','all'],['Jeans','jeans','all'],['Joggers','joggers','all'],['Knitwear','knitwear','all'],['Jackets','jackets','all'],['Sneakers','sneakers','all'],['Hats & caps','hats','all']]
+  shoes:[['All','shoes','all'],['Sneakers','sneakers','all'],['Heels','heels','all'],['Flats','flats','all'],['Boots','boots','all'],['Sandals','sandals','all'],['Slides','slides','all'],['Wedges','wedges','all'],['Loafers','loafers','all'],['Formal shoes','formal-shoes','all'],['Sports shoes','sports-shoes','all'],['Flip-flops','flip-flops','all']],
+  bags:[['All','bags','all'],['Handbags','handbags','all'],['Shoulder bags','shoulder-bags','all'],['Crossbody bags','crossbody-bags','all'],['Tote bags','tote-bags','all'],['Clutches','clutches','all'],['Backpacks','backpacks','all'],['Travel bags','travel-bags','all'],['Laptop bags','laptop-bags','all']],
+  accessories:[['All','accessories','all'],['Jewellery','jewelry','all'],['Sunglasses','sunglasses','all'],['Belts','belts','all'],['Hats & caps','hats','all'],['Scarves','scarves','all'],['Hair accessories','hair-accessories','all'],['Wallets & purses','wallets','all'],['Watches','watches','all']],
+  jewelry:[['All','jewelry','all'],['Earrings','earrings','all'],['Necklaces','necklaces','all'],['Rings','rings','all'],['Bracelets','bracelets','all'],['Bangles','bangles','all'],['Anklets','anklets','all'],['Jewellery sets','jewelry-sets','all']],
+  beauty:[['All','beauty','all'],['Fragrance','parfum','all'],['Skincare','skincare','all'],['Makeup','makeup','all'],['Hair care','hair-care','all'],['Bath & body','bath-body','all'],['Nails','nails','all'],['Beauty tools','beauty-tools','all']],
+  parfum:[['All','parfum','all'],['Perfume','perfume','all'],['Body mists','body-mists','all'],['Home fragrance','home-fragrance','all']],
+  lifestyle:[['All','lifestyle','all'],['Travel','travel','all'],['Wellness','wellness','all'],['Tech accessories','tech-accessories','all'],['Leisure','leisure','all']],
+  activewear:[['All','activewear','all'],['Leggings','leggings','all'],['Joggers','joggers','all'],['Tops','tops','all'],['Sports shoes','sports-shoes','all']],
+  streetwear:[['All','streetwear','all'],['T-shirts','t-shirts','all'],['Jeans','jeans','all'],['Joggers','joggers','all'],['Knitwear','knitwear','all'],['Jackets','jackets','all'],['Sneakers','sneakers','all'],['Hats & caps','hats','all']]
 };
 function appBuildShopBrowseDirectoryHTML(key) {
   const items = appShopBrowseMenus[key] || [];
