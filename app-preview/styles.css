@@ -2292,3 +2292,8 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 .bottom-nav .nav-item.selected>svg *,
 .bottom-nav .nav-item.selected>.home-mark *,
 .bottom-nav .nav-item.selected>.brands-nav-mark *{fill:#E6EDD4!important;stroke:#E6EDD4!important}
+
+/* Use the filled Phosphor glyph for whichever bottom-navigation tab is selected. */
+.bottom-nav .nav-item.selected > .nav-regular-icon{
+  font-family:"Phosphor-Fill"!important;
+}
