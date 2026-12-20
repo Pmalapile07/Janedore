@@ -2335,7 +2335,7 @@ body.app-favorites-active .app-header .app-search-row{display:none}
   display:flex!important;
   align-items:center!important;
   justify-content:space-between!important;
-  gap:16px!important;
+  gap:48px!important;
   text-align:left!important;
 }
 .app-cart-sticky-checkout>#app-cart-checkout>span{
@@ -2349,7 +2349,7 @@ body.app-favorites-active .app-header .app-search-row{display:none}
   flex:0 0 auto;
   margin-left:auto;
   color:#fff!important;
-  font:600 13px/1.2 Inter,Arial,sans-serif!important;
+  font:600 12px/1.2 Inter,Arial,sans-serif!important;
   white-space:nowrap;
   text-align:right;
 }
