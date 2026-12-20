@@ -3513,9 +3513,10 @@ function appRenderCart(skipHydration) {
   }
   const subtotal = appCartSubtotal(items);
   const discountAmount = appCartDiscountAmount(items, subtotal);
-  const stickyTotalValue = document.getElementById('app-cart-sticky-total-value');
+  const stickyItemCount = document.getElementById('app-cart-sticky-item-count');
   const hasFreeDeliveryDiscount = !!(appAppliedDiscount && appAppliedDiscount.type === 'free_shipping');
-  if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(subtotal);
+  const itemCount = items.reduce(function(total, item) { return total + Math.max(1, Number(item.qty) || 1); }, 0);
+  if (stickyItemCount) stickyItemCount.textContent = '· ' + itemCount + (itemCount === 1 ? ' item' : ' items');
   const cards = items.map(function(item, index) {
     const quantity = Math.max(1, Number(item.qty) || 1);
     const image = typeof item.thumbnail === 'string' && /^https:\/\//i.test(item.thumbnail) ? item.thumbnail : '';
