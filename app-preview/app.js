@@ -3547,7 +3547,15 @@ function appRenderCart(skipHydration) {
   if (stickyItemCount) stickyItemCount.textContent = '· ' + itemCount + (itemCount === 1 ? ' item' : ' items');
   if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(subtotal);
   if (summarySubtotal) summarySubtotal.textContent = appCartFormat(subtotal);
-  if (summaryDiscountRow) summaryDiscountRow.hidden = saleSavings <= 0;
+  if (summaryDiscountRow) {
+    if (saleSavings > 0) {
+      summaryDiscountRow.hidden = false;
+      summaryDiscountRow.style.removeProperty('display');
+    } else {
+      summaryDiscountRow.hidden = true;
+      summaryDiscountRow.style.setProperty('display', 'none', 'important');
+    }
+  }
   if (summaryDiscountLabel) summaryDiscountLabel.textContent = saleDiscountPercent > 0 ? 'Discount (' + saleDiscountPercent + '%)' : 'Discount';
   if (summaryDiscount) summaryDiscount.textContent = '−' + appCartFormat(saleSavings);
   if (summaryDelivery) summaryDelivery.textContent = 'Calculated at checkout';
