@@ -2378,17 +2378,20 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 .app-cart-sticky-summary-head{margin-bottom:12px!important;}
 
 
-/* Refine the cart toggle: clip the part outside the panel and keep a full-width top rule. */
+/* Cart chevron forms an upward half-circle bump at the panel's top edge. */
 .app-cart-sticky-checkout{
-  overflow:hidden!important;
+  overflow:visible!important;
   border-top:1px solid #e8e8e8!important;
   padding-top:8px!important;
 }
 .app-cart-summary-toggle{
   top:-18px!important;
+  height:36px!important;
+  overflow:hidden!important;
+  clip-path:inset(0 0 50% 0)!important;
   box-shadow:none!important;
   border-color:#e7e7e7!important;
 }
 .app-cart-summary-toggle i{
-  transform:translateY(8px);
+  transform:translateY(-8px);
 }
