@@ -2328,3 +2328,29 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 .app-cart-order-summary-row.app-cart-order-discount span{color:#666;font:400 12px/1.35 Inter,Arial,sans-serif}
 .app-cart-order-summary-row.app-cart-order-discount strong{color:#C3143B;font:600 12px/1.35 Inter,Arial,sans-serif}
 
+
+
+/* Cart checkout button: label left, subtotal amount right. */
+.app-cart-sticky-checkout>#app-cart-checkout{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:16px!important;
+  text-align:left!important;
+}
+.app-cart-sticky-checkout>#app-cart-checkout>span{
+  display:block;
+  flex:1 1 auto;
+  min-width:0;
+  text-align:left;
+}
+.app-cart-sticky-checkout>#app-cart-checkout>strong{
+  display:block;
+  flex:0 0 auto;
+  margin-left:auto;
+  color:#fff!important;
+  font:600 13px/1.2 Inter,Arial,sans-serif!important;
+  white-space:nowrap;
+  text-align:right;
+}
+.app-cart-sticky-checkout>.app-cart-sticky-discount{width:100%;}
