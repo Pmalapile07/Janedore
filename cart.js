@@ -922,14 +922,16 @@ function renderCartPage() {
     if (pouch) html += `<div class="cart-card cart-addon-item"><div class="cart-addon-img" style="background-image:url('${getProductThumbnail(pouch)}');"></div><div class="cart-addon-info"><div class="cart-addon-title">ADD-ON</div><div class="cart-addon-name">${sanitizeHTML(pouch.name)}</div><div class="cart-addon-price">${formatPrice(pouch.price)}</div></div><button class="cart-addon-btn" onclick="addPouchToCart();">Add</button></div>`;
   }
 
-  const discountAmount = getDiscountAmount();
   const subtotal = getCartSubtotal();
   const originalSubtotal = S.cart.reduce((total, item) => {
     const product = getCartProduct(item.productId);
     const originalUnitPrice = product ? (Number(product.price) || 0) : (Number(item.price) || 0);
     return total + originalUnitPrice * item.qty;
   }, 0);
-  const hasSaleSubtotal = originalSubtotal > subtotal;
+  const finalSubtotal = getCartTotalAfterDiscount();
+  // One discount line includes both catalogue markdowns and any applied code.
+  const totalDiscount = Math.max(0, originalSubtotal - finalSubtotal);
+  const hasAnyDiscount = totalDiscount > 0;
   const hasSoldOut = cartHasSoldOutItem();
 
   html += `</div><div class="cart-checkout-dock">
@@ -949,8 +951,8 @@ function renderCartPage() {
     <div class="cart-card cart-totals">
       <div class="cart-totals-heading">Order summary</div>
       <div class="cart-totals-row"><span>Delivery</span><span>Calculated at checkout</span></div>
-      ${appliedDiscount ? `<div class="cart-totals-row discount"><span>Discount (${sanitizeHTML(appliedDiscount.code)}) <button class="cart-page-remove-discount" onclick="removePromoCode()" aria-label="Remove discount">×</button></span><span>-${formatPrice(discountAmount)}</span></div>` : ''}
-      <div class="cart-totals-row cart-subtotal-row"><span>Subtotal</span><span class="cart-subtotal-prices">${hasSaleSubtotal ? `<s>${formatPrice(originalSubtotal)}</s>` : ''}<strong${hasSaleSubtotal ? ' class="is-sale"' : ''}>${formatPrice(subtotal)}</strong></span></div>
+      ${hasAnyDiscount ? `<div class="cart-totals-row discount"><span>Discount${appliedDiscount ? ' (' + sanitizeHTML(appliedDiscount.code) + ')' : ''} ${appliedDiscount ? '<button class="cart-page-remove-discount" onclick="removePromoCode()" aria-label="Remove discount">×</button>' : ''}</span><span>-${formatPrice(totalDiscount)}</span></div>` : ''}
+      <div class="cart-totals-row cart-subtotal-row"><span>Subtotal</span><span class="cart-subtotal-prices">${hasAnyDiscount ? `<s>${formatPrice(originalSubtotal)}</s>` : ''}<strong${hasAnyDiscount ? ' class="is-sale"' : ''}>${formatPrice(finalSubtotal)}</strong></span></div>
       <button class="cart-checkout-btn"${hasSoldOut ? ' disabled' : ''} onclick="handleCheckoutClick()">Checkout Now</button>
     </div>
   </div>`;
