@@ -229,6 +229,7 @@
    with white text. SALE is red with white text, matching the red sale
    price. */
 .product-badge {
+  border-radius: 0;
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.14em;
