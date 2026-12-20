@@ -3562,8 +3562,7 @@ function appRenderCart(skipHydration) {
     ? '<div class="app-cart-order-summary-row app-cart-order-discount"><span>' + discountLabel + '</span><strong>' + (discountAmount > 0 ? '-' + appCartFormat(discountAmount) : 'Free delivery') + '</strong></div>'
     : '';
   appCartContent.innerHTML = (deliveryBanner ? '<div class="app-cart-delivery-slot" id="app-cart-delivery-slot">' + deliveryBanner + '</div>' : '') +
-    '<div class="app-cart-items">' + cards + '</div>' +
-    appCartPromoHtml();
+    '<div class="app-cart-items">' + cards + '</div>';
   if (stepper) stepper.hidden = false;
   const stickyCheckout = document.getElementById('app-cart-sticky-checkout');
   if (stickyCheckout) stickyCheckout.hidden = false;
@@ -3604,6 +3603,10 @@ if (appCartView) {
       return;
     }
     if (event.target.closest('#app-cart-checkout')) { window.location.href = '/checkout'; return; }
+  });
+}
+if (appCartView) {
+  appCartView.addEventListener('keydown', function(event) {
   });
 }
 if (appCartContent) {
