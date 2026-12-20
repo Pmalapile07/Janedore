@@ -2324,5 +2324,6 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 
 
 /* Keep the cart discount row visually consistent with Delivery; only the amount is red. */
+.app-cart-order-summary-row.app-cart-order-discount{margin-top:10px}
 .app-cart-order-summary-row.app-cart-order-discount span{color:#666;font:400 12px/1.35 Inter,Arial,sans-serif}
 .app-cart-order-summary-row.app-cart-order-discount strong{color:#C3143B;font:600 12px/1.35 Inter,Arial,sans-serif}
