@@ -2327,3 +2327,11 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 .app-cart-order-summary-row.app-cart-order-discount{margin-top:10px}
 .app-cart-order-summary-row.app-cart-order-discount span{color:#666;font:400 12px/1.35 Inter,Arial,sans-serif}
 .app-cart-order-summary-row.app-cart-order-discount strong{color:#C3143B;font:600 12px/1.35 Inter,Arial,sans-serif}
+
+/* Keep Shipping & returns grouped within the expanded Product information panel. */
+.app-product-shipping-block{margin-top:22px;padding-top:18px;border-top:1px solid #eee}
+.app-product-shipping-block h3{margin:0 0 8px;color:#111;font:500 13px/1.35 Inter,Arial,sans-serif}
+.app-product-shipping-block>div{padding-top:0;color:#555;font:400 12px/1.65 Inter,Arial,sans-serif}
+
+/* Suggested products sits between product details and Frequently bought with. */
+.app-product-view .app-product-related{margin-top:28px}
