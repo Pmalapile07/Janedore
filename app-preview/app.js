@@ -3076,6 +3076,7 @@ let appCartNeedsRender = true;
 let appCartPromoFeedback = null;
 let appCartPromoPending = false;
 let appCartSummaryExpanded = false;
+let appCartPromoExpanded = false;
 let appCartPromoRequestVersion = 0;
 let appAppliedDiscount = null;
 const appCartVendorCache = new Map();
@@ -3258,7 +3259,7 @@ function appCartPromoHtml() {
   const feedback = appCartPromoFeedback && !(appAppliedDiscount && appCartPromoFeedback.type === 'success')
     ? '<p class="app-cart-promo-message ' + appProductEscape(appCartPromoFeedback.type) + '" role="status">' + appProductEscape(appCartPromoFeedback.message) + '</p>'
     : '';
-  return '<section class="app-cart-promo"><h2>Apply a code</h2>' + inputRow + feedback + '</section>';
+  return '<section class="app-cart-promo">' + inputRow + feedback + '</section>';
 }
 function appCartDiscountDescription(discount) {
   if (discount.type === 'percentage') return discount.value + '% off';
@@ -3566,6 +3567,10 @@ function appRenderCart(skipHydration) {
   if (stepper) stepper.hidden = false;
   const stickyCheckout = document.getElementById('app-cart-sticky-checkout');
   if (stickyCheckout) stickyCheckout.hidden = false;
+  const stickyPromo = document.getElementById('app-cart-sticky-promo');
+  if (stickyPromo) { stickyPromo.innerHTML = appCartPromoHtml(); stickyPromo.hidden = !appCartPromoExpanded; }
+  const promoToggle = document.getElementById('app-cart-promo-toggle');
+  if (promoToggle) { promoToggle.setAttribute('aria-expanded', String(appCartPromoExpanded)); promoToggle.setAttribute('aria-label', appCartPromoExpanded ? 'Hide discount code field' : 'Show discount code field'); const promoIcon = promoToggle.querySelector('i'); if (promoIcon) promoIcon.className = appCartPromoExpanded ? 'ph ph-minus' : 'ph ph-plus'; }
   if (!skipHydration) {
     appCartHydrateItems(items).then(function() {
       if (renderVersion === appCartRenderVersion && appCartView && !appCartView.hidden) appRenderCart(true);
@@ -3574,6 +3579,19 @@ function appRenderCart(skipHydration) {
 }
 if (appCartView) {
   appCartView.addEventListener('click', function(event) {
+    const promoButton = event.target.closest('#app-cart-promo-toggle');
+    if (promoButton) {
+      appCartPromoExpanded = !appCartPromoExpanded;
+      const promoPanel = document.getElementById('app-cart-sticky-promo');
+      if (promoPanel) promoPanel.hidden = !appCartPromoExpanded;
+      promoButton.setAttribute('aria-expanded', String(appCartPromoExpanded));
+      promoButton.setAttribute('aria-label', appCartPromoExpanded ? 'Hide discount code field' : 'Show discount code field');
+      const promoIcon = promoButton.querySelector('i');
+      if (promoIcon) promoIcon.className = appCartPromoExpanded ? 'ph ph-minus' : 'ph ph-plus';
+      return;
+    }
+    if (event.target.closest('#app-cart-promo-apply')) { appCartApplyPromoCode(); return; }
+    if (event.target.closest('#app-cart-promo-remove')) { appCartRemovePromoCode(); return; }
     const summaryButton = event.target.closest('#app-cart-summary-toggle');
     if (summaryButton) {
       appCartSummaryExpanded = !appCartSummaryExpanded;
@@ -3623,8 +3641,8 @@ if (appCartContent) {
       );
       window.scrollTo({top:0,behavior:'instant'});
     }
-    if (event.target.closest('#app-cart-promo-apply')) appCartApplyPromoCode();
-    if (event.target.closest('#app-cart-promo-remove')) appCartRemovePromoCode();
+  });
+  appCartView.addEventListener('keydown', function(event) {
   });
   appCartContent.addEventListener('keydown', function(event) {
     const cartProduct = event.target.closest && event.target.closest('.app-cart-item[data-product-id]');
