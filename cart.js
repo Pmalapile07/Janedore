@@ -948,7 +948,7 @@ function renderCartPage() {
     <div class="cart-card cart-totals">
       <div class="cart-totals-heading">Order summary</div>
       <div class="cart-totals-row"><span>Delivery</span><span>Calculated at checkout</span></div>
-      ${hasAnyDiscount ? `<div class="cart-totals-row discount"><span>Discount${appliedDiscount ? ' (' + sanitizeHTML(appliedDiscount.code) + ')' : ''} ${appliedDiscount ? '<button class="cart-page-remove-discount" onclick="removePromoCode()" aria-label="Remove discount">×</button>' : ''}</span><span>-${formatPrice(totalDiscount)}</span></div>` : ''}
+      ${hasAnyDiscount ? `<div class="cart-totals-row discount"><span class="cart-discount-label">Discount${appliedDiscount ? ' (' + sanitizeHTML(appliedDiscount.code) + ')' : ''} ${appliedDiscount ? '<button class="cart-page-remove-discount" onclick="removePromoCode()" aria-label="Remove discount">×</button>' : ''}</span><span class="cart-discount-amount">-${formatPrice(totalDiscount)}</span></div>` : ''}
       <div class="cart-totals-row cart-subtotal-row"><span>Subtotal</span><span class="cart-subtotal-prices">${hasAnyDiscount ? `<s>${formatPrice(originalSubtotal)}</s>` : ''}<strong${hasAnyDiscount ? ' class="is-sale"' : ''}>${formatPrice(finalSubtotal)}</strong></span></div>
       <button class="cart-checkout-btn"${hasSoldOut ? ' disabled' : ''} onclick="handleCheckoutClick()">Checkout Now</button>
     </div>
