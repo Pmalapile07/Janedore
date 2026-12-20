@@ -314,8 +314,10 @@ body:has(#page-checkout.active) #main-nav .search-bar-row {
   font-size: 14px;
   margin: 10px 0;
 }
-/* Discount amount and label use the same red as sale prices. */
-.cart-totals-row.discount { color: #c0392b; font-weight: 600; }
+/* Keep the Discount label aligned with Delivery; only its amount is red. */
+.cart-totals-row.discount { color: inherit; font-weight: inherit; }
+.cart-discount-label { color: inherit; font-weight: inherit; }
+.cart-discount-amount { color: #c0392b; font-weight: 600; }
 .cart-page-remove-discount { background: none; border: none; color: #888; font-size: 16px; cursor: pointer; padding: 0 4px; }
 .cart-checkout-btn {
   width: 100%;
