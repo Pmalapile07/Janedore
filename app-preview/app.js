@@ -3466,9 +3466,33 @@ function appCartOpen() {
   // navigation state from the live cart contents on every open.
   document.body.classList.toggle('app-cart-empty-state', appProductCartItems().length === 0);
   appCartView.hidden = false;
+  // Open the order breakdown by default on every cart visit; keep promo entry closed.
+  appCartSummaryExpanded = true;
+  appCartPromoExpanded = false;
   // Keep the existing cart DOM when returning from another tab. Only rebuild
   // it when the cart contents have actually changed or it has never rendered.
-  if (appCartNeedsRender) appRenderCart();
+  if (appCartNeedsRender) {
+    appRenderCart();
+  } else {
+    const summaryDetails = document.getElementById('app-cart-summary-details');
+    const summaryToggle = document.getElementById('app-cart-summary-toggle');
+    const summaryIcon = summaryToggle && summaryToggle.querySelector('i');
+    if (summaryDetails) summaryDetails.hidden = false;
+    if (summaryToggle) {
+      summaryToggle.setAttribute('aria-expanded', 'true');
+      summaryToggle.setAttribute('aria-label', 'Collapse order breakdown');
+    }
+    if (summaryIcon) summaryIcon.className = 'ph-thin ph-caret-up';
+    const stickyPromo = document.getElementById('app-cart-sticky-promo');
+    const promoToggle = document.getElementById('app-cart-promo-toggle');
+    const promoIcon = promoToggle && promoToggle.querySelector('i');
+    if (stickyPromo) stickyPromo.hidden = true;
+    if (promoToggle) {
+      promoToggle.setAttribute('aria-expanded', 'false');
+      promoToggle.setAttribute('aria-label', 'Show discount code field');
+    }
+    if (promoIcon) promoIcon.className = 'ph ph-plus';
+  }
   window.scrollTo({top:0,behavior:'instant'});
   if (!alreadyOpen && location.hash !== '#bag') history.pushState({appCart:true}, '', location.pathname + location.search + '#bag');
 }
