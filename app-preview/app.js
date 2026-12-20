@@ -3076,7 +3076,6 @@ let appCartNeedsRender = true;
 let appCartPromoFeedback = null;
 let appCartPromoPending = false;
 let appCartSummaryExpanded = false;
-let appCartPromoExpanded = false;
 let appCartPromoRequestVersion = 0;
 let appAppliedDiscount = null;
 const appCartVendorCache = new Map();
@@ -3466,9 +3465,8 @@ function appCartOpen() {
   // navigation state from the live cart contents on every open.
   document.body.classList.toggle('app-cart-empty-state', appProductCartItems().length === 0);
   appCartView.hidden = false;
-  // Open the order breakdown by default on every cart visit; keep promo entry closed.
+  // Open the order breakdown by default on every cart visit.
   appCartSummaryExpanded = true;
-  appCartPromoExpanded = false;
   // Keep the existing cart DOM when returning from another tab. Only rebuild
   // it when the cart contents have actually changed or it has never rendered.
   if (appCartNeedsRender) {
@@ -3483,15 +3481,6 @@ function appCartOpen() {
       summaryToggle.setAttribute('aria-label', 'Collapse order breakdown');
     }
     if (summaryIcon) summaryIcon.className = 'ph-thin ph-caret-up';
-    const stickyPromo = document.getElementById('app-cart-sticky-promo');
-    const promoToggle = document.getElementById('app-cart-promo-toggle');
-    const promoIcon = promoToggle && promoToggle.querySelector('i');
-    if (stickyPromo) stickyPromo.hidden = true;
-    if (promoToggle) {
-      promoToggle.setAttribute('aria-expanded', 'false');
-      promoToggle.setAttribute('aria-label', 'Show discount code field');
-    }
-    if (promoIcon) promoIcon.className = 'ph ph-plus';
   }
   window.scrollTo({top:0,behavior:'instant'});
   if (!alreadyOpen && location.hash !== '#bag') history.pushState({appCart:true}, '', location.pathname + location.search + '#bag');
@@ -3592,10 +3581,6 @@ function appRenderCart(skipHydration) {
   if (stepper) stepper.hidden = false;
   const stickyCheckout = document.getElementById('app-cart-sticky-checkout');
   if (stickyCheckout) stickyCheckout.hidden = false;
-  const stickyPromo = document.getElementById('app-cart-sticky-promo');
-  if (stickyPromo) { stickyPromo.innerHTML = appCartPromoHtml(); stickyPromo.hidden = !appCartPromoExpanded; }
-  const promoToggle = document.getElementById('app-cart-promo-toggle');
-  if (promoToggle) { promoToggle.setAttribute('aria-expanded', String(appCartPromoExpanded)); promoToggle.setAttribute('aria-label', appCartPromoExpanded ? 'Hide discount code field' : 'Show discount code field'); const promoIcon = promoToggle.querySelector('i'); if (promoIcon) promoIcon.className = appCartPromoExpanded ? 'ph ph-minus' : 'ph ph-plus'; }
   if (!skipHydration) {
     appCartHydrateItems(items).then(function() {
       if (renderVersion === appCartRenderVersion && appCartView && !appCartView.hidden) appRenderCart(true);
@@ -3604,19 +3589,6 @@ function appRenderCart(skipHydration) {
 }
 if (appCartView) {
   appCartView.addEventListener('click', function(event) {
-    const promoButton = event.target.closest('#app-cart-promo-toggle');
-    if (promoButton) {
-      appCartPromoExpanded = !appCartPromoExpanded;
-      const promoPanel = document.getElementById('app-cart-sticky-promo');
-      if (promoPanel) promoPanel.hidden = !appCartPromoExpanded;
-      promoButton.setAttribute('aria-expanded', String(appCartPromoExpanded));
-      promoButton.setAttribute('aria-label', appCartPromoExpanded ? 'Hide discount code field' : 'Show discount code field');
-      const promoIcon = promoButton.querySelector('i');
-      if (promoIcon) promoIcon.className = appCartPromoExpanded ? 'ph ph-minus' : 'ph ph-plus';
-      return;
-    }
-    if (event.target.closest('#app-cart-promo-apply')) { appCartApplyPromoCode(); return; }
-    if (event.target.closest('#app-cart-promo-remove')) { appCartRemovePromoCode(); return; }
     const summaryButton = event.target.closest('#app-cart-summary-toggle');
     if (summaryButton) {
       appCartSummaryExpanded = !appCartSummaryExpanded;
@@ -3629,14 +3601,6 @@ if (appCartView) {
       return;
     }
     if (event.target.closest('#app-cart-checkout')) { window.location.href = '/checkout'; return; }
-  });
-}
-if (appCartView) {
-  appCartView.addEventListener('keydown', function(event) {
-    if (event.target && event.target.id === 'app-cart-promo-input' && event.key === 'Enter') {
-      event.preventDefault();
-      appCartApplyPromoCode();
-    }
   });
 }
 if (appCartContent) {
