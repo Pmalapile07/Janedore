@@ -2421,5 +2421,11 @@ body.app-favorites-active .app-header .app-search-row{display:none}
 }
 .app-cart-summary-toggle{
   margin-left:auto!important;
-  flex:0 0 auto!important;
+  flex:0 0 24px!important;
+  width:24px!important;
+  height:24px!important;
+}
+.app-cart-summary-toggle i{
+  font-size:17px!important;
+  line-height:1!important;
 }
