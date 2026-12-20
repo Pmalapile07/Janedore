@@ -3075,6 +3075,7 @@ let appCartRenderVersion = 0;
 let appCartNeedsRender = true;
 let appCartPromoFeedback = null;
 let appCartPromoPending = false;
+let appCartSummaryExpanded = false;
 let appCartPromoRequestVersion = 0;
 let appAppliedDiscount = null;
 const appCartVendorCache = new Map();
@@ -3515,10 +3516,25 @@ function appRenderCart(skipHydration) {
   const discountAmount = appCartDiscountAmount(items, subtotal);
   const stickyItemCount = document.getElementById('app-cart-sticky-item-count');
   const stickyTotalValue = document.getElementById('app-cart-sticky-total-value');
+  const summaryDetails = document.getElementById('app-cart-summary-details');
+  const summarySubtotal = document.getElementById('app-cart-summary-subtotal');
+  const summaryDiscount = document.getElementById('app-cart-summary-discount');
+  const summaryDelivery = document.getElementById('app-cart-summary-delivery');
+  const summaryToggle = document.getElementById('app-cart-summary-toggle');
   const hasFreeDeliveryDiscount = !!(appAppliedDiscount && appAppliedDiscount.type === 'free_shipping');
   const itemCount = items.reduce(function(total, item) { return total + Math.max(1, Number(item.qty) || 1); }, 0);
   if (stickyItemCount) stickyItemCount.textContent = '· ' + itemCount + (itemCount === 1 ? ' item' : ' items');
   if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(subtotal);
+  if (summarySubtotal) summarySubtotal.textContent = appCartFormat(subtotal);
+  if (summaryDiscount) summaryDiscount.textContent = discountAmount > 0 ? '−' + appCartFormat(discountAmount) : (hasFreeDeliveryDiscount ? 'Free delivery' : '—');
+  if (summaryDelivery) summaryDelivery.textContent = hasFreeDeliveryDiscount ? 'Free' : 'Calculated at checkout';
+  if (summaryDetails) summaryDetails.hidden = !appCartSummaryExpanded;
+  if (summaryToggle) {
+    summaryToggle.setAttribute('aria-expanded', String(appCartSummaryExpanded));
+    summaryToggle.setAttribute('aria-label', appCartSummaryExpanded ? 'Collapse order breakdown' : 'Expand order breakdown');
+    const summaryIcon = summaryToggle.querySelector('i');
+    if (summaryIcon) summaryIcon.className = appCartSummaryExpanded ? 'ph-thin ph-caret-down' : 'ph-thin ph-caret-up';
+  }
   const cards = items.map(function(item, index) {
     const quantity = Math.max(1, Number(item.qty) || 1);
     const image = typeof item.thumbnail === 'string' && /^https:\/\//i.test(item.thumbnail) ? item.thumbnail : '';
@@ -3544,14 +3560,9 @@ function appRenderCart(skipHydration) {
   const orderDiscountRow = discountAmount > 0 || hasFreeDeliveryDiscount
     ? '<div class="app-cart-order-summary-row app-cart-order-discount"><span>' + discountLabel + '</span><strong>' + (discountAmount > 0 ? '-' + appCartFormat(discountAmount) : 'Free delivery') + '</strong></div>'
     : '';
-  const orderSummary = '<section class="app-cart-order-summary"><h2>Order summary</h2>' +
-    '<div class="app-cart-order-summary-row"><span>Delivery</span><strong>Calculated at checkout</strong></div>' +
-    orderDiscountRow +
-    '</section>';
   appCartContent.innerHTML = (deliveryBanner ? '<div class="app-cart-delivery-slot" id="app-cart-delivery-slot">' + deliveryBanner + '</div>' : '') +
     '<div class="app-cart-items">' + cards + '</div>' +
-    appCartPromoHtml() +
-    orderSummary;
+    appCartPromoHtml();
   if (stepper) stepper.hidden = false;
   const stickyCheckout = document.getElementById('app-cart-sticky-checkout');
   if (stickyCheckout) stickyCheckout.hidden = false;
@@ -3563,6 +3574,17 @@ function appRenderCart(skipHydration) {
 }
 if (appCartView) {
   appCartView.addEventListener('click', function(event) {
+    const summaryButton = event.target.closest('#app-cart-summary-toggle');
+    if (summaryButton) {
+      appCartSummaryExpanded = !appCartSummaryExpanded;
+      const details = document.getElementById('app-cart-summary-details');
+      const icon = summaryButton.querySelector('i');
+      if (details) details.hidden = !appCartSummaryExpanded;
+      summaryButton.setAttribute('aria-expanded', String(appCartSummaryExpanded));
+      summaryButton.setAttribute('aria-label', appCartSummaryExpanded ? 'Collapse order breakdown' : 'Expand order breakdown');
+      if (icon) icon.className = appCartSummaryExpanded ? 'ph-thin ph-caret-down' : 'ph-thin ph-caret-up';
+      return;
+    }
     if (event.target.closest('#app-cart-checkout')) { window.location.href = '/checkout'; return; }
   });
 }
