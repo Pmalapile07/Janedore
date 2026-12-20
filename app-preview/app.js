@@ -3527,6 +3527,7 @@ function appRenderCart(skipHydration) {
     return;
   }
   const subtotal = appCartSubtotal(items);
+  const discountAmount = appCartDiscountAmount(items, subtotal);
   const saleSavings = appCartSaleSavings(items);
   const originalSubtotal = appCartOriginalSubtotal(items);
   const saleDiscountPercent = originalSubtotal > 0 ? Math.round((saleSavings / originalSubtotal) * 100) : 0;
