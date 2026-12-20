@@ -3533,17 +3533,24 @@ function appRenderCart(skipHydration) {
   const summaryDetails = document.getElementById('app-cart-summary-details');
   const summarySubtotal = document.getElementById('app-cart-summary-subtotal');
   const summaryDiscount = document.getElementById('app-cart-summary-discount');
+  const summaryDiscountRow = summaryDiscount ? summaryDiscount.closest('.app-cart-summary-row') : null;
+  const summaryDiscountLabel = summaryDiscountRow ? summaryDiscountRow.querySelector('span') : null;
   const summaryDelivery = document.getElementById('app-cart-summary-delivery');
   const summaryToggle = document.getElementById('app-cart-summary-toggle');
-  const hasFreeDeliveryDiscount = !!(appAppliedDiscount && appAppliedDiscount.type === 'free_shipping');
-  const cartShipments = appCartGetShipments(items);
-  const hasFreeDelivery = cartShipments.length > 0 && cartShipments.every(function(group) { return group.free; });
+  const hasOrderDiscount = discountAmount > 0;
+  const discountPercentage = hasOrderDiscount
+    ? (appAppliedDiscount && appAppliedDiscount.type === 'percentage'
+      ? Math.max(0, Number(appAppliedDiscount.value) || 0)
+      : Math.round(discountAmount / subtotal * 100))
+    : 0;
   const itemCount = items.reduce(function(total, item) { return total + Math.max(1, Number(item.qty) || 1); }, 0);
   if (stickyItemCount) stickyItemCount.textContent = '· ' + itemCount + (itemCount === 1 ? ' item' : ' items');
   if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(subtotal);
   if (summarySubtotal) summarySubtotal.textContent = appCartFormat(subtotal);
-  if (summaryDiscount) summaryDiscount.textContent = discountAmount > 0 ? '−' + appCartFormat(discountAmount) : (hasFreeDeliveryDiscount ? 'Free delivery' : '—');
-  if (summaryDelivery) summaryDelivery.textContent = hasFreeDelivery ? 'FREE DELIVERY' : 'Calculated at checkout';
+  if (summaryDiscountRow) summaryDiscountRow.hidden = !hasOrderDiscount;
+  if (summaryDiscountLabel) summaryDiscountLabel.textContent = 'Discount (' + discountPercentage + '%)';
+  if (summaryDiscount) summaryDiscount.textContent = hasOrderDiscount ? '−' + appCartFormat(discountAmount) : '';
+  if (summaryDelivery) summaryDelivery.textContent = 'Calculated at checkout';
   if (summaryDetails) summaryDetails.hidden = !appCartSummaryExpanded;
   if (summaryToggle) {
     summaryToggle.setAttribute('aria-expanded', String(appCartSummaryExpanded));
