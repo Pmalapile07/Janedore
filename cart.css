@@ -447,9 +447,6 @@ body:has(#page-checkout.active) .checkout-steps { display: flex; }
 .checkout-step.is-clickable { cursor: pointer; transition: opacity 0.2s ease; }
 .checkout-step.is-clickable:hover { opacity: 0.8; }
 
-/* Match product-card and product-detail badge typography and padding. */
-.cart-badge-stack { top: 8px; left: 8px; gap: 4px; }
-.cart-badge-stack .product-badge { font-size: 8px; padding: 4px 8px; }
 .cart-item-price.is-sale { color: #c0392b; }
 
 /* Pre-order line on bag, checkout and confirmation items (cartPreorderHtml(), cart.js). */
