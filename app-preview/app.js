@@ -3648,10 +3648,6 @@ if (appCartContent) {
       appOpenProduct(cartProduct.dataset.productId);
       return;
     }
-    if (event.target && event.target.id === 'app-cart-promo-input' && event.key === 'Enter') {
-      event.preventDefault();
-      appCartApplyPromoCode();
-    }
   });
 }
 
