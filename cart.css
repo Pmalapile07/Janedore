@@ -450,7 +450,7 @@ body:has(#page-checkout.active) .checkout-steps { display: flex; }
 /* Product badges on bag/checkout thumbnails (sized down for the 96px
    image), and the sale price in the same red as the SALE badge. */
 .cart-badge-stack { top: 5px; left: 5px; gap: 3px; }
-.cart-badge-stack .product-badge { font-size: 7px; padding: 3px 5px; }
+.cart-badge-stack .product-badge { font-size: 5px; padding: 3px 5px; }
 .cart-item-price.is-sale { color: #c0392b; }
 
 /* Pre-order line on bag, checkout and confirmation items (cartPreorderHtml(), cart.js). */
