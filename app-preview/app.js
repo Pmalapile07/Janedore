@@ -3523,12 +3523,14 @@ function appRenderCart(skipHydration) {
   const summaryDelivery = document.getElementById('app-cart-summary-delivery');
   const summaryToggle = document.getElementById('app-cart-summary-toggle');
   const hasFreeDeliveryDiscount = !!(appAppliedDiscount && appAppliedDiscount.type === 'free_shipping');
+  const cartShipments = appCartGetShipments(items);
+  const hasFreeDelivery = cartShipments.length > 0 && cartShipments.every(function(group) { return group.free; });
   const itemCount = items.reduce(function(total, item) { return total + Math.max(1, Number(item.qty) || 1); }, 0);
   if (stickyItemCount) stickyItemCount.textContent = '· ' + itemCount + (itemCount === 1 ? ' item' : ' items');
   if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(subtotal);
   if (summarySubtotal) summarySubtotal.textContent = appCartFormat(subtotal);
   if (summaryDiscount) summaryDiscount.textContent = discountAmount > 0 ? '−' + appCartFormat(discountAmount) : (hasFreeDeliveryDiscount ? 'Free delivery' : '—');
-  if (summaryDelivery) summaryDelivery.textContent = hasFreeDeliveryDiscount ? 'Free' : 'Calculated at checkout';
+  if (summaryDelivery) summaryDelivery.textContent = hasFreeDelivery ? 'FREE DELIVERY' : 'Calculated at checkout';
   if (summaryDetails) summaryDetails.hidden = !appCartSummaryExpanded;
   if (summaryToggle) {
     summaryToggle.setAttribute('aria-expanded', String(appCartSummaryExpanded));
