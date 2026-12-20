@@ -3533,7 +3533,7 @@ function appRenderCart(skipHydration) {
     summaryToggle.setAttribute('aria-expanded', String(appCartSummaryExpanded));
     summaryToggle.setAttribute('aria-label', appCartSummaryExpanded ? 'Collapse order breakdown' : 'Expand order breakdown');
     const summaryIcon = summaryToggle.querySelector('i');
-    if (summaryIcon) summaryIcon.className = appCartSummaryExpanded ? 'ph-thin ph-caret-down' : 'ph-thin ph-caret-up';
+    if (summaryIcon) summaryIcon.className = appCartSummaryExpanded ? 'ph-thin ph-caret-up' : 'ph-thin ph-caret-down';
   }
   const cards = items.map(function(item, index) {
     const quantity = Math.max(1, Number(item.qty) || 1);
@@ -3582,7 +3582,7 @@ if (appCartView) {
       if (details) details.hidden = !appCartSummaryExpanded;
       summaryButton.setAttribute('aria-expanded', String(appCartSummaryExpanded));
       summaryButton.setAttribute('aria-label', appCartSummaryExpanded ? 'Collapse order breakdown' : 'Expand order breakdown');
-      if (icon) icon.className = appCartSummaryExpanded ? 'ph-thin ph-caret-down' : 'ph-thin ph-caret-up';
+      if (icon) icon.className = appCartSummaryExpanded ? 'ph-thin ph-caret-up' : 'ph-thin ph-caret-down';
       return;
     }
     if (event.target.closest('#app-cart-checkout')) { window.location.href = '/checkout'; return; }
