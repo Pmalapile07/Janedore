@@ -3545,7 +3545,7 @@ function appRenderCart(skipHydration) {
   const hasFreeDelivery = cartShipments.length > 0 && cartShipments.every(function(group) { return group.free; });
   const itemCount = items.reduce(function(total, item) { return total + Math.max(1, Number(item.qty) || 1); }, 0);
   if (stickyItemCount) stickyItemCount.textContent = '· ' + itemCount + (itemCount === 1 ? ' item' : ' items');
-  if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(subtotal);
+  if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(Math.max(0, subtotal - discountAmount));
   if (summarySubtotal) summarySubtotal.textContent = appCartFormat(subtotal);
   if (summaryDiscountRow) {
     if (saleSavings > 0) {
