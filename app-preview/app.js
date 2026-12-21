@@ -744,135 +744,35 @@ fetch('/api/app-new-in', { headers: { Accept: 'application/json' } })
   });
 
 
-// Keep the empty Bestsellers slider indicator in sync with horizontal scrolling.
-const bestsellersTrack = document.getElementById('app-bestsellers-track');
-const bestsellersProgress = document.querySelector('.app-bestsellers-progress');
-const bestsellersProgressFill = bestsellersProgress && bestsellersProgress.querySelector('.app-new-in-progress-fill');
-function updateBestsellersProgress() {
-  if (!bestsellersTrack || !bestsellersProgress || !bestsellersProgressFill) return;
-  const maxScroll = Math.max(0, bestsellersTrack.scrollWidth - bestsellersTrack.clientWidth);
-  const visibleRatio = bestsellersTrack.scrollWidth > 0 ? bestsellersTrack.clientWidth / bestsellersTrack.scrollWidth : 1;
-  const thumbRatio = Math.min(1, visibleRatio);
-  const travel = Math.max(0, bestsellersProgress.clientWidth * (1 - thumbRatio));
-  const progress = maxScroll > 0 ? bestsellersTrack.scrollLeft / maxScroll : 0;
-  bestsellersProgressFill.style.width = (thumbRatio * 100) + '%';
-  bestsellersProgressFill.style.transform = 'translateX(' + (travel * progress) + 'px)';
-  bestsellersProgress.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
-}
-if (bestsellersTrack) {
-  bestsellersTrack.addEventListener('scroll', updateBestsellersProgress, { passive: true });
-  window.addEventListener('resize', updateBestsellersProgress);
-  requestAnimationFrame(updateBestsellersProgress);
-}
-
-// Keep the Shop Clothing placeholder slider indicator in sync.
-const shopClothingTrack = document.getElementById('app-shop-clothing-track');
-const shopClothingProgress = document.querySelector('.app-shop-clothing-progress');
-const shopClothingProgressFill = shopClothingProgress && shopClothingProgress.querySelector('.app-new-in-progress-fill');
-function updateShopClothingProgress() {
-  if (!shopClothingTrack || !shopClothingProgress || !shopClothingProgressFill) return;
-  const maxScroll = Math.max(0, shopClothingTrack.scrollWidth - shopClothingTrack.clientWidth);
-  const visibleRatio = shopClothingTrack.scrollWidth > 0 ? shopClothingTrack.clientWidth / shopClothingTrack.scrollWidth : 1;
-  const thumbRatio = Math.min(1, visibleRatio);
-  const travel = Math.max(0, shopClothingProgress.clientWidth * (1 - thumbRatio));
-  const progress = maxScroll > 0 ? shopClothingTrack.scrollLeft / maxScroll : 0;
-  shopClothingProgressFill.style.width = (thumbRatio * 100) + '%';
-  shopClothingProgressFill.style.transform = 'translateX(' + (travel * progress) + 'px)';
-  shopClothingProgress.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
-}
-if (shopClothingTrack) {
-  shopClothingTrack.addEventListener('scroll', updateShopClothingProgress, { passive: true });
-  window.addEventListener('resize', updateShopClothingProgress);
-  requestAnimationFrame(updateShopClothingProgress);
-}
-
-// Keep the Shop Accessories placeholder slider indicator in sync.
-const shopAccessoriesTrack = document.getElementById('app-shop-accessories-track');
-const shopAccessoriesProgress = document.querySelector('.app-shop-accessories-progress');
-const shopAccessoriesProgressFill = shopAccessoriesProgress && shopAccessoriesProgress.querySelector('.app-new-in-progress-fill');
-function updateShopAccessoriesProgress() {
-  if (!shopAccessoriesTrack || !shopAccessoriesProgress || !shopAccessoriesProgressFill) return;
-  const maxScroll = Math.max(0, shopAccessoriesTrack.scrollWidth - shopAccessoriesTrack.clientWidth);
-  const visibleRatio = shopAccessoriesTrack.scrollWidth > 0 ? shopAccessoriesTrack.clientWidth / shopAccessoriesTrack.scrollWidth : 1;
-  const thumbRatio = Math.min(1, visibleRatio);
-  const travel = Math.max(0, shopAccessoriesProgress.clientWidth * (1 - thumbRatio));
-  const progress = maxScroll > 0 ? shopAccessoriesTrack.scrollLeft / maxScroll : 0;
-  shopAccessoriesProgressFill.style.width = (thumbRatio * 100) + '%';
-  shopAccessoriesProgressFill.style.transform = 'translateX(' + (travel * progress) + 'px)';
-  shopAccessoriesProgress.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
-}
-if (shopAccessoriesTrack) {
-  shopAccessoriesTrack.addEventListener('scroll', updateShopAccessoriesProgress, { passive: true });
-  window.addEventListener('resize', updateShopAccessoriesProgress);
-  requestAnimationFrame(updateShopAccessoriesProgress);
-}
-
-
-// Keep the Based on Your Habits placeholder slider indicator in sync.
-const habitsTrack = document.getElementById('app-based-on-habits-track');
-const habitsProgress = document.querySelector('.app-based-on-habits-progress');
-const habitsProgressFill = habitsProgress && habitsProgress.querySelector('.app-new-in-progress-fill');
-function updateHabitsProgress() {
-  if (!habitsTrack || !habitsProgress || !habitsProgressFill) return;
-  const maxScroll = Math.max(0, habitsTrack.scrollWidth - habitsTrack.clientWidth);
-  const visibleRatio = habitsTrack.scrollWidth > 0 ? habitsTrack.clientWidth / habitsTrack.scrollWidth : 1;
-  const thumbRatio = Math.min(1, visibleRatio);
-  const travel = Math.max(0, habitsProgress.clientWidth * (1 - thumbRatio));
-  const progress = maxScroll > 0 ? habitsTrack.scrollLeft / maxScroll : 0;
-  habitsProgressFill.style.width = (thumbRatio * 100) + '%';
-  habitsProgressFill.style.transform = 'translateX(' + (travel * progress) + 'px)';
-  habitsProgress.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
-}
-if (habitsTrack) {
-  habitsTrack.addEventListener('scroll', updateHabitsProgress, { passive: true });
-  window.addEventListener('resize', updateHabitsProgress);
-  requestAnimationFrame(updateHabitsProgress);
-}
-
-
-// Keep the Shop for Kids placeholder slider indicator in sync.
-const shopKidsTrack = document.getElementById("app-shop-kids-track");
-const shopKidsProgress = document.querySelector(".app-shop-kids-progress");
-const shopKidsProgressFill = shopKidsProgress && shopKidsProgress.querySelector(".app-new-in-progress-fill");
-function updateShopKidsProgress() {
-  if (!shopKidsTrack || !shopKidsProgress || !shopKidsProgressFill) return;
-  const maxScroll = Math.max(0, shopKidsTrack.scrollWidth - shopKidsTrack.clientWidth);
-  const visibleRatio = shopKidsTrack.scrollWidth > 0 ? shopKidsTrack.clientWidth / shopKidsTrack.scrollWidth : 1;
-  const thumbRatio = Math.min(1, visibleRatio);
-  const travel = Math.max(0, shopKidsProgress.clientWidth * (1 - thumbRatio));
-  const progress = maxScroll > 0 ? shopKidsTrack.scrollLeft / maxScroll : 0;
-  shopKidsProgressFill.style.width = (thumbRatio * 100) + "%";
-  shopKidsProgressFill.style.transform = "translateX(" + (travel * progress) + "px)";
-  shopKidsProgress.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
-}
-if (shopKidsTrack) {
-  shopKidsTrack.addEventListener('scroll', updateShopKidsProgress, { passive: true });
-  window.addEventListener('resize', updateShopKidsProgress);
-  requestAnimationFrame(updateShopKidsProgress);
-}
-
-// Keep the skincare and makeup placeholder slider indicators in sync.
-["skincare", "makeup"].forEach(section => {
-  const track = document.getElementById("app-shop-" + section + "-track");
-  const progress = document.querySelector(".app-shop-" + section + "-progress");
-  const fill = progress && progress.querySelector(".app-new-in-progress-fill");
-  function updateProgress() {
-    if (!track || !progress || !fill) return;
+// Keep every homepage product rail's scroll-position indicator in sync.
+function appUpdateHomeProductRailProgress() {
+  document.querySelectorAll('.app-home-product-progress').forEach(progress => {
+    const track = progress.previousElementSibling;
+    const fill = progress.querySelector('.app-new-in-progress-fill');
+    if (!track || !fill) return;
     const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    const visibleRatio = track.scrollWidth > 0 ? track.clientWidth / track.scrollWidth : 1;
-    const thumbRatio = Math.min(1, visibleRatio);
-    const travel = Math.max(0, progress.clientWidth * (1 - thumbRatio));
+    const visibleRatio = track.scrollWidth > 0
+      ? Math.min(1, track.clientWidth / track.scrollWidth)
+      : 1;
+    const travel = Math.max(0, progress.clientWidth * (1 - visibleRatio));
     const position = maxScroll > 0 ? track.scrollLeft / maxScroll : 0;
-    fill.style.width = (thumbRatio * 100) + "%";
-    fill.style.transform = "translateX(" + (travel * position) + "px)";
-    progress.setAttribute("aria-valuenow", String(Math.round(position * 100)));
-  }
-  if (track) {
-    track.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
-    requestAnimationFrame(updateProgress);
-  }
-});
+    progress.hidden = maxScroll <= 1;
+    fill.style.width = (visibleRatio * 100) + '%';
+    fill.style.transform = 'translateX(' + (travel * position) + 'px)';
+    progress.setAttribute('aria-valuenow', String(Math.round(position * 100)));
+  });
+}
+function appInitHomeProductRailProgress() {
+  document.querySelectorAll('.app-home-product-progress').forEach(progress => {
+    const track = progress.previousElementSibling;
+    if (!track || track.dataset.scrollProgressBound === 'true') return;
+    track.dataset.scrollProgressBound = 'true';
+    track.addEventListener('scroll', appUpdateHomeProductRailProgress, { passive: true });
+  });
+  appUpdateHomeProductRailProgress();
+}
+appInitHomeProductRailProgress();
+window.addEventListener('resize', appUpdateHomeProductRailProgress);
 
 // The Brands directory uses the same active vendor records as the main
 // website's /brands page. Each entry opens the real JANEDORE brand profile.
@@ -1893,6 +1793,7 @@ function appRenderHomeProductSections() {
       ? homewareProducts.map(renderCard).join('')
       : '<p class="app-new-in-empty">Homeware products will appear here.</p>';
   }
+  appInitHomeProductRailProgress();
 }
 async function appShopLoadProducts() {
   if (appShopLoaded) return Promise.resolve();
