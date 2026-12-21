@@ -2628,7 +2628,7 @@ window.addEventListener('scroll', () => {
     document.body.classList.contains('app-cart-open');
   const currentY = Math.max(0, window.scrollY || 0);
   if (!canHideNavigation) {
-    document.body.classList.remove('app-product-nav-hidden');
+    document.body.classList.remove('app-product-nav-hidden', 'app-cart-nav-hidden');
     appProductLastScrollY = currentY;
     appProductScrollDirection = 0;
     appProductScrollDistance = 0;
@@ -2637,7 +2637,7 @@ window.addEventListener('scroll', () => {
   const movement = currentY - appProductLastScrollY;
   appProductLastScrollY = currentY;
   if (currentY <= 12) {
-    document.body.classList.remove('app-product-nav-hidden');
+    document.body.classList.remove('app-product-nav-hidden', 'app-cart-nav-hidden');
     appProductScrollDirection = 0;
     appProductScrollDistance = 0;
     return;
@@ -2653,6 +2653,11 @@ window.addEventListener('scroll', () => {
   appProductScrollDistance += Math.abs(movement);
   if (appProductScrollDistance >= 12) {
     document.body.classList.toggle('app-product-nav-hidden', direction > 0);
+    if (document.body.classList.contains('app-cart-open')) {
+      document.body.classList.toggle('app-cart-nav-hidden', direction > 0);
+    } else {
+      document.body.classList.remove('app-cart-nav-hidden');
+    }
     appProductScrollDistance = 0;
   }
 }, {passive:true});
@@ -3500,7 +3505,7 @@ function appCartOpen() {
     appCartReturnTab = selected ? selected.dataset.tab : appActiveTab || 'Home';
   }
   appProductView.hidden = true;
-  document.body.classList.remove('app-product-nav-hidden');
+  document.body.classList.remove('app-product-nav-hidden', 'app-cart-nav-hidden');
   appProductLastScrollY = 0;
   const sticky = document.getElementById('app-product-sticky-bar');
   if (sticky) sticky.hidden = true;
@@ -3542,7 +3547,7 @@ function appCartOpen() {
 function appCartClose(fromHistory) {
   if (!appCartView || appCartView.hidden) return;
   appCartView.hidden = true;
-  document.body.classList.remove('app-cart-open', 'app-cart-empty-state');
+  document.body.classList.remove('app-cart-open', 'app-cart-empty-state', 'app-cart-nav-hidden');
   document.querySelectorAll('.app-tab-content').forEach(function(view) { view.hidden = view.dataset.view !== appCartReturnTab; });
   const header = document.querySelector('.app-header');
   const bottom = document.querySelector('.bottom-nav');
