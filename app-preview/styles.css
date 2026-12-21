@@ -2518,3 +2518,19 @@ body.app-cart-open .app-cart-sticky-checkout{
 }
 .app-product-view .app-product-related-progress[hidden],
 .app-product-view .app-product-frequently-bought-progress[hidden]{display:none!important}
+
+/* Homepage product rails: match the New In scroll-position cue. */
+.app-home-product-progress{
+  display:block;
+  margin:10px 12px 0;
+}
+.app-home-product-progress[hidden]{display:none!important}
+
+/* Reduce homepage collection and product recommendation headings by 1px. */
+.app-tab-content[data-view="Home"] .app-bestsellers .app-new-in-heading h2,
+.app-tab-content[data-view="Home"] .app-shop-by-brand .app-new-in-heading h2,
+.app-tab-content[data-view="Home"] .app-home-shopping-grid>.app-new-in-heading h2,
+.app-product-view .app-product-related h2,
+.app-product-view .app-product-frequently-bought h2{
+  font-size:19px!important;
+}
