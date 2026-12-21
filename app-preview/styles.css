@@ -2508,3 +2508,13 @@ body.app-cart-open .bottom-nav{
 body.app-cart-open .app-cart-sticky-checkout{
   z-index:899!important;
 }
+
+
+/* Product recommendation rails: show the same subtle scroll cue used by New In. */
+.app-product-view .app-product-related-progress,
+.app-product-view .app-product-frequently-bought-progress{
+  display:block!important;
+  margin:10px 16px 0!important;
+}
+.app-product-view .app-product-related-progress[hidden],
+.app-product-view .app-product-frequently-bought-progress[hidden]{display:none!important}
