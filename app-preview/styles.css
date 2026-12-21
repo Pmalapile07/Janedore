@@ -2547,6 +2547,17 @@ body.app-cart-open.app-product-nav-hidden .bottom-nav{
 }
 body.app-cart-summary-dragging .bottom-nav{transition:none!important}
 
+/* Cart scroll behaviour mirrors Product: hide navigation on downward scroll
+   and let the fixed checkout control occupy the bottom edge. */
+body.app-cart-open.app-cart-nav-hidden .bottom-nav{
+  transform:translateY(110%)!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+body.app-cart-open.app-cart-nav-hidden .app-cart-sticky-checkout{
+  bottom:0!important;
+}
+
 
 /* Brand-grouped cart selection: front-end only. */
 .app-cart-brand-selection{margin:0 0 18px;padding:0 0 15px;border-bottom:1px solid #eee}
