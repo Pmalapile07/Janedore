@@ -3521,8 +3521,7 @@ function appRenderCart(skipHydration) {
   }
   if (summaryDiscountLabel) summaryDiscountLabel.textContent = saleDiscountPercent > 0 ? 'Discount (' + saleDiscountPercent + '%)' : 'Discount';
   if (summaryDiscount) summaryDiscount.textContent = '−' + appCartFormat(saleSavings);
-  const hasSingleBrandFreeDelivery = cartShipments.length === 1 && cartShipments[0].vendorIds.length === 1 && cartShipments[0].brands.length === 1 && cartShipments[0].free;
-  if (summaryDelivery) summaryDelivery.textContent = hasFreeDeliveryDiscount || hasSingleBrandFreeDelivery ? 'Free delivery' : 'Calculated at checkout';
+  if (summaryDelivery) summaryDelivery.textContent = hasFreeDeliveryDiscount || hasFreeDelivery ? 'Free delivery' : 'Calculated at checkout';
   if (summaryDetails) summaryDetails.hidden = !appCartSummaryExpanded;
   if (summaryToggle) {
     summaryToggle.setAttribute('aria-expanded', String(appCartSummaryExpanded));
