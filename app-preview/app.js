@@ -3555,6 +3555,7 @@ if (appCartSummaryDragZone && appCartView) {
     cartSummaryStartY = event.clientY;
     cartSummaryCurrentY = cartSummaryStartY;
     cartSummaryDragging = true;
+    document.body.classList.add('app-cart-summary-dragging');
     appCartSummarySheet.classList.add('is-dragging');
     appCartSummaryDragZone.setPointerCapture(event.pointerId);
   });
@@ -3570,6 +3571,7 @@ if (appCartSummaryDragZone && appCartView) {
   const finishCartSummaryDrag = () => {
     if (!cartSummaryDragging) return;
     cartSummaryDragging = false;
+    document.body.classList.remove('app-cart-summary-dragging');
     appCartSummarySheet.classList.remove('is-dragging');
     const delta = cartSummaryCurrentY - cartSummaryStartY;
     appCartSummarySheet.style.removeProperty('--cart-summary-drag-y');
