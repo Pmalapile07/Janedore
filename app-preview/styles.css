@@ -2541,3 +2541,4 @@ body.app-cart-open .app-cart-sticky-checkout{
 body.app-cart-open .bottom-nav{
   transform:translateY(var(--cart-summary-drag-y,0px))!important;
 }
+body.app-cart-summary-dragging .bottom-nav{transition:none!important}
