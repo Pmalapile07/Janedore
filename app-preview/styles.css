@@ -2494,3 +2494,17 @@ body.app-cart-open .bottom-nav .nav-item.selected>.home-mark *{
   fill:#111!important;
   stroke:#111!important;
 }
+
+
+/* Keep the cart navigation above the checkout sheet's translucent surface/shadow. */
+body.app-cart-open .bottom-nav{
+  z-index:1000!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+body.app-cart-open .app-cart-sticky-checkout{
+  z-index:899!important;
+}
