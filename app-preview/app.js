@@ -3602,6 +3602,49 @@ function appRenderCart(skipHydration) {
     });
   }
 }
+const appCartSummaryDragZone = document.getElementById('app-cart-summary-drag-zone');
+if (appCartSummaryDragZone && appCartView) {
+  const appCartSummarySheet = document.getElementById('app-cart-sticky-checkout');
+  let cartSummaryStartY = 0;
+  let cartSummaryCurrentY = 0;
+  let cartSummaryDragging = false;
+  appCartSummaryDragZone.addEventListener('pointerdown', event => {
+    cartSummaryStartY = event.clientY;
+    cartSummaryCurrentY = cartSummaryStartY;
+    cartSummaryDragging = true;
+    appCartSummarySheet.classList.add('is-dragging');
+    appCartSummaryDragZone.setPointerCapture(event.pointerId);
+  });
+  appCartSummaryDragZone.addEventListener('pointermove', event => {
+    if (!cartSummaryDragging) return;
+    cartSummaryCurrentY = event.clientY;
+    const delta = cartSummaryCurrentY - cartSummaryStartY;
+    appCartSummarySheet.style.setProperty('--cart-summary-drag-y', Math.max(-70, Math.min(90, delta)) + 'px');
+  });
+  const finishCartSummaryDrag = () => {
+    if (!cartSummaryDragging) return;
+    cartSummaryDragging = false;
+    appCartSummarySheet.classList.remove('is-dragging');
+    const delta = cartSummaryCurrentY - cartSummaryStartY;
+    appCartSummarySheet.style.removeProperty('--cart-summary-drag-y');
+    if (delta > 65 && appCartSummaryExpanded) {
+      appCartSummaryExpanded = false;
+    } else if (delta < -55 && !appCartSummaryExpanded) {
+      appCartSummaryExpanded = true;
+    } else return;
+    const details = document.getElementById('app-cart-summary-details');
+    const toggle = document.getElementById('app-cart-summary-toggle');
+    const icon = toggle && toggle.querySelector('i');
+    if (details) details.hidden = !appCartSummaryExpanded;
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', String(appCartSummaryExpanded));
+      toggle.setAttribute('aria-label', appCartSummaryExpanded ? 'Collapse order breakdown' : 'Expand order breakdown');
+    }
+    if (icon) icon.className = appCartSummaryExpanded ? 'ph-thin ph-caret-up' : 'ph-thin ph-caret-down';
+  };
+  appCartSummaryDragZone.addEventListener('pointerup', finishCartSummaryDrag);
+  appCartSummaryDragZone.addEventListener('pointercancel', finishCartSummaryDrag);
+}
 if (appCartView) {
   appCartView.addEventListener('click', function(event) {
     const summaryButton = event.target.closest('#app-cart-summary-toggle');
