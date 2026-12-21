@@ -3852,6 +3852,23 @@ function appAddCurrentProductToBag() {
     });
   }
   localStorage.setItem('janedore_cart',JSON.stringify(items));
+  // New products join an already-selected brand automatically. A fourth
+  // brand stays in the bag but remains unselected until a slot is available.
+  const cartSelection = appCartGetSelectionState(items);
+  const addedLineKey = appCartSelectionLineKey(existing || items.find(item =>
+    item.productId === appCurrentProduct.id &&
+    item.size === resolvedSize &&
+    Number(item.variantIndex || 0) === appSelectedVariant
+  ));
+  const addedBrandKey = appCartBrandKey(existing || items.find(item =>
+    item.productId === appCurrentProduct.id &&
+    item.size === resolvedSize &&
+    Number(item.variantIndex || 0) === appSelectedVariant
+  ));
+  if (cartSelection.selectedBrands.has(addedBrandKey) || cartSelection.selectedBrands.size < appCartBrandSelectionLimit) {
+    cartSelection.selected.add(addedLineKey);
+    try { localStorage.setItem(appCartSelectionStorageKey, JSON.stringify(Array.from(cartSelection.selected))); } catch (_) {}
+  }
   appCartNeedsRender = true;
   appUpdateCartIndicator();
   appShowAddedToast('Added to bag', 'ph-check-circle', 'cart');
