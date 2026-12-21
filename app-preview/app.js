@@ -3562,7 +3562,10 @@ if (appCartSummaryDragZone && appCartView) {
     if (!cartSummaryDragging) return;
     cartSummaryCurrentY = event.clientY;
     const delta = cartSummaryCurrentY - cartSummaryStartY;
-    appCartSummarySheet.style.setProperty('--cart-summary-drag-y', Math.max(-70, Math.min(90, delta)) + 'px');
+    const dragOffset = Math.max(-70, Math.min(90, delta)) + 'px';
+    appCartSummarySheet.style.setProperty('--cart-summary-drag-y', dragOffset);
+    // Move the bottom navigation with the order-summary panel as one visual dock.
+    document.body.style.setProperty('--cart-summary-drag-y', dragOffset);
   });
   const finishCartSummaryDrag = () => {
     if (!cartSummaryDragging) return;
@@ -3570,6 +3573,7 @@ if (appCartSummaryDragZone && appCartView) {
     appCartSummarySheet.classList.remove('is-dragging');
     const delta = cartSummaryCurrentY - cartSummaryStartY;
     appCartSummarySheet.style.removeProperty('--cart-summary-drag-y');
+    document.body.style.removeProperty('--cart-summary-drag-y');
     if (delta > 65 && appCartSummaryExpanded) {
       appCartSummaryExpanded = false;
     } else if (delta < -55 && !appCartSummaryExpanded) {
