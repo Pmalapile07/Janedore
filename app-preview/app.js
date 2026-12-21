@@ -3212,9 +3212,8 @@ function appCartDeliveryBanner(items) {
   }
   const free = eligible.filter(function(group) { return group.free; });
   if (!free.length) return '';
-  const allPackagesFree = free.length === shipments.length;
   const brands = free.map(function(group) { return group.brand; }).join(' and ');
-  const message = allPackagesFree ? 'Your order qualifies for free delivery.' : 'Your ' + appProductEscape(brands) + ' items qualify for free delivery.';
+  const message = 'Your ' + appProductEscape(brands) + ' items qualify for free delivery.';
   return '<div class="app-cart-delivery-banner is-free"><i class="ph-thin ph-truck" aria-hidden="true"></i><div class="app-cart-delivery-copy"><p>' + message + '</p><div class="app-cart-delivery-track"><span style="width:100%"></span></div></div></div>';
 }
 function appCartPromoHtml() {
