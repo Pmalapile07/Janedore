@@ -3654,12 +3654,9 @@ function appRenderCart(skipHydration) {
     return '<section class="app-cart-brand-group" data-brand-key="' + appProductEscape(encodeURIComponent(group.key)) + '">' + groupHeader + '<div class="app-cart-items">' + groupCards + '</div></section>';
   }).join('');
   const selectedBrandCount = selectionState.selectedBrands.size;
-  const selectionIntro = '<section class="app-cart-brand-selection" aria-label="Brand selection">' +
-    '<div class="app-cart-brand-selection-top"><strong>' + selectedBrandCount + ' of 3 brands selected</strong><span>' + selectionState.groups.length + (selectionState.groups.length === 1 ? ' brand in your bag' : ' brands in your bag') + '</span></div>' +
-    '<p>Choose products from up to three brands at a time. Anything you leave unselected will stay in your bag.</p>' +
-    (appCartSelectionFeedback ? '<p class="app-cart-selection-feedback" role="status">' + appProductEscape(appCartSelectionFeedback) + '</p>' : '') +
-    '<details class="app-cart-multibrand-info"><summary>How shopping across brands works</summary><p>Janedore brings independent brands together in one place. Each brand manages its own products and fulfilment, so you can choose up to three brands at a time. Your other products remain safely in your bag.</p></details>' +
-    '</section>';
+  const brandCountLabel = selectedBrandCount + (selectedBrandCount === 1 ? ' brand selected' : ' brands selected');
+  const brandCountElement = document.getElementById('app-cart-selected-brand-count');
+  if (brandCountElement) brandCountElement.textContent = brandCountLabel;
   const deliveryBanner = appCartDeliveryBanner(items);
   const discountLabel = appAppliedDiscount && appAppliedDiscount.code
     ? 'Discount (' + appProductEscape(appAppliedDiscount.code) + ')'
@@ -3667,7 +3664,7 @@ function appRenderCart(skipHydration) {
   const orderDiscountRow = discountAmount > 0 || hasFreeDeliveryDiscount
     ? '<div class="app-cart-order-summary-row app-cart-order-discount"><span>' + discountLabel + '</span><strong>' + (discountAmount > 0 ? '-' + appCartFormat(discountAmount) : 'Free delivery') + '</strong></div>'
     : '';
-  appCartContent.innerHTML = selectionIntro + (deliveryBanner ? '<div class="app-cart-delivery-slot" id="app-cart-delivery-slot">' + deliveryBanner + '</div>' : '') + cards;
+  appCartContent.innerHTML = (appCartSelectionFeedback ? '<p class="app-cart-selection-feedback" role="status">' + appProductEscape(appCartSelectionFeedback) + '</p>' : '') + (deliveryBanner ? '<div class="app-cart-delivery-slot" id="app-cart-delivery-slot">' + deliveryBanner + '</div>' : '') + cards;
   if (stepper) stepper.hidden = false;
   const stickyCheckout = document.getElementById('app-cart-sticky-checkout');
   if (stickyCheckout) stickyCheckout.hidden = false;
