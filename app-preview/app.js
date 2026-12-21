@@ -2448,6 +2448,97 @@ function appUpdateProductStickyState() {
 function appProductCartItems() {
   try { return JSON.parse(localStorage.getItem('janedore_cart') || '[]'); } catch (_) { return []; }
 }
+
+const appCartSelectionStorageKey = 'janedore_cart_brand_selection_v1';
+const appCartBrandSelectionLimit = 3;
+let appCartSelectionFeedback = '';
+function appCartBrandKey(item) {
+  return String(item && (item.vendorId || item.brand) || 'unknown-brand').trim().toLowerCase();
+}
+function appCartBrandLabel(item) {
+  return appFormatBrandName(String(item && item.brand || 'Independent brand').trim());
+}
+function appCartSelectionLineKey(item) {
+  return [item && item.productId || '', item && item.variantIndex || 0, item && item.size || 'OS', item && item.color || 'Default'].join('::');
+}
+function appCartGetSelectionState(items) {
+  const groups = new Map();
+  (items || []).forEach(function(item, index) {
+    const key = appCartBrandKey(item);
+    if (!groups.has(key)) groups.set(key, {key:key, label:appCartBrandLabel(item), items:[]});
+    groups.get(key).items.push({item:item,index:index,lineKey:appCartSelectionLineKey(item)});
+  });
+  let saved = null;
+  try {
+    const raw = localStorage.getItem(appCartSelectionStorageKey);
+    if (raw !== null) saved = JSON.parse(raw);
+  } catch (_) {}
+  const validLines = new Set();
+  groups.forEach(function(group) { group.items.forEach(function(entry) { validLines.add(entry.lineKey); }); });
+  let selected = new Set(Array.isArray(saved) ? saved.filter(function(key) { return validLines.has(key); }) : []);
+  if (saved === null) {
+    let chosenBrands = 0;
+    groups.forEach(function(group) {
+      if (chosenBrands >= appCartBrandSelectionLimit) return;
+      group.items.forEach(function(entry) { selected.add(entry.lineKey); });
+      chosenBrands++;
+    });
+  }
+  const selectedBrandKeys = [];
+  groups.forEach(function(group) {
+    if (group.items.some(function(entry) { return selected.has(entry.lineKey); })) selectedBrandKeys.push(group.key);
+  });
+  if (selectedBrandKeys.length > appCartBrandSelectionLimit) {
+    const allowed = new Set(selectedBrandKeys.slice(0, appCartBrandSelectionLimit));
+    groups.forEach(function(group) {
+      if (!allowed.has(group.key)) group.items.forEach(function(entry) { selected.delete(entry.lineKey); });
+    });
+  }
+  try { localStorage.setItem(appCartSelectionStorageKey, JSON.stringify(Array.from(selected))); } catch (_) {}
+  const activeBrands = new Set();
+  groups.forEach(function(group) {
+    if (group.items.some(function(entry) { return selected.has(entry.lineKey); })) activeBrands.add(group.key);
+  });
+  return {groups:Array.from(groups.values()), selected:selected, selectedBrands:activeBrands};
+}
+function appCartSetSelection(items, selected) {
+  try { localStorage.setItem(appCartSelectionStorageKey, JSON.stringify(Array.from(selected))); } catch (_) {}
+  appCartSelectionFeedback = '';
+  appRenderCart();
+}
+function appCartToggleBrandSelection(brandKey, shouldSelect) {
+  const items = appProductCartItems();
+  const state = appCartGetSelectionState(items);
+  const group = state.groups.find(function(entry) { return entry.key === brandKey; });
+  if (!group) return;
+  const alreadySelected = state.selectedBrands.has(brandKey);
+  if (shouldSelect && !alreadySelected && state.selectedBrands.size >= appCartBrandSelectionLimit) {
+    appCartSelectionFeedback = 'You can select up to 3 brands at a time. Deselect another brand to continue.';
+    appRenderCart();
+    return;
+  }
+  group.items.forEach(function(entry) {
+    if (shouldSelect) state.selected.add(entry.lineKey);
+    else state.selected.delete(entry.lineKey);
+  });
+  appCartSetSelection(items, state.selected);
+}
+function appCartToggleItemSelection(index, shouldSelect) {
+  const items = appProductCartItems();
+  const item = items[index];
+  if (!item) return;
+  const state = appCartGetSelectionState(items);
+  const lineKey = appCartSelectionLineKey(item);
+  const brandKey = appCartBrandKey(item);
+  if (shouldSelect && !state.selectedBrands.has(brandKey) && state.selectedBrands.size >= appCartBrandSelectionLimit) {
+    appCartSelectionFeedback = 'You can select up to 3 brands at a time. Deselect another brand to continue.';
+    appRenderCart();
+    return;
+  }
+  if (shouldSelect) state.selected.add(lineKey);
+  else state.selected.delete(lineKey);
+  appCartSetSelection(items, state.selected);
+}
 const APP_ADDED_TOAST_MS = 3000;
 let appAddedToastTimer = null;
 function appShowAddedToast(message, icon, destination) {
@@ -3529,24 +3620,46 @@ function appRenderCart(skipHydration) {
     const summaryIcon = summaryToggle.querySelector('i');
     if (summaryIcon) summaryIcon.className = appCartSummaryExpanded ? 'ph-thin ph-caret-up' : 'ph-thin ph-caret-down';
   }
-  const cards = items.map(function(item, index) {
-    const quantity = Math.max(1, Number(item.qty) || 1);
-    const image = typeof item.thumbnail === 'string' && /^https:\/\//i.test(item.thumbnail) ? item.thumbnail : '';
-    const variant = item.color && item.color !== 'Default' ? ' · ' + item.color : '';
-    const size = item.size && item.size !== 'OS' ? ' · Size ' + item.size : '';
-    const product = appProductCache.get(String(item.productId || '')) || null;
-    const badge = product ? appProductBadgeLabel(product) : '';
-    const quantityLeading = quantity <= 1
-      ? '<button type="button" class="app-cart-qty-action" data-cart-action="remove" data-index="' + index + '" aria-label="Remove ' + appProductEscape(item.name || 'product') + '"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>'
-      : '<button type="button" class="app-cart-qty-action" data-cart-action="minus" data-index="' + index + '" aria-label="Decrease quantity"><i class="ph-thin ph-minus" aria-hidden="true"></i></button>';
-    return '<article class="app-cart-item" data-cart-index="' + index + '" data-product-id="' + appProductEscape(item.productId || '') + '" role="button" tabindex="0" aria-label="View product details for ' + appProductEscape(item.name || 'Product') + '">' +
-      '<div class="app-cart-item-image">' + (image ? '<img src="' + appProductEscape(image) + '" alt="">' : '') + '</div>' +
-      '<div class="app-cart-item-info"><span class="app-cart-item-badge-slot">' + (badge ? '<span class="app-new-in-badge app-cart-item-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + '</span>' +
-      '<p class="app-cart-item-brand">' + appProductEscape(appFormatBrandName(item.brand || '')) + '</p>' +
-      '<h2>' + appProductEscape(item.name || 'Product') + '</h2><p class="app-cart-item-variant">' + appProductEscape((variant + size).replace(/^ · /, '')) + '</p>' +
-      '<div class="app-cart-item-quantity-wrap"><div class="app-cart-item-controls">' + quantityLeading + '<span>' + quantity + '</span><button type="button" class="app-cart-qty-action" data-cart-action="plus" data-index="' + index + '" aria-label="Increase quantity"><i class="ph-thin ph-plus" aria-hidden="true"></i></button></div></div></div>' +
-      '<div class="app-cart-item-price' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? ' is-sale' : '') + '">' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? '<s>' + appCartFormat(Number(item.price) * quantity) + '</s><strong>' + appCartFormat(Number(item.salePrice) * quantity) + '</strong>' : appCartFormat(appCartUnitPrice(item) * quantity)) + '</div></article>';
+  const selectionState = appCartGetSelectionState(items);
+  const cards = selectionState.groups.map(function(group) {
+    const groupSelectedCount = group.items.filter(function(entry) { return selectionState.selected.has(entry.lineKey); }).length;
+    const groupAllSelected = groupSelectedCount === group.items.length;
+    const groupPartial = groupSelectedCount > 0 && !groupAllSelected;
+    const brandCheckboxIcon = groupAllSelected ? 'ph-check' : (groupPartial ? 'ph-minus' : '');
+    const groupHeader = '<header class="app-cart-brand-heading">' +
+      '<button type="button" class="app-cart-select-brand' + (groupAllSelected ? ' is-selected' : '') + (groupPartial ? ' is-partial' : '') + '" data-cart-select-brand="' + appProductEscape(encodeURIComponent(group.key)) + '" aria-pressed="' + String(groupAllSelected) + '" aria-label="' + (groupAllSelected ? 'Deselect ' : 'Select ') + appProductEscape(group.label) + '"><i class="ph ' + brandCheckboxIcon + '" aria-hidden="true"></i></button>' +
+      '<div class="app-cart-brand-heading-copy"><h2>' + appProductEscape(group.label) + '</h2><span>' + group.items.length + (group.items.length === 1 ? ' item' : ' items') + '</span></div>' +
+      '</header>';
+    const groupCards = group.items.map(function(entry) {
+      const item = entry.item, index = entry.index;
+      const quantity = Math.max(1, Number(item.qty) || 1);
+      const image = typeof item.thumbnail === 'string' && /^https:\/\//i.test(item.thumbnail) ? item.thumbnail : '';
+      const variant = item.color && item.color !== 'Default' ? ' · ' + item.color : '';
+      const size = item.size && item.size !== 'OS' ? ' · Size ' + item.size : '';
+      const product = appProductCache.get(String(item.productId || '')) || null;
+      const badge = product ? appProductBadgeLabel(product) : '';
+      const isSelected = selectionState.selected.has(entry.lineKey);
+      const quantityLeading = quantity <= 1
+        ? '<button type="button" class="app-cart-qty-action" data-cart-action="remove" data-index="' + index + '" aria-label="Remove ' + appProductEscape(item.name || 'product') + '"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>'
+        : '<button type="button" class="app-cart-qty-action" data-cart-action="minus" data-index="' + index + '" aria-label="Decrease quantity"><i class="ph-thin ph-minus" aria-hidden="true"></i></button>';
+      return '<article class="app-cart-item' + (isSelected ? ' is-checkout-selected' : '') + '" data-cart-index="' + index + '" data-product-id="' + appProductEscape(item.productId || '') + '" role="button" tabindex="0" aria-label="View product details for ' + appProductEscape(item.name || 'Product') + '">' +
+        '<div class="app-cart-item-image">' + (image ? '<img src="' + appProductEscape(image) + '" alt="">' : '') +
+        '<button type="button" class="app-cart-select-item' + (isSelected ? ' is-selected' : '') + '" data-cart-select-item="' + index + '" aria-pressed="' + String(isSelected) + '" aria-label="' + (isSelected ? 'Deselect ' : 'Select ') + appProductEscape(item.name || 'product') + '"><i class="ph ' + (isSelected ? 'ph-check' : '') + '" aria-hidden="true"></i></button></div>' +
+        '<div class="app-cart-item-info"><span class="app-cart-item-badge-slot">' + (badge ? '<span class="app-new-in-badge app-cart-item-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + '</span>' +
+        '<p class="app-cart-item-brand">' + appProductEscape(appFormatBrandName(item.brand || '')) + '</p>' +
+        '<h2>' + appProductEscape(item.name || 'Product') + '</h2><p class="app-cart-item-variant">' + appProductEscape((variant + size).replace(/^ · /, '')) + '</p>' +
+        '<div class="app-cart-item-quantity-wrap"><div class="app-cart-item-controls">' + quantityLeading + '<span>' + quantity + '</span><button type="button" class="app-cart-qty-action" data-cart-action="plus" data-index="' + index + '" aria-label="Increase quantity"><i class="ph-thin ph-plus" aria-hidden="true"></i></button></div></div></div>' +
+        '<div class="app-cart-item-price' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? ' is-sale' : '') + '">' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? '<s>' + appCartFormat(Number(item.price) * quantity) + '</s><strong>' + appCartFormat(Number(item.salePrice) * quantity) + '</strong>' : appCartFormat(appCartUnitPrice(item) * quantity)) + '</div></article>';
+    }).join('');
+    return '<section class="app-cart-brand-group" data-brand-key="' + appProductEscape(encodeURIComponent(group.key)) + '">' + groupHeader + '<div class="app-cart-items">' + groupCards + '</div></section>';
   }).join('');
+  const selectedBrandCount = selectionState.selectedBrands.size;
+  const selectionIntro = '<section class="app-cart-brand-selection" aria-label="Brand selection">' +
+    '<div class="app-cart-brand-selection-top"><strong>' + selectedBrandCount + ' of 3 brands selected</strong><span>' + selectionState.groups.length + (selectionState.groups.length === 1 ? ' brand in your bag' : ' brands in your bag') + '</span></div>' +
+    '<p>Choose products from up to three brands at a time. Anything you leave unselected will stay in your bag.</p>' +
+    (appCartSelectionFeedback ? '<p class="app-cart-selection-feedback" role="status">' + appProductEscape(appCartSelectionFeedback) + '</p>' : '') +
+    '<details class="app-cart-multibrand-info"><summary>How shopping across brands works</summary><p>Janedore brings independent brands together in one place. Each brand manages its own products and fulfilment, so you can choose up to three brands at a time. Your other products remain safely in your bag.</p></details>' +
+    '</section>';
   const deliveryBanner = appCartDeliveryBanner(items);
   const discountLabel = appAppliedDiscount && appAppliedDiscount.code
     ? 'Discount (' + appProductEscape(appAppliedDiscount.code) + ')'
@@ -3554,8 +3667,7 @@ function appRenderCart(skipHydration) {
   const orderDiscountRow = discountAmount > 0 || hasFreeDeliveryDiscount
     ? '<div class="app-cart-order-summary-row app-cart-order-discount"><span>' + discountLabel + '</span><strong>' + (discountAmount > 0 ? '-' + appCartFormat(discountAmount) : 'Free delivery') + '</strong></div>'
     : '';
-  appCartContent.innerHTML = (deliveryBanner ? '<div class="app-cart-delivery-slot" id="app-cart-delivery-slot">' + deliveryBanner + '</div>' : '') +
-    '<div class="app-cart-items">' + cards + '</div>';
+  appCartContent.innerHTML = selectionIntro + (deliveryBanner ? '<div class="app-cart-delivery-slot" id="app-cart-delivery-slot">' + deliveryBanner + '</div>' : '') + cards;
   if (stepper) stepper.hidden = false;
   const stickyCheckout = document.getElementById('app-cart-sticky-checkout');
   if (stickyCheckout) stickyCheckout.hidden = false;
@@ -3617,6 +3729,17 @@ if (appCartSummaryDragZone && appCartView) {
 if (appCartView) {
   appCartView.addEventListener('click', function(event) {
     const summaryButton = event.target.closest('#app-cart-summary-toggle');
+    const brandSelectButton = event.target.closest('[data-cart-select-brand]');
+    if (brandSelectButton) {
+      appCartToggleBrandSelection(decodeURIComponent(brandSelectButton.dataset.cartSelectBrand || ''), brandSelectButton.getAttribute('aria-pressed') !== 'true');
+      return;
+    }
+    const itemSelectButton = event.target.closest('[data-cart-select-item]');
+    if (itemSelectButton) {
+      appCartToggleItemSelection(Number(itemSelectButton.dataset.cartSelectItem), itemSelectButton.getAttribute('aria-pressed') !== 'true');
+      return;
+    }
+
     if (summaryButton) {
       appCartSummaryExpanded = !appCartSummaryExpanded;
       const details = document.getElementById('app-cart-summary-details');
@@ -3635,7 +3758,7 @@ if (appCartContent) {
     // Open the exact product represented by a cart row. Quantity controls
     // remain independent and must never trigger product navigation.
     const cartProduct = event.target.closest('.app-cart-item[data-product-id]');
-    if (cartProduct && !event.target.closest('[data-cart-action]')) {
+    if (cartProduct && !event.target.closest('[data-cart-action],[data-cart-select-item]')) {
       appOpenProduct(cartProduct.dataset.productId);
       return;
     }
