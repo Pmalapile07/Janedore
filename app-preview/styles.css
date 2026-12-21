@@ -2470,3 +2470,27 @@ body.app-favorites-active .app-header .app-search-row{display:none}
   background:#c9c9c9;
 }
 .app-cart-sticky-summary-head{margin-bottom:12px!important}
+
+
+/* Cart page: keep the bottom navigation fully white with dark, readable items. */
+body.app-cart-open .bottom-nav{
+  background:#fff!important;
+  opacity:1!important;
+  filter:none!important;
+}
+body.app-cart-open .bottom-nav .nav-item,
+body.app-cart-open .bottom-nav .nav-item.selected,
+body.app-cart-open .bottom-nav .nav-item .nav-label,
+body.app-cart-open .bottom-nav .nav-item.selected>i,
+body.app-cart-open .bottom-nav .nav-item.selected>svg,
+body.app-cart-open .bottom-nav .nav-item.selected>.home-mark{
+  color:#111!important;
+  -webkit-text-fill-color:#111!important;
+  fill:#111!important;
+  stroke:#111!important;
+}
+body.app-cart-open .bottom-nav .nav-item.selected>svg *,
+body.app-cart-open .bottom-nav .nav-item.selected>.home-mark *{
+  fill:#111!important;
+  stroke:#111!important;
+}
