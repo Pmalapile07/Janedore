@@ -3192,7 +3192,7 @@ function appCartGetShipments(items) {
   const freeByCode = !!(appAppliedDiscount && appAppliedDiscount.type === 'free_shipping');
   return Array.from(groups.values()).map(function(group) {
     const reached = group.eligible && group.subtotal >= group.minimum;
-    group.brand = group.brands.join(' & ');
+    group.brand = group.brands.join(' and ');
     group.free = freeByCode || reached;
     group.remaining = group.eligible && !reached && !freeByCode ? group.minimum - group.subtotal : 0;
     return group;
