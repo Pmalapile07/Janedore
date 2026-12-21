@@ -3647,8 +3647,8 @@ function appRenderCart(skipHydration) {
       const quantityLeading = quantity <= 1
         ? '<button type="button" class="app-cart-qty-action" data-cart-action="remove" data-index="' + index + '" aria-label="Remove ' + appProductEscape(item.name || 'product') + '"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>'
         : '<button type="button" class="app-cart-qty-action" data-cart-action="minus" data-index="' + index + '" aria-label="Decrease quantity"><i class="ph-thin ph-minus" aria-hidden="true"></i></button>';
-      return '<article class="app-cart-item' + (isSelected ? ' is-checkout-selected' : '') + '" data-cart-index="' + index + '" data-product-id="' + appProductEscape(item.productId || '') + '" role="button" tabindex="0" aria-label="View product details for ' + appProductEscape(item.name || 'Product') + '">' +
-        '<div class="app-cart-item-image">' + (image ? '<img src="' + appProductEscape(image) + '" alt="">' : '') + '</div>' +
+      return '<article class="app-cart-item' + (isSelected ? ' is-checkout-selected' : '') + '" data-cart-index="' + index + '" data-product-id="' + appProductEscape(item.productId || '') + '">' +
+        '<div class="app-cart-item-image" role="button" tabindex="0" aria-label="View product details for ' + appProductEscape(item.name || 'Product') + '">' + (image ? '<img src="' + appProductEscape(image) + '" alt="">' : '') + '</div>' +
         '<div class="app-cart-item-info"><span class="app-cart-item-badge-slot">' + (badge ? '<span class="app-new-in-badge app-cart-item-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + '</span>' +
         '<p class="app-cart-item-brand">' + appProductEscape(appFormatBrandName(item.brand || '')) + '</p>' +
         '<h2>' + appProductEscape(item.name || 'Product') + '</h2><p class="app-cart-item-variant">' + appProductEscape((variant + size).replace(/^ · /, '')) + '</p>' +
@@ -3757,11 +3757,11 @@ if (appCartView) {
 }
 if (appCartContent) {
   appCartContent.addEventListener('click', function(event) {
-    // Open the exact product represented by a cart row. Quantity controls
-    // remain independent and must never trigger product navigation.
-    const cartProduct = event.target.closest('.app-cart-item[data-product-id]');
-    if (cartProduct && !event.target.closest('[data-cart-action],[data-cart-select-item]')) {
-      appOpenProduct(cartProduct.dataset.productId);
+    // Product navigation is intentionally limited to the cart product image.
+    const cartProductImage = event.target.closest('.app-cart-item-image[role="button"]');
+    if (cartProductImage) {
+      const cartProduct = cartProductImage.closest('.app-cart-item[data-product-id]');
+      if (cartProduct) appOpenProduct(cartProduct.dataset.productId);
       return;
     }
     const button = event.target.closest('[data-cart-action]');
@@ -3794,10 +3794,11 @@ if (appCartContent) {
   appCartView.addEventListener('keydown', function(event) {
   });
   appCartContent.addEventListener('keydown', function(event) {
-    const cartProduct = event.target.closest && event.target.closest('.app-cart-item[data-product-id]');
-    if (cartProduct && event.target === cartProduct && (event.key === 'Enter' || event.key === ' ')) {
+    const cartProductImage = event.target.closest && event.target.closest('.app-cart-item-image[role="button"]');
+    if (cartProductImage && event.target === cartProductImage && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
-      appOpenProduct(cartProduct.dataset.productId);
+      const cartProduct = cartProductImage.closest('.app-cart-item[data-product-id]');
+      if (cartProduct) appOpenProduct(cartProduct.dataset.productId);
       return;
     }
   });
