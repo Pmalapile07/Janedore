@@ -2942,6 +2942,27 @@ async function appOpenProduct(productId, pushHistory = true) {
     suggestedSection.hidden = true;
     suggestedTrack.innerHTML = '';
   }
+  const updateProductRailProgress = (track, progress) => {
+    const fill = progress && progress.querySelector('.app-new-in-progress-fill');
+    if (!track || !progress || !fill) return;
+    const update = () => {
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      const visibleRatio = track.scrollWidth > 0 ? Math.min(1, track.clientWidth / track.scrollWidth) : 1;
+      const travel = Math.max(0, progress.clientWidth * (1 - visibleRatio));
+      const position = maxScroll > 0 ? track.scrollLeft / maxScroll : 0;
+      progress.hidden = maxScroll <= 1;
+      fill.style.width = (visibleRatio * 100) + '%';
+      fill.style.transform = 'translateX(' + (travel * position) + 'px)';
+      progress.setAttribute('aria-valuenow', String(Math.round(position * 100)));
+    };
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    requestAnimationFrame(update);
+  };
+  updateProductRailProgress(
+    suggestedTrack,
+    document.getElementById('app-product-related-progress')
+  );
   const frequentlyBoughtSection = document.getElementById('app-product-frequently-bought');
   const frequentlyBoughtTrack = document.getElementById('app-product-frequently-bought-track');
   if (frequentlyBoughtTrack) {
@@ -2963,6 +2984,10 @@ async function appOpenProduct(productId, pushHistory = true) {
       appHomepageProductCardHTML(item, 'app-product-frequently-bought-card')
     ).join('');
     if (frequentlyBoughtSection) frequentlyBoughtSection.hidden = frequentlyBought.length === 0;
+    updateProductRailProgress(
+      frequentlyBoughtTrack,
+      document.getElementById('app-product-frequently-bought-progress')
+    );
     appUpdateWishlistCardIndicators(frequentlyBoughtTrack);
   }
   appUpdateCartIndicator();
