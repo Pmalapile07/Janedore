@@ -3519,8 +3519,8 @@ function appCartOpen() {
   // navigation state from the live cart contents on every open.
   document.body.classList.toggle('app-cart-empty-state', appProductCartItems().length === 0);
   appCartView.hidden = false;
-  // Open the order breakdown by default on every cart visit.
-  appCartSummaryExpanded = true;
+  // Keep the order breakdown collapsed by default on every cart visit.
+  appCartSummaryExpanded = false;
   // Keep the existing cart DOM when returning from another tab. Only rebuild
   // it when the cart contents have actually changed or it has never rendered.
   if (appCartNeedsRender) {
