@@ -719,6 +719,23 @@ fetch('/api/app-new-in', { headers: { Accept: 'application/json' } })
     }
     const escapeText = value => String(value == null ? '' : value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
     track.innerHTML = products.map(product => appHomepageProductCardHTML(product)).join('');
+    const progress = document.getElementById('app-new-in-progress');
+    const fill = progress && progress.querySelector('.app-new-in-progress-fill');
+    if (progress && fill) {
+      const updateNewInProgress = () => {
+        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+        const visibleRatio = track.scrollWidth > 0 ? Math.min(1, track.clientWidth / track.scrollWidth) : 1;
+        const travel = Math.max(0, progress.clientWidth * (1 - visibleRatio));
+        const position = maxScroll > 0 ? track.scrollLeft / maxScroll : 0;
+        progress.hidden = maxScroll <= 1;
+        fill.style.width = (visibleRatio * 100) + '%';
+        fill.style.transform = 'translateX(' + (travel * position) + 'px)';
+        progress.setAttribute('aria-valuenow', String(Math.round(position * 100)));
+      };
+      track.addEventListener('scroll', updateNewInProgress, { passive: true });
+      window.addEventListener('resize', updateNewInProgress);
+      requestAnimationFrame(updateNewInProgress);
+    }
   })
   .catch(error => {
     const track = document.getElementById('app-new-in-track');
