@@ -2541,4 +2541,8 @@ body.app-cart-open .app-cart-sticky-checkout{
 body.app-cart-open .bottom-nav{
   transform:translateY(var(--cart-summary-drag-y,0px))!important;
 }
+/* Preserve scroll-to-hide while the navigation also follows the drag gesture. */
+body.app-cart-open.app-product-nav-hidden .bottom-nav{
+  transform:translateY(calc(110% + var(--cart-summary-drag-y,0px)))!important;
+}
 body.app-cart-summary-dragging .bottom-nav{transition:none!important}
