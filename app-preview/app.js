@@ -3699,7 +3699,14 @@ if (appCartSummaryDragZone && appCartView) {
     const delta = cartSummaryCurrentY - cartSummaryStartY;
     const dragOffset = Math.max(-70, Math.min(90, delta)) + 'px';
     appCartSummarySheet.style.setProperty('--cart-summary-drag-y', dragOffset);
-    // Move the bottom navigation with the order-summary panel as one visual dock.
+    // Match the cart's scroll behaviour: dragging down hides navigation,
+    // while dragging up restores it, independent of summary expansion.
+    if (delta > 12) {
+      document.body.classList.add('app-cart-nav-hidden');
+    } else if (delta < -12) {
+      document.body.classList.remove('app-cart-nav-hidden');
+    }
+    // Keep the dock's visual movement in sync with the active drag.
     document.body.style.setProperty('--cart-summary-drag-y', dragOffset);
   });
   const finishCartSummaryDrag = () => {
