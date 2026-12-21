@@ -2429,3 +2429,44 @@ body.app-favorites-active .app-header .app-search-row{display:none}
   font-size:17px!important;
   line-height:1!important;
 }
+
+
+/* Cart order summary: match the rounded, handled Refine sheet surface. */
+.app-cart-sticky-checkout{
+  height:auto!important;
+  min-height:0!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  flex-direction:column!important;
+  gap:0!important;
+  padding:0 16px max(12px,env(safe-area-inset-bottom,0px))!important;
+  overflow:visible!important;
+  background:#fff!important;
+  border:0!important;
+  border-top:0!important;
+  border-radius:18px 18px 0 0!important;
+  box-shadow:0 -8px 32px rgba(0,0,0,.12)!important;
+  transform:translateY(var(--cart-summary-drag-y,0px));
+  transition:transform .22s cubic-bezier(.2,.75,.25,1);
+}
+.app-cart-sticky-checkout.is-dragging{transition:none!important}
+.app-cart-sticky-checkout>*{pointer-events:auto}
+.app-cart-summary-drag-zone{
+  width:100%;
+  height:28px;
+  min-height:28px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  touch-action:none;
+  cursor:grab;
+  pointer-events:auto;
+}
+.app-cart-summary-drag-handle{
+  display:block;
+  width:38px;
+  height:4px;
+  border-radius:9px;
+  background:#c9c9c9;
+}
+.app-cart-sticky-summary-head{margin-bottom:12px!important}
