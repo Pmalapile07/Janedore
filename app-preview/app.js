@@ -2528,21 +2528,42 @@ let appProductReturnToCart = false;
 let appProductReturnToCollection = false;
 let appProductReturnToSearch = false;
 let appProductLastScrollY = 0;
+let appProductScrollDirection = 0;
+let appProductScrollDistance = 0;
 window.addEventListener('scroll', () => {
   // Only Product and Cart own the hide-on-scroll navigation behaviour.
   const canHideNavigation =
     document.body.classList.contains('app-product-open') ||
     document.body.classList.contains('app-cart-open');
+  const currentY = Math.max(0, window.scrollY || 0);
   if (!canHideNavigation) {
     document.body.classList.remove('app-product-nav-hidden');
-    appProductLastScrollY = Math.max(0, window.scrollY || 0);
+    appProductLastScrollY = currentY;
+    appProductScrollDirection = 0;
+    appProductScrollDistance = 0;
     return;
   }
-  const currentY = Math.max(0, window.scrollY || 0);
   const movement = currentY - appProductLastScrollY;
-  if (movement > 5 && currentY > 12) document.body.classList.add('app-product-nav-hidden');
-  else if (movement < -5 || currentY <= 12) document.body.classList.remove('app-product-nav-hidden');
   appProductLastScrollY = currentY;
+  if (currentY <= 12) {
+    document.body.classList.remove('app-product-nav-hidden');
+    appProductScrollDirection = 0;
+    appProductScrollDistance = 0;
+    return;
+  }
+  if (Math.abs(movement) < 0.5) return;
+  const direction = movement > 0 ? 1 : -1;
+  if (direction !== appProductScrollDirection) {
+    appProductScrollDirection = direction;
+    appProductScrollDistance = 0;
+  }
+  // Accumulate small native scroll events so the dock responds consistently
+  // to slow swipes as well as fast flicks, on every direction change.
+  appProductScrollDistance += Math.abs(movement);
+  if (appProductScrollDistance >= 12) {
+    document.body.classList.toggle('app-product-nav-hidden', direction > 0);
+    appProductScrollDistance = 0;
+  }
 }, {passive:true});
 function appShowProductView() {
   const cartView = document.getElementById('app-cart-view');
