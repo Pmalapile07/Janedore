@@ -2009,7 +2009,7 @@ body.app-cart-open .app-cart-sticky-checkout{
 }
 body.app-cart-open.app-product-nav-hidden .app-cart-sticky-checkout{
   bottom:0!important;
-  padding-bottom:max(8px,env(safe-area-inset-bottom,0px))!important;
+  padding-bottom:max(20px,env(safe-area-inset-bottom,0px))!important;
 }
 
 
@@ -2439,7 +2439,7 @@ body.app-favorites-active .app-header .app-search-row{display:none}
   justify-content:flex-start!important;
   flex-direction:column!important;
   gap:0!important;
-  padding:0 16px max(12px,env(safe-area-inset-bottom,0px))!important;
+  padding:0 16px max(20px,env(safe-area-inset-bottom,0px))!important;
   overflow:visible!important;
   background:#fff!important;
   border:0!important;
