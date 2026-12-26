@@ -4668,3 +4668,40 @@ appSearchBody?.addEventListener('keydown',event=>{const card=event.target.closes
 appShopLoadProducts();
 appUpdateCartIndicator();
 if (location.hash.startsWith('#product/')) appOpenProduct(decodeURIComponent(location.hash.slice(9)),false);
+
+// Hidden readout of what the phone reports about the screen, for finding
+// why the bottom navigation can sit out of place on iPhone. Changes
+// nothing; tap "App version" on the Account tab five times to show it,
+// five more to hide it.
+(function appViewportReadout() {
+  let box = null, taps = 0, timer = null;
+  const vv = window.visualViewport;
+  function update() {
+    if (!box) return;
+    const nav = document.querySelector('.bottom-nav');
+    const r = nav ? nav.getBoundingClientRect() : null;
+    box.textContent = 'Screen check\n' +
+      'innerHeight ' + window.innerHeight + '  screen ' + screen.height + '\n' +
+      'visual height ' + (vv ? vv.height.toFixed(1) : '-') + '  offsetTop ' + (vv ? vv.offsetTop.toFixed(1) : '-') + '\n' +
+      'scrollY ' + Math.round(window.scrollY) + '  page height ' + document.documentElement.scrollHeight + '\n' +
+      'nav bottom ' + (r ? r.bottom.toFixed(1) : '-') + '  (gap ' + (r ? (window.innerHeight - r.bottom).toFixed(1) : '-') + ')\n' +
+      'tab ' + (typeof appActiveTab === 'string' ? appActiveTab : '-') + (document.body.classList.contains('app-search-open') ? ' · search open' : '');
+  }
+  if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update); }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.app-account-version')) return;
+    taps++;
+    clearTimeout(timer);
+    timer = setTimeout(() => { taps = 0; }, 1500);
+    if (taps < 5) return;
+    taps = 0;
+    if (box) { box.remove(); box = null; return; }
+    box = document.createElement('div');
+    box.className = 'app-viewport-debug';
+    document.body.appendChild(box);
+    update();
+  });
+  setInterval(update, 500);
+})();
