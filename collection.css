@@ -784,7 +784,6 @@ body.on-collection-page .collection-filter-bar {
   padding: 0;
   border-bottom: 0;
 }
-body.on-collection-page.collection-bar-stuck .collection-filter-bar { padding-top: 10px; }
 .collection-pill-scroll {
   display: flex;
   align-items: center;
@@ -792,11 +791,16 @@ body.on-collection-page.collection-bar-stuck .collection-filter-bar { padding-to
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  padding: 0 12px 10px;
+  /* The same space above the pills as below them, under the header and
+     when the bar is stuck to the top; the grid's own top space is taken
+     off below so it doesn't add to it. */
+  padding: 14px 12px;
   white-space: nowrap;
 }
 .collection-pill-scroll::-webkit-scrollbar { display: none; }
-@media (min-width: 768px) { .collection-pill-scroll { padding: 4px 16px 14px; } }
+@media (min-width: 768px) { .collection-pill-scroll { padding: 16px; } }
+body:has(#page-products.active) .site-collection-layout,
+body:has(#page-category.active) .site-collection-layout { padding-top: 0; }
 .collection-control-pill,
 .collection-category-pill {
   display: inline-flex;
