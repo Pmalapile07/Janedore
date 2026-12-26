@@ -294,6 +294,7 @@ function appShowTabPage(tabName) {
   if (appSearchView && !appSearchView.hidden) {
     appSearchView.hidden = true;
     document.body.classList.remove('app-search-open');
+    appReleaseSearchKeyboard();
     appSearchPreviousPage = null;
     if (location.hash === '#search') history.replaceState(null, '', location.pathname + location.search);
   }
@@ -3495,6 +3496,7 @@ function appCartOpen() {
   if (searchView && !searchView.hidden) {
     searchView.hidden = true;
     document.body.classList.remove('app-search-open');
+    appReleaseSearchKeyboard();
     appSearchPreviousPage = null;
     appSearchPreviousFocus = null;
     if (location.hash === '#search') history.replaceState(null, '', location.pathname + location.search);
@@ -4336,6 +4338,7 @@ function appOpenQRScan() {
   if (appCartView) appCartView.hidden = true;
   if (appSearchView) appSearchView.hidden = true;
   document.body.classList.remove('app-search-open');
+  appReleaseSearchKeyboard();
   const collection = document.getElementById('app-shop-page');
   if (collection) collection.hidden = true;
   const header = document.querySelector('.app-header');
@@ -4580,7 +4583,8 @@ function appCloseSearch(fromHistory=false) {
   if(!appSearchView||appSearchView.hidden)return;
   if(!fromHistory&&location.hash==='#search'){history.back();return;}
   appSearchView.hidden=true;
-  document.body.classList.remove('app-search-open','app-keyboard-open');
+  document.body.classList.remove('app-search-open');
+  appReleaseSearchKeyboard();
   appSearchRestorePage(appSearchPreviousPage);
   appSearchPreviousPage=null;
   if(appSearchPreviousFocus&&appSearchPreviousFocus.isConnected&&typeof appSearchPreviousFocus.focus==='function')appSearchPreviousFocus.focus({preventScroll:true});
@@ -4599,6 +4603,24 @@ function appSyncSearchKeyboard() {
 appSearchInput?.addEventListener('focus', appSyncSearchKeyboard);
 appSearchInput?.addEventListener('blur', () => setTimeout(appSyncSearchKeyboard, 50));
 window.visualViewport?.addEventListener('resize', appSyncSearchKeyboard);
+// Leaving Search (back, another tab, the bag, a product) must also close
+// its keyboard: a hidden field can keep it open on iPhone, which leaves
+// every other page's bottom navigation out of place.
+function appReleaseSearchKeyboard() {
+  const input = document.getElementById('app-search-view-input');
+  if (input && document.activeElement === input) input.blur();
+  document.body.classList.remove('app-keyboard-open');
+  appSettleViewport();
+  setTimeout(appSettleViewport, 400);
+}
+// iPhone can leave the page panned after its keyboard closes, carrying
+// fixed elements with it. Once the keyboard is gone, snap the view back.
+function appSettleViewport() {
+  const vv = window.visualViewport;
+  if (!vv || vv.height < window.innerHeight * 0.8) return;
+  if (vv.offsetTop > 0.5 || vv.pageTop !== window.scrollY) window.scrollTo(window.scrollX, window.scrollY);
+}
+window.visualViewport?.addEventListener('resize', () => { if (!document.body.classList.contains('app-keyboard-open')) appSettleViewport(); });
 const appSearchDismissKeyboard = () => { if (document.activeElement === appSearchInput) appSearchInput.blur(); };
 appSearchBody?.addEventListener('touchmove', appSearchDismissKeyboard, { passive: true });
 appSearchBody?.addEventListener('wheel', appSearchDismissKeyboard, { passive: true });
