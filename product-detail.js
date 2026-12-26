@@ -351,8 +351,8 @@ function updateAddToCartState() {
   const bar = document.getElementById('sticky-add-bar');
   if (bar && bar.classList.contains('added-feedback')) return;
   const label = stickyBtn.querySelector('.sticky-btn-label');
-  const defaultLabel = (bar && bar.classList.contains('minimized')) ? 'Add' : 'Add to bag';
-  if (waitlist) { if (label) label.textContent = bar && bar.classList.contains('minimized') ? 'Waitlist' : 'Add to waitlist'; return; }
+  const defaultLabel = 'Add to bag';
+  if (waitlist) { if (label) label.textContent = 'Add to waitlist'; return; }
   const unavailable = (sizeOutOfStock || soldOut) ? (isPreorder ? 'Pre-orders full' : 'Sold out') : '';
   if (label) label.textContent = needsSize ? 'Select a size' : (unavailable || (isPreorder ? 'Pre-order' : defaultLabel));
 }

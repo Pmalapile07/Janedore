@@ -85,19 +85,24 @@ function updateStickyBarOnScroll() {
 
  const isMin = pi.getBoundingClientRect().top < window.innerHeight * 0.3;
 
- if (isMin) {
-   bar.classList.add('minimized');
-   const label = bar.querySelector('.sticky-btn-label');
-   const btn = bar.querySelector('.sticky-add-btn');
-   if (label && btn && !btn.disabled && label.textContent !== 'Added') {
-     label.textContent = label.textContent === 'Add to waitlist' ? 'Waitlist' : 'Add';
-   }
- } else {
-   bar.classList.remove('minimized');
-   const label = bar.querySelector('.sticky-btn-label');
-   const btn = bar.querySelector('.sticky-add-btn');
-   if (label && btn && !btn.disabled && label.textContent !== 'Added') {
-     label.textContent = label.textContent === 'Waitlist' ? 'Add to waitlist' : 'Add to bag';
-   }
- }
+ // The button always reads "Add to bag", the same as the app's.
+ bar.classList.toggle('minimized', isMin);
+ pinStickyBarToScreenBottom();
 }
+
+// iPhone Safari (iOS 26) sometimes measures the screen wrongly after the
+// page changes, and a bar fixed to the bottom ends up floating above it
+// with the page showing below. The visible area (visualViewport) is
+// still measured right, so this moves the bar by the difference.
+function pinStickyBarToScreenBottom() {
+ const bar = document.getElementById('sticky-add-bar');
+ const vv = window.visualViewport;
+ if (!bar || !vv) return;
+ const gap = Math.round(vv.offsetTop + vv.height - window.innerHeight);
+ bar.style.transform = Math.abs(gap) > 2 && Math.abs(gap) < 240 ? `translateY(${gap}px)` : '';
+}
+if (window.visualViewport) {
+ window.visualViewport.addEventListener('resize', pinStickyBarToScreenBottom);
+ window.visualViewport.addEventListener('scroll', pinStickyBarToScreenBottom);
+}
+window.addEventListener('scroll', pinStickyBarToScreenBottom, { passive: true });
