@@ -4693,6 +4693,34 @@ appShopLoadProducts();
 appUpdateCartIndicator();
 if (location.hash.startsWith('#product/')) appOpenProduct(decodeURIComponent(location.hash.slice(9)),false);
 
+// iPhone home-screen app: after the keyboard closes, iOS can keep the
+// visible area 68pt shorter than the screen (your readout: 776 of 844, with
+// nothing focused) and then slides the view by up to that much as you
+// scroll (visualViewport.offsetTop), which lifted the bottom navigation and
+// pushed the header under the status bar by exactly that amount. Move the
+// pinned bars back by the slide (styles.css --vv-pan). Not while a text
+// field is focused, so the real keyboard is never interfered with.
+(function appKeepBarsInPlace() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const root = document.documentElement;
+  let frame = 0;
+  function apply() {
+    frame = 0;
+    const el = document.activeElement;
+    const typing = !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+    const pan = typing ? 0 : Math.max(0, Math.round(vv.offsetTop));
+    root.style.setProperty('--vv-pan', pan + 'px');
+  }
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(apply); };
+  vv.addEventListener('scroll', schedule);
+  vv.addEventListener('resize', schedule);
+  window.addEventListener('scroll', schedule, { passive: true });
+  document.addEventListener('focusin', schedule);
+  document.addEventListener('focusout', () => setTimeout(schedule, 50));
+  apply();
+})();
+
 // Hidden readout of what the phone reports about the screen, for finding
 // why the bottom navigation can sit out of place on iPhone. Changes
 // nothing; tap "App version" on the Account tab five times to show it,
@@ -4718,7 +4746,8 @@ if (location.hash.startsWith('#product/')) appOpenProduct(decodeURIComponent(loc
       'nav bottom ' + (r ? r.bottom.toFixed(1) : '-') + '  (gap ' + (r ? (window.innerHeight - r.bottom).toFixed(1) : '-') + ')\n' +
       'tab ' + (typeof appActiveTab === 'string' ? appActiveTab : '-') + (document.body.classList.contains('app-search-open') ? ' · search open' : '') + '\n' +
       'focus ' + appDescribeFocus() + '\n' +
-      'smallest visual height so far ' + Math.round(minHeight);
+      'smallest visual height so far ' + Math.round(minHeight) + '\n' +
+      'bars moved back ' + (getComputedStyle(document.documentElement).getPropertyValue('--vv-pan') || '0px');
   }
   if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update); }
   window.addEventListener('scroll', update, { passive: true });
