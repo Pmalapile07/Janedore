@@ -294,7 +294,6 @@ function appShowTabPage(tabName) {
   if (appSearchView && !appSearchView.hidden) {
     appSearchView.hidden = true;
     document.body.classList.remove('app-search-open');
-    appReleaseSearchKeyboard();
     appSearchPreviousPage = null;
     if (location.hash === '#search') history.replaceState(null, '', location.pathname + location.search);
   }
@@ -2698,7 +2697,7 @@ function appProductClose() {
     const bottomNav = document.querySelector('.bottom-nav');
     if (bottomNav) bottomNav.hidden = false;
     if (location.hash.startsWith('#product/')) history.replaceState({appSearch:true}, '', location.pathname + location.search + '#search');
-    window.scrollTo({top:appSearchScrollTop,behavior:'instant'});
+    if(appSearchBody)appSearchBody.scrollTop=appSearchScrollTop;
     return;
   }
   if (appProductReturnToCart) {
@@ -3496,7 +3495,6 @@ function appCartOpen() {
   if (searchView && !searchView.hidden) {
     searchView.hidden = true;
     document.body.classList.remove('app-search-open');
-    appReleaseSearchKeyboard();
     appSearchPreviousPage = null;
     appSearchPreviousFocus = null;
     if (location.hash === '#search') history.replaceState(null, '', location.pathname + location.search);
@@ -3915,7 +3913,7 @@ window.addEventListener('popstate', event => {
     document.body.classList.remove('app-product-open','app-cart-open','app-cart-empty-state');
     searchView.hidden = false;
     document.body.classList.add('app-search-open');
-    window.scrollTo({top:appSearchScrollTop,behavior:'instant'});
+    if(appSearchBody)appSearchBody.scrollTop=appSearchScrollTop;
     return;
   }
   if (searchView && !searchView.hidden) { appCloseSearch(true); return; }
@@ -3984,7 +3982,6 @@ window.addEventListener('popstate', event => {
     const cart = document.getElementById('app-cart-view');
     const collection = document.getElementById('app-shop-page');
     return window.scrollY <= 1 &&
-      (!appSearchView || appSearchView.hidden) &&
       (!appProductView || appProductView.hidden) &&
       (!cart || cart.hidden) &&
       (!collection || collection.hidden);
@@ -4339,7 +4336,6 @@ function appOpenQRScan() {
   if (appCartView) appCartView.hidden = true;
   if (appSearchView) appSearchView.hidden = true;
   document.body.classList.remove('app-search-open');
-  appReleaseSearchKeyboard();
   const collection = document.getElementById('app-shop-page');
   if (collection) collection.hidden = true;
   const header = document.querySelector('.app-header');
@@ -4411,12 +4407,6 @@ let appSearchPreviousFocus = null;
 let appSearchPreviousUrl = '';
 let appSearchPreviousPage = null;
 let appSearchScrollTop = 0;
-// Search scrolls the page itself: remember how far down the results are
-// while they're on screen, so Back from a product returns to that spot.
-window.addEventListener('scroll', () => {
-  const search = document.getElementById('app-search-view');
-  if (search && !search.hidden && (!appProductView || appProductView.hidden)) appSearchScrollTop = window.scrollY;
-}, { passive: true });
 let appSearchLastQuery = '';
 function appSearchCapturePage() {
   const header = document.querySelector('.app-header');
@@ -4565,7 +4555,7 @@ function appOpenSearch() {
   appSearchPreviousFocus=document.activeElement;
   appSearchPreviousUrl=location.pathname+location.search+location.hash;
   appSearchPreviousPage=appSearchCapturePage();
-  appSearchScrollTop=0;
+  appSearchScrollTop=0;if(appSearchBody)appSearchBody.scrollTop=0;
   document.querySelectorAll('.app-tab-content').forEach(view=>{view.hidden=true;});
   if(appProductView)appProductView.hidden=true;
   const cart=document.getElementById('app-cart-view');if(cart)cart.hidden=true;
@@ -4591,97 +4581,11 @@ function appCloseSearch(fromHistory=false) {
   if(!fromHistory&&location.hash==='#search'){history.back();return;}
   appSearchView.hidden=true;
   document.body.classList.remove('app-search-open');
-  appReleaseSearchKeyboard();
   appSearchRestorePage(appSearchPreviousPage);
   appSearchPreviousPage=null;
   if(appSearchPreviousFocus&&appSearchPreviousFocus.isConnected&&typeof appSearchPreviousFocus.focus==='function')appSearchPreviousFocus.focus({preventScroll:true});
   appSearchPreviousFocus=null;
 }
-// Keyboard up while searching: hide the bottom navigation (styles.css,
-// app-keyboard-open), and close the keyboard as soon as the customer
-// starts scrolling the results, as native apps do. With the keyboard
-// down, iOS has nothing to pan, so the navigation stays put.
-function appSyncSearchKeyboard() {
-  const vv = window.visualViewport;
-  const open = !!appSearchView && !appSearchView.hidden &&
-    (document.activeElement === appSearchInput || !!(vv && vv.height < window.innerHeight * 0.8));
-  document.body.classList.toggle('app-keyboard-open', open);
-}
-appSearchInput?.addEventListener('focus', appSyncSearchKeyboard);
-appSearchInput?.addEventListener('blur', () => setTimeout(appSyncSearchKeyboard, 50));
-window.visualViewport?.addEventListener('resize', appSyncSearchKeyboard);
-// Leaving Search (back, another tab, the bag, a product) must also close
-// its keyboard: a hidden field can keep it open on iPhone, which leaves
-// every other page's bottom navigation out of place.
-function appReleaseSearchKeyboard() {
-  const input = document.getElementById('app-search-view-input');
-  if (input && document.activeElement === input) input.blur();
-  document.body.classList.remove('app-keyboard-open');
-  appSettleViewport();
-  setTimeout(appSettleViewport, 400);
-}
-// iPhone can leave the page panned after its keyboard closes, carrying
-// fixed elements with it. Once the keyboard is gone, snap the view back.
-// iPhone home-screen app: when the keyboard closes, iOS doesn't always
-// restore the screen area it shrank for the keyboard, so anything pinned to
-// the bottom (the navigation) sits too high on every page until relaunch.
-// Typing is what opens the keyboard; filling the field from a recent-search
-// pill doesn't, which is why only typing caused it. Once the keyboard has
-// closed, make iOS measure the screen again: re-apply the viewport setting
-// and nudge the scroll position by a pixel and back. Harmless when nothing
-// is wrong.
-function appSettleViewport() {
-  const vv = window.visualViewport;
-  if (vv && vv.height < window.innerHeight * 0.8) return; // keyboard still up
-  const meta = document.querySelector('meta[name="viewport"]');
-  if (meta) {
-    const original = meta.getAttribute('content');
-    meta.setAttribute('content', original + ', maximum-scale=1');
-    requestAnimationFrame(() => meta.setAttribute('content', original));
-  }
-  const x = window.scrollX, y = window.scrollY;
-  // Force a fresh layout: hide and show the app in the same moment (never
-  // painted, so nothing flashes). Re-laying out is what makes iOS restore
-  // the full height (WebKit bug 297779), the same as moving between pages
-  // does. Hiding the app clamps the scroll position, so put it back.
-  const shell = document.querySelector('.app-shell');
-  if (shell) {
-    shell.style.display = 'none';
-    void shell.offsetHeight;
-    shell.style.display = '';
-    void shell.offsetHeight;
-    window.scrollTo(x, y);
-  }
-  // Nudge one pixel and back, but only undo it if nothing else has
-  // scrolled the page in between (closing Search restores the page's own
-  // scroll position meanwhile, which must win).
-  window.scrollTo(x, y + 1);
-  const nudged = window.scrollY;
-  requestAnimationFrame(() => { if (window.scrollY === nudged) window.scrollTo(x, y); });
-}
-let appKeyboardWasOpen = false;
-window.visualViewport?.addEventListener('resize', () => {
-  const vv = window.visualViewport;
-  const open = vv.height < window.innerHeight * 0.8 || document.activeElement === appSearchInput;
-  if (appKeyboardWasOpen && !open) { setTimeout(appSettleViewport, 50); setTimeout(appSettleViewport, 450); }
-  appKeyboardWasOpen = open;
-});
-appSearchInput?.addEventListener('focus', () => { appKeyboardWasOpen = true; });
-appSearchInput?.addEventListener('blur', () => { setTimeout(appSettleViewport, 450); });
-const appSearchDismissKeyboard = () => { if (document.activeElement === appSearchInput) appSearchInput.blur(); };
-// A swipe that starts while the keyboard is up only closes the keyboard: it
-// doesn't scroll. If the page scrolls while the keyboard is still sliding
-// away, iPhone leaves the view offset afterwards and every pinned bar (the
-// bottom navigation) sits too high, on every tab. The next swipe scrolls.
-let appSearchSwipeClosesKeyboard = false;
-appSearchBody?.addEventListener('touchstart', () => {
-  appSearchSwipeClosesKeyboard = document.activeElement === appSearchInput;
-  if (appSearchSwipeClosesKeyboard) appSearchInput.blur();
-}, { passive: true });
-document.addEventListener('touchmove', event => { if (appSearchSwipeClosesKeyboard) event.preventDefault(); }, { passive: false });
-document.addEventListener('touchend', () => { appSearchSwipeClosesKeyboard = false; }, { passive: true });
-document.addEventListener('touchcancel', () => { appSearchSwipeClosesKeyboard = false; }, { passive: true });
-appSearchBody?.addEventListener('wheel', appSearchDismissKeyboard, { passive: true });
 function appSearchRememberTyped() {const value=appSearchInput&&appSearchInput.value.trim();if(value&&value.length>=2)appSearchRecentSave({type:'query',label:value});}
 document.addEventListener('click',event=>{
   if(event.target.closest('.app-search-field')||event.target.closest('.app-shop-search-hint')){if(event.target.closest('.app-search-qr-trigger'))return;event.preventDefault();appOpenSearch();return;}
@@ -4694,11 +4598,11 @@ document.addEventListener('click',event=>{
   const category=event.target.closest('[data-search-category]');
   if(category){const value=category.dataset.searchCategory||category.textContent.trim();appSearchRecentSave({type:'category',label:value,value});appSearchInput.value=value;appSearchRender(value);return;}
     const suggestion=event.target.closest('[data-search-suggestion]');if(suggestion){const item=appSearchSuggestions[Number(suggestion.dataset.searchSuggestion)];if(item){appSearchInput.value=item.label;appSearchRender(item.label);}return;}
-  const card=event.target.closest('#app-search-view .app-new-in-card[data-product-id]');if(card&&!event.target.closest('.app-new-in-wishlist')){const product=appShopProducts.find(item=>String(item.id)===String(card.dataset.productId));if(product)appSearchRecentSave({type:'product',label:appDisplayProductCardName(product),productId:String(product.id)});appSearchView.hidden=true;document.body.classList.remove('app-search-open');appProductReturnToSearch=true;appOpenProduct(card.dataset.productId);return;}
+  const card=event.target.closest('#app-search-view .app-new-in-card[data-product-id]');if(card&&!event.target.closest('.app-new-in-wishlist')){const product=appShopProducts.find(item=>String(item.id)===String(card.dataset.productId));if(product)appSearchRecentSave({type:'product',label:appDisplayProductCardName(product),productId:String(product.id)});appSearchScrollTop=appSearchBody?appSearchBody.scrollTop:0;appSearchView.hidden=true;document.body.classList.remove('app-search-open');appProductReturnToSearch=true;appOpenProduct(card.dataset.productId);return;}
 });
 appSearchInput?.addEventListener('input',()=>{appSearchLastQuery=appSearchInput.value;const clear=document.getElementById('app-search-view-clear');if(clear)clear.hidden=!appSearchInput.value;appSearchRender(appSearchInput.value);});
 appSearchInput?.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();appCloseSearch();}else if(event.key==='Enter'){appSearchRememberTyped();appSearchInput.blur();}});
-appSearchBody?.addEventListener('keydown',event=>{const card=event.target.closest('.app-new-in-card[data-product-id]');if(card&&(event.key==='Enter'||event.key===' ')){event.preventDefault();const product=appShopProducts.find(item=>String(item.id)===String(card.dataset.productId));if(product)appSearchRecentSave({type:'product',label:appDisplayProductCardName(product),productId:String(product.id)});appSearchView.hidden=true;document.body.classList.remove('app-search-open');appProductReturnToSearch=true;appOpenProduct(card.dataset.productId);}});
+appSearchBody?.addEventListener('keydown',event=>{const card=event.target.closest('.app-new-in-card[data-product-id]');if(card&&(event.key==='Enter'||event.key===' ')){event.preventDefault();const product=appShopProducts.find(item=>String(item.id)===String(card.dataset.productId));if(product)appSearchRecentSave({type:'product',label:appDisplayProductCardName(product),productId:String(product.id)});appSearchScrollTop=appSearchBody?appSearchBody.scrollTop:0;appSearchView.hidden=true;document.body.classList.remove('app-search-open');appProductReturnToSearch=true;appOpenProduct(card.dataset.productId);}});
 
 // End customer scanner.
 
@@ -4708,102 +4612,3 @@ appSearchBody?.addEventListener('keydown',event=>{const card=event.target.closes
 appShopLoadProducts();
 appUpdateCartIndicator();
 if (location.hash.startsWith('#product/')) appOpenProduct(decodeURIComponent(location.hash.slice(9)),false);
-
-// iPhone home-screen app: after the keyboard closes, iOS can keep the
-// visible area 68pt shorter than the screen (your readout: 776 of 844, with
-// nothing focused) and then slides the view by up to that much as you
-// scroll (visualViewport.offsetTop), which lifted the bottom navigation and
-// pushed the header under the status bar by exactly that amount. Move the
-// pinned bars back by the slide (styles.css --vv-pan). Not while a text
-// field is focused, so the real keyboard is never interfered with.
-(function appKeepBarsInPlace() {
-  const vv = window.visualViewport;
-  if (!vv) return;
-  const root = document.documentElement;
-  let current = -1;
-  function apply() {
-    const el = document.activeElement;
-    const typing = !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
-    const pan = typing ? 0 : Math.max(0, Math.round(vv.offsetTop));
-    if (pan !== current) { current = pan; root.style.setProperty('--vv-pan', pan + 'px'); }
-  }
-  // iPhone reports the slide only now and then during a fast scroll (and
-  // hardly at all while the page glides after the finger lifts), so while
-  // the screen is being touched or is moving, check it on every frame.
-  let frame = 0, activeUntil = 0, touching = false;
-  function loop() {
-    apply();
-    if (touching || performance.now() < activeUntil) frame = requestAnimationFrame(loop);
-    else frame = 0;
-  }
-  function wake(ms) {
-    activeUntil = Math.max(activeUntil, performance.now() + (ms || 700));
-    apply();
-    if (!frame) frame = requestAnimationFrame(loop);
-  }
-  vv.addEventListener('scroll', () => wake());
-  vv.addEventListener('resize', () => wake());
-  window.addEventListener('scroll', () => wake(), { passive: true });
-  document.addEventListener('touchstart', () => { touching = true; wake(); }, { passive: true });
-  document.addEventListener('touchend', () => { touching = false; wake(1200); }, { passive: true });
-  document.addEventListener('touchcancel', () => { touching = false; wake(1200); }, { passive: true });
-  document.addEventListener('focusin', () => wake());
-  document.addEventListener('focusout', () => setTimeout(() => wake(), 50));
-  apply();
-})();
-
-// Hidden readout of what the phone reports about the screen, for finding
-// why the bottom navigation can sit out of place on iPhone. Changes
-// nothing; tap "App version" on the Account tab five times to show it,
-// five more to hide it.
-(function appViewportReadout() {
-  let box = null, taps = 0, timer = null;
-  const vv = window.visualViewport;
-  let minHeight = vv ? vv.height : window.innerHeight;
-  function appDescribeFocus() {
-    const el = document.activeElement;
-    if (!el || el === document.body) return 'nothing';
-    return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.closest('[hidden]') ? ' (hidden)' : '');
-  }
-  function update() {
-    if (vv && vv.height < minHeight) minHeight = vv.height;
-    if (!box) return;
-    const nav = document.querySelector('.bottom-nav');
-    const r = nav ? nav.getBoundingClientRect() : null;
-    box.textContent = 'Screen check\n' +
-      'innerHeight ' + window.innerHeight + '  screen ' + screen.height + '\n' +
-      'visual height ' + (vv ? vv.height.toFixed(1) : '-') + '  offsetTop ' + (vv ? vv.offsetTop.toFixed(1) : '-') + '\n' +
-      'scrollY ' + Math.round(window.scrollY) + '  page height ' + document.documentElement.scrollHeight + '\n' +
-      'nav bottom ' + (r ? r.bottom.toFixed(1) : '-') + '  (gap ' + (r ? (window.innerHeight - r.bottom).toFixed(1) : '-') + ')\n' +
-      'tab ' + (typeof appActiveTab === 'string' ? appActiveTab : '-') + (document.body.classList.contains('app-search-open') ? ' · search open' : '') + '\n' +
-      'focus ' + appDescribeFocus() + '\n' +
-      'smallest visual height so far ' + Math.round(minHeight) + '\n' +
-      'bars moved back ' + (getComputedStyle(document.documentElement).getPropertyValue('--vv-pan') || '0px');
-  }
-  if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update); }
-  window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update);
-  // Listen on the text itself: iPhone doesn't pass taps on plain text up
-  // to the document. touchend as well as click, for the same reason.
-  let lastTap = 0;
-  const onTap = () => {
-    const now = Date.now();
-    if (now - lastTap < 120) return; // touchend and click of the same tap
-    lastTap = now;
-    taps++;
-    clearTimeout(timer);
-    timer = setTimeout(() => { taps = 0; }, 1500);
-    if (taps < 5) return;
-    taps = 0;
-    if (box) { box.remove(); box = null; return; }
-    box = document.createElement('div');
-    box.className = 'app-viewport-debug';
-    document.body.appendChild(box);
-    update();
-  };
-  document.querySelectorAll('.app-account-version').forEach(el => {
-    el.addEventListener('touchend', onTap, { passive: true });
-    el.addEventListener('click', onTap);
-  });
-  setInterval(update, 500);
-})();
