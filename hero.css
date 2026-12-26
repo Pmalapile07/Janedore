@@ -181,3 +181,84 @@
 .home-delivery-sub { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 400; line-height: 1.4; margin-top: 2px; }
 @media (min-width: 640px) { .home-delivery-banner { margin: 12px 10px 0; width: calc(100% - 20px); } }
 @media (min-width: 1024px) { .home-delivery-banner { margin: 12px 12px 0; width: calc(100% - 24px); } }
+
+/* ============================================
+   HOME PAGE: SAME AS THE APP (app-preview/styles.css .app-home-hero,
+   .app-category-list). Department pills above the free delivery banner;
+   the hero image is a 4:5 photo that fits its frame (cover, no dark
+   overlay); the heading and Shop now button sit at its bottom left.
+   ============================================ */
+.home-pills {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 12px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.home-pills::-webkit-scrollbar { display: none; }
+.home-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 35px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: #F4F4F4;
+  color: #111;
+  font: 500 11px/1 'Inter', sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.home-pill.is-selected { background: #111; color: #fff; }
+.home-pill:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+
+#hero .hero-shop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 0 32px;
+  border-radius: 0;
+  font: 500 12px/1.2 'Inter', sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+#hero .hero-heading { text-shadow: 0 1px 12px rgba(0,0,0,.18); }
+#hero .hero-overlay { display: none; }
+
+@media (max-width: 768px) {
+  /* #page-home: beats responsive.css's fixed phone heights for #hero. */
+  #page-home #hero {
+    height: auto;
+    min-height: 0;
+    width: calc(100% - 24px);
+    margin: 12px 12px 0;
+    padding: 0;
+    aspect-ratio: 4 / 5;
+    background: #F4F4F4;
+  }
+  #hero .hero-bg-placeholder { inset: 0; background-size: cover; background-position: center; }
+  #hero .hero-content-wrap {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 24px;
+    width: auto;
+    padding: 0;
+    gap: 14px;
+  }
+  #hero .hero-heading {
+    font: 600 28px/1.12 'Inter', sans-serif;
+    letter-spacing: 0;
+    max-width: 100%;
+    margin: 0;
+  }
+  .home-delivery-banner { margin: 12px 12px 0; width: calc(100% - 24px); }
+}

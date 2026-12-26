@@ -524,6 +524,14 @@
 </div>
 
 <div class="page active" id="page-home">
+  <!-- Department pills, the same as the app's home page (app-preview). -->
+  <div class="home-pills" role="group" aria-label="Shop by department">
+    <button type="button" class="home-pill is-selected" aria-pressed="true">All</button>
+    <button type="button" class="home-pill" onclick="shopGenderPage('women')">Women</button>
+    <button type="button" class="home-pill" onclick="shopGenderPage('men')">Men</button>
+    <button type="button" class="home-pill" onclick="navigateToCollection('kids')">Kids</button>
+    <button type="button" class="home-pill" onclick="navigateToCollection('homeware')">Homeware</button>
+  </div>
   <button type="button" class="home-delivery-banner" onclick="navigateToCollection('free-delivery')">
     <i class="ph ph-truck" aria-hidden="true"></i>
     <span class="home-delivery-text">
