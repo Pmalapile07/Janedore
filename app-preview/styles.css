@@ -2002,6 +2002,10 @@ body.app-shop-browse-open .app-header-top .app-page-title{position:absolute;left
 .app-search-results-grid .app-new-in-brand,.app-search-results-grid .app-new-in-name,.app-search-results-grid .app-new-in-price{margin-left:12px;margin-right:12px}
 .app-search-empty{padding:28px 4px;color:#777;font:400 12px/1.5 Inter,Arial,sans-serif;text-align:center}
 body.app-search-open{overflow:hidden!important}
+/* iPhone keeps fixed elements on the full-height layout viewport while the
+   keyboard is up, so the bottom navigation floats loose above the keyboard
+   when the page pans. Like a native app, it tucks away while typing. */
+body.app-search-open.app-keyboard-open .bottom-nav{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 
 /* Cart mirrors Product: the fixed checkout control and bottom navigation fold together. */
 body.app-cart-open .bottom-nav{

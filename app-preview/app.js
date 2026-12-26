@@ -4580,12 +4580,28 @@ function appCloseSearch(fromHistory=false) {
   if(!appSearchView||appSearchView.hidden)return;
   if(!fromHistory&&location.hash==='#search'){history.back();return;}
   appSearchView.hidden=true;
-  document.body.classList.remove('app-search-open');
+  document.body.classList.remove('app-search-open','app-keyboard-open');
   appSearchRestorePage(appSearchPreviousPage);
   appSearchPreviousPage=null;
   if(appSearchPreviousFocus&&appSearchPreviousFocus.isConnected&&typeof appSearchPreviousFocus.focus==='function')appSearchPreviousFocus.focus({preventScroll:true});
   appSearchPreviousFocus=null;
 }
+// Keyboard up while searching: hide the bottom navigation (styles.css,
+// app-keyboard-open), and close the keyboard as soon as the customer
+// starts scrolling the results, as native apps do. With the keyboard
+// down, iOS has nothing to pan, so the navigation stays put.
+function appSyncSearchKeyboard() {
+  const vv = window.visualViewport;
+  const open = !!appSearchView && !appSearchView.hidden &&
+    (document.activeElement === appSearchInput || !!(vv && vv.height < window.innerHeight * 0.8));
+  document.body.classList.toggle('app-keyboard-open', open);
+}
+appSearchInput?.addEventListener('focus', appSyncSearchKeyboard);
+appSearchInput?.addEventListener('blur', () => setTimeout(appSyncSearchKeyboard, 50));
+window.visualViewport?.addEventListener('resize', appSyncSearchKeyboard);
+const appSearchDismissKeyboard = () => { if (document.activeElement === appSearchInput) appSearchInput.blur(); };
+appSearchBody?.addEventListener('touchmove', appSearchDismissKeyboard, { passive: true });
+appSearchBody?.addEventListener('wheel', appSearchDismissKeyboard, { passive: true });
 function appSearchRememberTyped() {const value=appSearchInput&&appSearchInput.value.trim();if(value&&value.length>=2)appSearchRecentSave({type:'query',label:value});}
 document.addEventListener('click',event=>{
   if(event.target.closest('.app-search-field')||event.target.closest('.app-shop-search-hint')){if(event.target.closest('.app-search-qr-trigger'))return;event.preventDefault();appOpenSearch();return;}
