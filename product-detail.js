@@ -607,11 +607,14 @@ function buildSwipeSection(title, products, containerId) {
 // page (productCard()), not the sliding swipe-track used elsewhere.
 // No scroll, no touch handlers, no bars. Used for Recently viewed,
 // You may also like, and Complete the look.
+// A row of cards that swipes sideways with a slim scroll bar under it,
+// the same as the home page rows and the app's product page.
 function buildProductGridSection(title, products, gridId) {
-  const cards = products.map(p => productCard(p)).join('');
-  return `<div class="swipe-section">
+  const cards = products.map(p => productCardHome(p)).join('');
+  return `<div class="swipe-section product-rail-section">
     <div class="swipe-section-title">${title}</div>
-    <div class="product-grid static-product-grid" id="${gridId}">${cards}</div>
+    <div class="product-grid product-rail" id="${gridId}">${cards}</div>
+    <div class="rail-progress" data-rail="${gridId}" aria-hidden="true"><span></span></div>
   </div>`;
 }
 
@@ -678,18 +681,18 @@ async function renderProductPage(product) {
   // a selectable "size" (there's nothing to actually select).
   const sizes=(product.sizes||[]).filter(s=>s!=='OS');
   const productBadges=getProductBadges(product);
-  const related=merchandiseProducts(PRODUCTS.filter(p=>p.id!==product.id&&p.category===product.category&&p.status==='active')).slice(0,6); const relatedSection=related.length?buildProductGridSection('You may also like',related,`related-${product.id}`):'';
+  const related=merchandiseProducts(PRODUCTS.filter(p=>p.id!==product.id&&p.category===product.category&&p.status==='active')).slice(0,8); const relatedSection=related.length?buildProductGridSection('You may also like',related,`related-${product.id}`):'';
   // Same-brand picks first, then site-wide featured products, then
   // whatever's left — works for every category, unlike the old
   // category-by-category rules. Excludes whatever You may also like
   // (above) already shows, so the two sections don't repeat products.
   const suggested=getSuggestedProducts(product,related.map(p=>p.id)); const suggestedSection=suggested.length?buildProductGridSection('Suggested products',suggested,`suggested-${product.id}`):'';
   const productVendor=findVendorForProduct(product);
-  // Shows every brand, including the one this product is from — the
-  // shopper is already looking at that brand's product, so there's no
-  // real redundancy in also listing it here.
-  const shopByBrandVendors=getFeaturedBrands(S.vendors||[]);
-  const shopByBrandSection=shopByBrandVendors.length?`<div class="swipe-section"><div class="swipe-section-title">Shop by brand</div>${brandLogoTilesHtml(shopByBrandVendors)}</div>`:'';
+  const isWished=S.wishlist.some(w=>w.id===product.id);
+  // Sale price in red, the old price struck through, then how much off.
+  const priceHtml=hasSalePrice(product)
+    ? `<span class="product-page-sale">${escapeHTML(cardPrice(product.salePrice))}</span><s>${escapeHTML(cardPrice(product.price))}</s><span>${Math.round((1-Number(product.salePrice)/Number(product.price))*100)}%</span>`
+    : escapeHTML(cardPrice(product.price));
 
   // Progress bars for the main image slider, mirroring the swipe-bar
   // dots used in Recently viewed / You may also like / Complete the look.
@@ -733,15 +736,18 @@ async function renderProductPage(product) {
     ${breadcrumbHtml}
     <div class="product-slider" id="product-slider">
       <div class="product-main-image" id="product-main-image" style="background-image:url('${images[imageStart]}');">
+        <button class="product-card-heart product-page-heart${isWished ? ' wished' : ''}" type="button" data-wish-id="${escapeHTML(product.id)}" aria-pressed="${isWished}" aria-label="${isWished ? 'Remove from wishlist' : 'Add to wishlist'}" onclick="event.stopPropagation();toggleWish('${escapeJSString(product.id)}',this)"><i class="${isWished ? 'ph ph-plus' : 'ph-thin ph-heart-straight'} card-heart-icon" aria-hidden="true"></i></button>
         ${productBadges.length?`<div class="product-badge-detail-stack">${productBadges.map(b=>`<span class="product-badge-detail ${badgeClass(b)}">${escapeHTML(b)}</span>`).join('')}</div>`:''}
       </div>
       ${imageBarsHtml}
     </div>
     <div class="product-info">
       <div class="product-name-group">
-        <h1 class="product-title-main">${product.name||''}</h1>
+        <div class="product-page-price">${priceHtml}</div>
+        <h1 class="product-title-main">${escapeHTML(product.name||'')}</h1>
         <div class="product-brand-price-row">
-          <p class="product-by-brand-name"${productVendor?` onclick="navigateToVendor('${escapeJSString(productVendor.slug||productVendor.id)}')"`:''}>${product.brand||'JANEDORE'}${productVendor?' <i class="ph ph-arrow-right"></i>':''}</p>
+          <p class="product-by-brand-name"${productVendor?` onclick="navigateToVendor('${escapeJSString(productVendor.slug||productVendor.id)}')"`:''}>${escapeHTML(cardBrandName(product.brand||'Janedore'))}</p>
+          <button class="product-page-share" type="button" onclick="shareCurrentProduct('${escapeJSString(product.id)}')" aria-label="Share this product"><i class="ph-thin ph-share" aria-hidden="true"></i></button>
         </div>
       </div>
       ${isPreorderProduct(product) ? `<div class="product-preorder-note"><i class="ph ph-calendar-blank" aria-hidden="true"></i><span><strong>Pre-order</strong>${product.preorderShipDate ? ` · Estimated dispatch: ${escapeHTML(preorderShipText(product.preorderShipDate))}` : ''}<br>Payment is taken at checkout. This item is dispatched separately once available.</span></div>` : ''}
@@ -755,7 +761,7 @@ async function renderProductPage(product) {
       </div>
       <div class="product-size-color-group">
         ${buildSizeRowHtml(product,vi)}
-        ${variants.length?`<div class="product-variants"><div class="sizes-label">Select a colour</div><div class="variants-row">${variantSwatchesHtml(product,vi)}</div></div>`:''}
+        ${variants.length?`<div class="product-variants${variants.length>1?' has-multiple':''}"><div class="sizes-label">Options (${variants.length})</div><div class="variants-row">${variantSwatchesHtml(product,vi)}</div></div>`:''}
       </div>
       <div class="info-accordion-wrap">
         <div class="info-accordion-item open" id="info-accordion-description">
@@ -785,8 +791,8 @@ async function renderProductPage(product) {
         </div>
       </div>
     </div>
-    <div style="max-width:720px;margin:0 auto;padding:0 0 32px;">
-      ${suggestedSection}${shopByBrandSection}${relatedSection}
+    <div class="product-rails">
+      ${suggestedSection}${relatedSection}
     </div>
     <footer id="product-footer"></footer>`;
   buildFooter("product-footer");
@@ -797,6 +803,7 @@ async function renderProductPage(product) {
   loadCustomerWaitlist();
   setTimeout(() => initProductSwipe(gallery, imageStart), 100);
   loadProductReviewsSection(product.id);
+  DOM.productDetail.querySelectorAll('.rail-progress[data-rail]').forEach(bindRailProgress);
 }
 
 // Reviews accordion (under Shipping & returns): the average, each review

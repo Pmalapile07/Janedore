@@ -989,7 +989,7 @@ body .site-collection-layout {
    11px semibold, sale price in the sale red before the struck-through
    original.
    ============================================ */
-:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid) .product-card .product-brand {
+:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid,.product-rail) .product-card .product-brand {
   font-family: 'Inter', sans-serif;
   font-size: 12px;
   font-weight: 600;
@@ -999,7 +999,7 @@ body .site-collection-layout {
   color: #000;
   margin: 8px 0 3px;
 }
-:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid) .product-card .product-title {
+:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid,.product-rail) .product-card .product-title {
   font-family: 'Inter', sans-serif;
   font-size: 12px;
   font-weight: 400;
@@ -1008,10 +1008,10 @@ body .site-collection-layout {
   text-transform: none;
   color: #111;
 }
-:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid) .product-card :is(.product-price-row,.product-home-price-row) {
+:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid,.product-rail) .product-card :is(.product-price-row,.product-home-price-row) {
   margin-top: 3px;
 }
-:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid) .product-card :is(.product-price,.product-home-price) {
+:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid,.product-rail) .product-card :is(.product-price,.product-home-price) {
   font-family: 'Inter', sans-serif;
   font-size: 11px;
   font-weight: 600;
@@ -1019,13 +1019,13 @@ body .site-collection-layout {
   letter-spacing: normal;
   color: #000;
 }
-:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid) .product-card .product-price-stack {
+:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid,.product-rail) .product-card .product-price-stack {
   gap: 9px;
 }
-:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid) .product-card .product-price-sale {
+:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid,.product-rail) .product-card .product-price-sale {
   color: #c3143b;
 }
-:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid) .product-card .product-price-original {
+:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid,.product-rail) .product-card .product-price-original {
   font-family: 'Inter', sans-serif;
   font-size: 11.5px;
   font-weight: 400;

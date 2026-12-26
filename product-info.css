@@ -475,3 +475,73 @@
 
 /* Disclosure on a review whose order earned a thank-you code (reviews-api.js). */
 .product-review-reward { font-size: 12px; color: #888; margin: -2px 0 10px; }
+
+/* ==== Product page, the same as the app's (app-preview #app-product-view) ==== */
+/* No breadcrumb on phones, as in the app; share sits by the brand. */
+@media (max-width: 767px) {
+  #page-product-detail .product-breadcrumb-bar { display: none; }
+  #page-product-detail .product-slider { padding: 0; }
+  #page-product-detail .product-main-image { aspect-ratio: 4 / 5; }
+}
+#page-product-detail #product-image-bars { display: flex; gap: 6px; padding: 10px 0 2px; margin: 0; }
+#page-product-detail #product-image-bars .swipe-bar { flex: 0 0 24px; width: 24px; height: 2px; border-radius: 0; background: #ccc; }
+#page-product-detail #product-image-bars .swipe-bar.active { background: #111; }
+/* Badges at the photo's bottom left, small, as on the cards. */
+#page-product-detail .product-badge-detail-stack { top: auto; bottom: 12px; left: 12px; flex-direction: column-reverse; align-items: flex-start; gap: 4px; }
+#page-product-detail .product-badge-detail { padding: 4px 7px; font: 500 8.5px/1 Inter, sans-serif; letter-spacing: 0; }
+#page-product-detail .product-badge-detail.badge-sale { background: #C3143B; }
+#page-product-detail .product-page-heart { position: absolute; top: 10px; right: 10px; z-index: 3; }
+
+/* Price, then name, then brand with share. */
+#page-product-detail .product-info { padding: 12px 16px 0; }
+#page-product-detail .product-name-group { margin: 0; padding: 0; }
+#page-product-detail .product-page-price { display: flex; align-items: baseline; gap: 9px; margin: 0 0 4px; color: #111; font: 600 13px/1.3 Inter, sans-serif; }
+#page-product-detail .product-page-price .product-page-sale { color: #C3143B; }
+#page-product-detail .product-page-price s,
+#page-product-detail .product-page-price span:last-child:not(.product-page-sale) { color: #000; font-weight: 400; font-size: 13.5px; }
+#page-product-detail .product-title-main { margin: 0 0 4px; color: #111; font: 400 15px/1.45 Inter, sans-serif; letter-spacing: 0; text-transform: none; }
+#page-product-detail .product-brand-price-row { display: flex; align-items: center; justify-content: space-between; min-height: 38px; margin: 0 0 4px; }
+#page-product-detail .product-by-brand-name { margin: 0; color: #111; font: 600 14px/1.3 Inter, sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
+#page-product-detail .product-page-share { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin-right: -6px; padding: 0; border: 0; background: none; color: #000; font-size: 21.5px; cursor: pointer; }
+
+/* No quantity picker, as in the app: one at a time, more from the bag. */
+#page-product-detail .product-quantity-row { display: none; }
+
+/* Sizes: outlined squares; colours: photo tiles under "Options (n)". */
+#page-product-detail .product-size-color-group { display: flex; flex-direction: column; gap: 22px; padding-top: 40px; margin: 0; border: 0; }
+#page-product-detail .product-sizes { display: flex; flex-direction: column-reverse; gap: 32px; margin: 0 0 10px; }
+#page-product-detail .product-sizes .sizes-label { display: none; }
+#page-product-detail .sizes-head { margin: 0; }
+#page-product-detail .size-guide-link { padding: 0; color: #111; font: 500 11px/1.3 Inter, sans-serif; text-transform: uppercase; text-decoration: none; border: 0; }
+#page-product-detail .sizes-row { display: flex; flex-wrap: wrap; gap: 8px; }
+#page-product-detail .product-size-btn { box-sizing: border-box; width: 44px; min-width: 44px; height: 44px; padding: 0; border: 1px solid #e8e8e8; border-radius: 0; background: #fff; color: #111; font: 500 11px Inter, sans-serif; }
+#page-product-detail .product-size-btn.sel { border-color: #111; background: #fff; color: #111; }
+#page-product-detail .product-size-btn.out-of-stock { border-color: #F4F4F4; background: #F4F4F4; color: #888; text-decoration: line-through; }
+#page-product-detail .product-variants .sizes-label { margin: 0 0 12px; color: #111; font: 500 14px Inter, sans-serif; letter-spacing: 0; text-transform: none; }
+#page-product-detail .variants-row { display: flex; flex-wrap: wrap; gap: 8px; }
+#page-product-detail .variants-row .variant-swatch { box-sizing: border-box; width: 90px; height: 112px; margin: 0; border: 1px solid #e8e8e8; border-radius: 0; outline: 0; background-size: cover; background-position: center; }
+#page-product-detail .product-variants.has-multiple .variant-swatch.selected { border-color: #111; }
+
+/* Accordions */
+#page-product-detail .info-accordion-wrap { margin-top: 60px; border-top: 1px solid #e8e8e8; }
+#page-product-detail .info-accordion-item { border-bottom: 1px solid #e8e8e8; padding: 17px 0; }
+#page-product-detail .info-accordion-header { padding: 0; min-height: 0; color: #111; font: 500 14px Inter, sans-serif; letter-spacing: 0; text-transform: none; }
+#page-product-detail .info-accordion-header svg { width: 16px; height: 16px; }
+#page-product-detail .info-accordion-body { color: #555; font: 400 12px/1.65 Inter, sans-serif; }
+#page-product-detail .info-accordion-item.open .info-accordion-body { padding-top: 13px; }
+
+/* Suggested products / You may also like: swiping rows with a scroll bar. */
+#page-product-detail .product-rails { max-width: 720px; margin: 0 auto; padding: 0 0 32px; }
+#page-product-detail .product-rail-section { padding: 28px 0 0; margin: 0; }
+#page-product-detail .product-rail-section + .product-rail-section { margin-top: 40px; }
+#page-product-detail .product-rail-section .swipe-section-title { margin: 0; padding: 0 16px 12px; font-size: 19px; font-weight: 600; line-height: 1.2; }
+#page-product-detail .product-rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; gap: 8px; padding: 0 0 4px 16px !important; scroll-padding-left: 16px; scrollbar-width: none; }
+#page-product-detail .product-rail::-webkit-scrollbar { display: none; }
+#page-product-detail .product-rail::after { content: ''; flex: 0 0 12px; }
+#page-product-detail .product-rail .product-card { flex: 0 0 auto; width: calc((100vw - 36px) / 2); max-width: 260px; scroll-snap-align: start; }
+#page-product-detail .product-rail .product-card .product-home-meta { padding-left: 0; padding-right: 0; }
+#page-product-detail .rail-progress { display: block; position: relative; height: 2px; margin: 10px 12px 0; background: #e9e9e9; overflow: hidden; }
+#page-product-detail .rail-progress > span { display: block; width: 25%; height: 100%; background: #111; transition: transform .12s linear; }
+#page-product-detail .product-info,
+#page-product-detail .product-name-group { gap: 0; }
+#page-product-detail .product-by-brand-name { text-decoration: none; border: 0; }

@@ -282,3 +282,16 @@
   ========================================= */
 
 /* (body overflow is set once in utilities.css) */
+
+/* As in the app: one full-width "Add to bag" button that stays the same
+   while scrolling (no price, no heart: the heart is on the photo). */
+.sticky-add-bar,
+.sticky-add-bar.minimized { flex-direction: column; padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 0; }
+.sticky-add-bar::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: #eee; pointer-events: none; }
+.sticky-add-bar .sticky-top-row,
+.sticky-add-bar.minimized .sticky-top-row,
+.sticky-add-bar .sticky-btn-price,
+.sticky-add-bar.minimized .sticky-btn-price { display: none; }
+.sticky-add-bar .sticky-add-btn,
+.sticky-add-bar.minimized .sticky-add-btn { flex: 0 0 auto; width: 100%; height: 49px !important; justify-content: center; padding: 0 2px; font: 500 13px/1 Inter, sans-serif; letter-spacing: 0; text-transform: none; }
+.sticky-add-bar .sticky-add-btn:disabled { border: 1px solid #F4F4F4; background: #F4F4F4; color: #000; }
