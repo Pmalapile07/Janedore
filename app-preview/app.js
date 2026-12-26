@@ -2698,7 +2698,7 @@ function appProductClose() {
     const bottomNav = document.querySelector('.bottom-nav');
     if (bottomNav) bottomNav.hidden = false;
     if (location.hash.startsWith('#product/')) history.replaceState({appSearch:true}, '', location.pathname + location.search + '#search');
-    if(appSearchBody)appSearchBody.scrollTop=appSearchScrollTop;
+    window.scrollTo({top:appSearchScrollTop,behavior:'instant'});
     return;
   }
   if (appProductReturnToCart) {
@@ -3915,7 +3915,7 @@ window.addEventListener('popstate', event => {
     document.body.classList.remove('app-product-open','app-cart-open','app-cart-empty-state');
     searchView.hidden = false;
     document.body.classList.add('app-search-open');
-    if(appSearchBody)appSearchBody.scrollTop=appSearchScrollTop;
+    window.scrollTo({top:appSearchScrollTop,behavior:'instant'});
     return;
   }
   if (searchView && !searchView.hidden) { appCloseSearch(true); return; }
@@ -3984,6 +3984,7 @@ window.addEventListener('popstate', event => {
     const cart = document.getElementById('app-cart-view');
     const collection = document.getElementById('app-shop-page');
     return window.scrollY <= 1 &&
+      (!appSearchView || appSearchView.hidden) &&
       (!appProductView || appProductView.hidden) &&
       (!cart || cart.hidden) &&
       (!collection || collection.hidden);
@@ -4410,6 +4411,12 @@ let appSearchPreviousFocus = null;
 let appSearchPreviousUrl = '';
 let appSearchPreviousPage = null;
 let appSearchScrollTop = 0;
+// Search scrolls the page itself: remember how far down the results are
+// while they're on screen, so Back from a product returns to that spot.
+window.addEventListener('scroll', () => {
+  const search = document.getElementById('app-search-view');
+  if (search && !search.hidden && (!appProductView || appProductView.hidden)) appSearchScrollTop = window.scrollY;
+}, { passive: true });
 let appSearchLastQuery = '';
 function appSearchCapturePage() {
   const header = document.querySelector('.app-header');
@@ -4558,7 +4565,7 @@ function appOpenSearch() {
   appSearchPreviousFocus=document.activeElement;
   appSearchPreviousUrl=location.pathname+location.search+location.hash;
   appSearchPreviousPage=appSearchCapturePage();
-  appSearchScrollTop=0;if(appSearchBody)appSearchBody.scrollTop=0;
+  appSearchScrollTop=0;
   document.querySelectorAll('.app-tab-content').forEach(view=>{view.hidden=true;});
   if(appProductView)appProductView.hidden=true;
   const cart=document.getElementById('app-cart-view');if(cart)cart.hidden=true;
@@ -4636,11 +4643,11 @@ document.addEventListener('click',event=>{
   const category=event.target.closest('[data-search-category]');
   if(category){const value=category.dataset.searchCategory||category.textContent.trim();appSearchRecentSave({type:'category',label:value,value});appSearchInput.value=value;appSearchRender(value);return;}
     const suggestion=event.target.closest('[data-search-suggestion]');if(suggestion){const item=appSearchSuggestions[Number(suggestion.dataset.searchSuggestion)];if(item){appSearchInput.value=item.label;appSearchRender(item.label);}return;}
-  const card=event.target.closest('#app-search-view .app-new-in-card[data-product-id]');if(card&&!event.target.closest('.app-new-in-wishlist')){const product=appShopProducts.find(item=>String(item.id)===String(card.dataset.productId));if(product)appSearchRecentSave({type:'product',label:appDisplayProductCardName(product),productId:String(product.id)});appSearchScrollTop=appSearchBody?appSearchBody.scrollTop:0;appSearchView.hidden=true;document.body.classList.remove('app-search-open');appProductReturnToSearch=true;appOpenProduct(card.dataset.productId);return;}
+  const card=event.target.closest('#app-search-view .app-new-in-card[data-product-id]');if(card&&!event.target.closest('.app-new-in-wishlist')){const product=appShopProducts.find(item=>String(item.id)===String(card.dataset.productId));if(product)appSearchRecentSave({type:'product',label:appDisplayProductCardName(product),productId:String(product.id)});appSearchView.hidden=true;document.body.classList.remove('app-search-open');appProductReturnToSearch=true;appOpenProduct(card.dataset.productId);return;}
 });
 appSearchInput?.addEventListener('input',()=>{appSearchLastQuery=appSearchInput.value;const clear=document.getElementById('app-search-view-clear');if(clear)clear.hidden=!appSearchInput.value;appSearchRender(appSearchInput.value);});
 appSearchInput?.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();appCloseSearch();}else if(event.key==='Enter'){appSearchRememberTyped();appSearchInput.blur();}});
-appSearchBody?.addEventListener('keydown',event=>{const card=event.target.closest('.app-new-in-card[data-product-id]');if(card&&(event.key==='Enter'||event.key===' ')){event.preventDefault();const product=appShopProducts.find(item=>String(item.id)===String(card.dataset.productId));if(product)appSearchRecentSave({type:'product',label:appDisplayProductCardName(product),productId:String(product.id)});appSearchScrollTop=appSearchBody?appSearchBody.scrollTop:0;appSearchView.hidden=true;document.body.classList.remove('app-search-open');appProductReturnToSearch=true;appOpenProduct(card.dataset.productId);}});
+appSearchBody?.addEventListener('keydown',event=>{const card=event.target.closest('.app-new-in-card[data-product-id]');if(card&&(event.key==='Enter'||event.key===' ')){event.preventDefault();const product=appShopProducts.find(item=>String(item.id)===String(card.dataset.productId));if(product)appSearchRecentSave({type:'product',label:appDisplayProductCardName(product),productId:String(product.id)});appSearchView.hidden=true;document.body.classList.remove('app-search-open');appProductReturnToSearch=true;appOpenProduct(card.dataset.productId);}});
 
 // End customer scanner.
 
