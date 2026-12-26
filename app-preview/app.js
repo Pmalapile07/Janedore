@@ -4700,7 +4700,14 @@ if (location.hash.startsWith('#product/')) appOpenProduct(decodeURIComponent(loc
 (function appViewportReadout() {
   let box = null, taps = 0, timer = null;
   const vv = window.visualViewport;
+  let minHeight = vv ? vv.height : window.innerHeight;
+  function appDescribeFocus() {
+    const el = document.activeElement;
+    if (!el || el === document.body) return 'nothing';
+    return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.closest('[hidden]') ? ' (hidden)' : '');
+  }
   function update() {
+    if (vv && vv.height < minHeight) minHeight = vv.height;
     if (!box) return;
     const nav = document.querySelector('.bottom-nav');
     const r = nav ? nav.getBoundingClientRect() : null;
@@ -4709,7 +4716,9 @@ if (location.hash.startsWith('#product/')) appOpenProduct(decodeURIComponent(loc
       'visual height ' + (vv ? vv.height.toFixed(1) : '-') + '  offsetTop ' + (vv ? vv.offsetTop.toFixed(1) : '-') + '\n' +
       'scrollY ' + Math.round(window.scrollY) + '  page height ' + document.documentElement.scrollHeight + '\n' +
       'nav bottom ' + (r ? r.bottom.toFixed(1) : '-') + '  (gap ' + (r ? (window.innerHeight - r.bottom).toFixed(1) : '-') + ')\n' +
-      'tab ' + (typeof appActiveTab === 'string' ? appActiveTab : '-') + (document.body.classList.contains('app-search-open') ? ' · search open' : '');
+      'tab ' + (typeof appActiveTab === 'string' ? appActiveTab : '-') + (document.body.classList.contains('app-search-open') ? ' · search open' : '') + '\n' +
+      'focus ' + appDescribeFocus() + '\n' +
+      'smallest visual height so far ' + Math.round(minHeight);
   }
   if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update); }
   window.addEventListener('scroll', update, { passive: true });
