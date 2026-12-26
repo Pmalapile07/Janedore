@@ -1,6 +1,11 @@
 :root{color-scheme:light;--ink:#111;--muted:#888;--line:#e8e8e8;--paper:#fff}
 *{box-sizing:border-box}
 html,body{min-height:100%;margin:0;touch-action:manipulation}
+/* No elastic bounce past the top or bottom of a page: on iPhone the bounce
+   drags the fixed header and bottom navigation with it, lifting the
+   navigation off the bottom with content showing beneath it. Pull to
+   refresh is handled by the app itself (setupAppPullToRefresh). */
+html,body{overscroll-behavior:none}
 body{background:#fff;color:var(--ink);font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .app-shell{width:100%;max-width:430px;min-height:100dvh;margin:0 auto;background:var(--paper);position:relative}
 .app-header{position:sticky;top:0;z-index:15;background:#fff;display:flex;flex-direction:column}
