@@ -213,3 +213,8 @@ body.search-open #collection-filter-bar { display: none !important; }
 #search-input::-webkit-search-cancel-button { filter: invert(1); }
 .search-input-wrap .search-scan-btn { color: #fff; }
 @media (min-width: 768px) { .search-input-wrap { max-width: 480px; } }
+/* The product page's Add to bag bar (and the chat bubble) belong to the
+   page under search, not to search. */
+body.search-open #sticky-add-bar,
+body.search-open .sticky-add-bar,
+body.search-open #live-chat-bubble { display: none !important; }

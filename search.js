@@ -232,6 +232,9 @@ function rememberTypedSearch() {
   if (typed.length < 2) return;
   const v = typed.toLowerCase();
   if (!getSearchResults(v).length && !getSearchBrands(v).length && !searchCategoryOptions(v).length) return;
+  // A category opened from search is already saved as one; don't save
+  // its name again as typed words.
+  if (loadRecentSearches().some(e => e.type === 'category' && String(e.label).toLowerCase() === v)) return;
   const vendor = (S.vendors || []).find(x => searchBrandName(x).toLowerCase() === v);
   addRecentSearch(vendor ? { type: 'brand', label: searchBrandName(vendor), value: vendor.slug || vendor.id } : { type: 'query', label: typed });
 }
@@ -246,7 +249,7 @@ function renderSearchDefault() {
   const recent = loadRecentSearches();
   if (!recent.length) { DOM.searchBody.innerHTML = '<p class="search-empty">Start typing to search products and brands.</p>'; return; }
   const categories = recent.filter(e => e.type === 'category');
-  const queries = recent.filter(e => e.type === 'query');
+  const queries = recent.filter(e => e.type === 'query' && !categories.some(c => String(c.label).toLowerCase() === String(e.label).toLowerCase()));
   const brands = recent.filter(e => e.type === 'brand').map(e => (S.vendors || []).find(v => String(v.slug || v.id) === String(e.value)) || { name: e.label, slug: e.value });
   const products = recent.filter(e => e.type === 'product').map(e => PRODUCTS.find(p => p.id === e.value && p.status === 'active')).filter(Boolean);
   const pills = (list, cls, fn) => list.length ? `<div class="search-recent-pills">${list.map(e => `<button type="button" class="${cls}" onclick="${fn}(this.textContent)">${escapeHTML(e.label)}</button>`).join('')}</div>` : '';
