@@ -472,6 +472,9 @@ function setNavForPage(page) {
   // heading, matching the reference layout; every other page keeps the
   // search bar exactly as before.
   document.body.classList.toggle('on-brands-page', page === 'brands');
+  // The collection pages name themselves in the search bar
+  // (collection.js updateCollectionTitle()); every other page doesn't.
+  if (page !== 'products' && page !== 'category' && typeof updateSearchBarCollectionName === 'function') updateSearchBarCollectionName('');
 }
 
 function navigateTo(page, replaceUrl) {

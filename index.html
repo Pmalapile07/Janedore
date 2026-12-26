@@ -390,31 +390,33 @@
 <div class="collection-top-description" id="collection-top-description"></div>
 <div class="collection-product-count" id="collection-product-count">0 products</div>
 
+<!-- The collection page's bar, the same as the app's (app-preview
+     .app-shop-pill-bar): grid toggle, Refine (the filters below), Sort
+     (the sheet below), then All and the categories (collection.js
+     renderCollectionPills()). -->
 <div id="collection-filter-bar" class="collection-filter-bar">
-  <button class="col-grid-toggle-btn" onclick="toggleCollectionGrid()" id="col-grid-toggle-btn" type="button" aria-label="Change product grid layout">
-    <div class="col-grid-icon cols-2" id="col-grid-icon">
-      <div class="col-grid-bar"></div>
-      <div class="col-grid-bar"></div>
-      <div class="col-grid-bar"></div>
-    </div>
-  </button>
-  <div class="collection-filter-title-display" id="collection-filter-title-display" aria-hidden="true">ALL PRODUCTS</div>
-  <div class="collection-toolbar-actions">
-    <div class="collection-sort-dropdown">
-      <button class="collection-sort-trigger" id="collection-sort-trigger" type="button" onclick="toggleCollectionSort()" aria-expanded="false" aria-label="Sort products">
-        <span id="collection-sort-label">NEWEST</span>
-        <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="1.5"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
-      <div class="collection-sort-options" id="collection-sort-options" role="group" aria-label="Sort products"></div>
-    </div>
-    <div class="collection-filter-dropdown">
-      <button class="collection-filter-trigger" onclick="toggleCollectionFilter()">
-        FILTER
-        <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="1.5"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
-    </div>
+  <div class="collection-pill-scroll" role="group" aria-label="Layout, filters, sorting and collections">
+    <button class="col-grid-toggle-btn collection-control-pill collection-grid-pill" onclick="toggleCollectionGrid()" id="col-grid-toggle-btn" type="button" aria-label="Change product grid layout">
+      <div class="col-grid-icon cols-2" id="col-grid-icon">
+        <div class="col-grid-bar"></div>
+        <div class="col-grid-bar"></div>
+        <div class="col-grid-bar"></div>
+      </div>
+    </button>
+    <button type="button" class="collection-control-pill collection-refine-pill" onclick="toggleCollectionFilter()" aria-haspopup="dialog"><i class="ph-thin ph-funnel-simple" aria-hidden="true"></i><span>Refine</span></button>
+    <button type="button" class="collection-control-pill" id="collection-sort-trigger" onclick="toggleCollectionSort()" aria-haspopup="dialog" aria-expanded="false" aria-controls="collection-sort-options"><span id="collection-sort-label">Sort</span></button>
+    <div class="collection-category-pills" id="collection-category-pills" role="group" aria-label="Collections"></div>
   </div>
+  <div class="collection-filter-title-display" id="collection-filter-title-display" aria-hidden="true" hidden>ALL PRODUCTS</div>
 </div>
+
+<!-- Sort by, a sheet from the bottom as in the app (collection.js
+     toggleCollectionSort()). -->
+<div class="collection-sort-backdrop" id="collection-sort-backdrop" onclick="toggleCollectionSort(false)"></div>
+<section class="collection-sort-sheet" id="collection-sort-options" role="dialog" aria-modal="true" aria-labelledby="collection-sort-title">
+  <header class="collection-sort-header"><h2 id="collection-sort-title">Sort by</h2><button type="button" onclick="toggleCollectionSort(false)" aria-label="Close sorting options"><i class="ph-thin ph-x" aria-hidden="true"></i></button></header>
+  <div class="collection-sort-list" id="collection-sort-list" role="group" aria-label="Sort products"></div>
+</section>
 
 <!-- Full-screen filters (collection.js renderFilterPanel()), laid out like
      the menu: black header with close and "Filters", sections that open

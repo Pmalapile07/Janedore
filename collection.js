@@ -410,43 +410,89 @@ function toggleFilterDropdown(source) {
   setTimeout(() => document.addEventListener("click", handler), 10);
 }
 
-function toggleCollectionSort() {
-  const panel = document.getElementById('collection-sort-options');
+// Sort by: a sheet from the bottom with the options, the picked one
+// ticked, as in the app. Pass false to close it.
+function toggleCollectionSort(force) {
+  const sheet = document.getElementById('collection-sort-options');
+  const backdrop = document.getElementById('collection-sort-backdrop');
   const trigger = document.getElementById('collection-sort-trigger');
-  if (!panel || !trigger) return;
-  const opening = !panel.classList.contains('open');
-  panel.classList.toggle('open', opening);
-  trigger.setAttribute('aria-expanded', String(opening));
+  if (!sheet) return;
+  const opening = typeof force === 'boolean' ? force : !sheet.classList.contains('open');
+  if (opening) updateSortControl();
+  sheet.classList.toggle('open', opening);
+  if (backdrop) backdrop.classList.toggle('open', opening);
+  if (trigger) trigger.setAttribute('aria-expanded', String(opening));
 }
 
-// The Sort button's label and the menu's options, with the picked one
-// marked.
+// The Sort pill reads "Sort" until another order than the usual newest
+// first is picked, then that order's name.
 function updateSortControl() {
   const current = SORT_OPTIONS.some(o => o.v === S.sortBy) ? S.sortBy : 'newest';
   const label = document.getElementById('collection-sort-label');
-  if (label) label.textContent = SORT_OPTIONS.find(o => o.v === current).l.toUpperCase();
-  const panel = document.getElementById('collection-sort-options');
-  if (panel) panel.innerHTML = SORT_OPTIONS.map(o => `<button type="button" class="${o.v === current ? 'is-selected' : ''}" aria-pressed="${o.v === current}" onclick="chooseCollectionSort('${o.v}')">${escapeHTML(o.l)}</button>`).join('');
+  if (label) label.textContent = current === 'newest' ? 'Sort' : SORT_OPTIONS.find(o => o.v === current).l;
+  const list = document.getElementById('collection-sort-list');
+  if (list) list.innerHTML = SORT_OPTIONS.map(o => `<button type="button" class="${o.v === current ? 'is-selected' : ''}" aria-pressed="${o.v === current}" onclick="chooseCollectionSort('${o.v}')">${escapeHTML(o.l)}</button>`).join('');
 }
 document.addEventListener('DOMContentLoaded', updateSortControl);
 
 function chooseCollectionSort(value) {
   setSortBy(value);
-  const panel = document.getElementById('collection-sort-options');
-  const trigger = document.getElementById('collection-sort-trigger');
-  if (panel) panel.classList.remove('open');
-  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  updateSortControl();
+  toggleCollectionSort(false);
 }
 
-document.addEventListener('click', function (event) {
-  const dropdown = document.querySelector('.collection-sort-dropdown');
-  const panel = document.getElementById('collection-sort-options');
-  const trigger = document.getElementById('collection-sort-trigger');
-  if (dropdown && panel && !dropdown.contains(event.target)) {
-    panel.classList.remove('open');
-    if (trigger) trigger.setAttribute('aria-expanded', 'false');
-  }
+document.addEventListener('keydown', function (event) {
+  if (event.key === 'Escape') toggleCollectionSort(false);
 });
+
+// All and the categories after Sort, as in the app: on All products,
+// New in and Sale every department with its main categories; on a
+// category, its department, the way down to it and what's inside it,
+// then the department's other main categories. Brand pages have none.
+function renderCollectionPills() {
+  const box = document.getElementById('collection-category-pills');
+  if (!box || !window.JDTaxonomy) return;
+  if (S.currentPage !== 'products' && S.currentPage !== 'category') { box.innerHTML = ''; return; }
+  const T = JDTaxonomy;
+  const all = T.DEPARTMENTS.flatMap(d => d.categories);
+  const childrenOf = slug => all.filter(c => c.parent === slug);
+  const current = S.currentPage === 'category' && !S.currentCollectionHandle ? String(S.currentCategoryPage || '') : '';
+  const options = [];
+  const add = (slug, name) => { if (!options.some(o => o.slug === slug)) options.push({ slug, name }); };
+  const deptSlug = current ? T.departmentOf(current) : null;
+  if (deptSlug) {
+    const dept = T.department(deptSlug);
+    add(dept.slug, dept.name);
+    const chain = [];
+    let c = T.category(current);
+    while (c) { chain.unshift(c); c = c.parent ? T.category(c.parent) : null; }
+    chain.forEach(x => add(x.slug, x.name));
+    childrenOf(current).forEach(x => add(x.slug, x.name));
+    dept.categories.filter(x => !x.parent).forEach(x => add(x.slug, x.name));
+  } else {
+    T.DEPARTMENTS.forEach(d => {
+      add(d.slug, d.name);
+      d.categories.filter(x => !x.parent).forEach(x => add(x.slug, x.name));
+    });
+  }
+  const allSelected = S.currentPage === 'products' && !S.saleMode && !S.newInMode;
+  box.innerHTML = `<button type="button" class="collection-category-pill${allSelected ? ' is-selected' : ''}" aria-pressed="${allSelected}" onclick="selectSortTab('all')">All</button>` +
+    options.map(o => `<button type="button" class="collection-category-pill${o.slug === current ? ' is-selected' : ''}" aria-pressed="${o.slug === current}" onclick="navigateToCategory('${escapeJSString(o.slug)}')">${escapeHTML(o.name)}</button>`).join('');
+  // The row always starts at the grid toggle.
+  const scroller = box.closest('.collection-pill-scroll');
+  if (scroller) scroller.scrollLeft = 0;
+}
+
+// The header's search bar names the collection, as in the app: "Search
+// all products", "Search dresses". Every other page: "Search products or
+// brands".
+function updateSearchBarCollectionName(title) {
+  const span = document.querySelector('#main-nav .search-bar-trigger span');
+  if (!span) return;
+  const t = String(title || '').trim();
+  const lower = t && t.length > 1 && t[1] === t[1].toLowerCase() ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+  span.textContent = t ? 'Search ' + lower : 'Search products or brands';
+}
 
 // Opens the full-screen filters with the sections that have picks (or
 // the first one) open; Done or × closes them.
@@ -604,6 +650,7 @@ function updateCollectionTitle() {
     if (countEl) countEl.textContent = '';
     if (descEl) descEl.style.display = 'none';
     if (bcEl) bcEl.innerHTML = '';
+    updateSearchBarCollectionName('');
     return;
   }
 
@@ -611,6 +658,8 @@ function updateCollectionTitle() {
     titleEl.style.display = 'none';
     titleEl.textContent = title;
   }
+  updateSearchBarCollectionName(S.currentPage === 'vendor' ? '' : title);
+  renderCollectionPills();
   if (headingEl) {
     headingEl.textContent = title;
     headingEl.style.display = title ? 'block' : 'none';
