@@ -380,6 +380,11 @@
   </div>
 </nav>
 
+<!-- Search, a page of its own under the header as in the app (app-preview
+     #app-search-view): back,
+     the field with the scan button, then Recent searches before anything
+     is typed and categories, brands and products while typing (search.js). -->
+<div id="search-overlay" role="dialog" aria-label="Search"><div class="search-overlay-header"><button type="button" class="search-back-btn" onclick="closeSearchBack()" aria-label="Back"><i class="ph-thin ph-caret-left" aria-hidden="true"></i></button><div class="search-input-wrap"><input id="search-input" type="search" placeholder="Search products and brands" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="handleSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();submitSearch();}else if(event.key==='Escape'){event.preventDefault();closeSearchBack();}"><button type="button" class="search-scan-btn" onclick="openScan()" aria-label="Scan code"><i class="ph-thin ph-barcode" aria-hidden="true"></i></button></div></div><div class="search-body" id="search-body" aria-live="polite"></div></div>
 
 <nav class="page-breadcrumb" id="collection-page-breadcrumb" aria-label="Breadcrumb"></nav>
 
@@ -435,10 +440,7 @@
   </div>
 </div>
 
-<!-- Search, the same as the app's (app-preview #app-search-view): back,
-     the field with the scan button, then Recent searches before anything
-     is typed and categories, brands and products while typing (search.js). -->
-<div id="search-overlay" role="dialog" aria-label="Search"><div class="search-overlay-header"><button type="button" class="search-back-btn" onclick="closeSearch()" aria-label="Back"><i class="ph-thin ph-caret-left" aria-hidden="true"></i></button><div class="search-input-wrap"><input id="search-input" type="search" placeholder="Search products and brands" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="handleSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();submitSearch();}else if(event.key==='Escape'){event.preventDefault();closeSearch();}"><button type="button" class="search-scan-btn" onclick="openScan()" aria-label="Scan code"><i class="ph-thin ph-barcode" aria-hidden="true"></i></button></div></div><div class="search-body" id="search-body" aria-live="polite"></div></div>
+
 
 <!-- Scan code, the same as the app's: the camera reads a brand's QR code
      or a product's barcode and opens it (search.js openScan()). -->

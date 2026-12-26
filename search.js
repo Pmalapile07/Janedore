@@ -4,32 +4,42 @@
 // focus() must run synchronously inside the click handler, not after a
 // setTimeout delay — mobile Safari only opens the keyboard automatically
 // when focus happens within the same call stack as the user's tap.
-// The site's header (logo, menu, bag) stays at the top: search opens
-// under its logo row, its field where the header's search bar is.
-function placeSearchUnderHeader() {
-  const row = document.querySelector('#main-nav .search-bar-row');
-  const top = row ? Math.max(0, Math.round(row.getBoundingClientRect().top)) : 0;
-  DOM.searchOverlay.style.top = top + 'px';
-}
-window.addEventListener('resize', function () { if (DOM.searchOverlay && DOM.searchOverlay.classList.contains('open')) placeSearchUnderHeader(); });
+// Search is a page of its own, as in the app: the site's header stays at
+// the top (its search bar swapped for search's back arrow and field) and
+// every other page is hidden while it's open, so the page scrolls as a
+// whole and nothing shows through behind the browser's own bars.
+// focus() must run synchronously inside the click handler, not after a
+// setTimeout delay — mobile Safari only opens the keyboard automatically
+// when focus happens within the same call stack as the user's tap.
+let _searchReturnScroll = 0;
 
 function openSearch() {
+  if (!DOM.searchOverlay.classList.contains('open')) _searchReturnScroll = window.scrollY;
   document.body.classList.add('search-open');
-  placeSearchUnderHeader();
-  DOM.searchOverlay.classList.add("open");
-  document.body.style.overflow = "hidden";
-  DOM.searchInput.focus();
+  DOM.searchOverlay.classList.add('open');
+  const nav = document.getElementById('main-nav');
+  if (nav) document.documentElement.style.setProperty('--search-nav-height', Math.round(nav.getBoundingClientRect().height) + 'px');
+  window.scrollTo(0, 0);
+  DOM.searchInput.focus({ preventScroll: true });
   handleSearch(DOM.searchInput.value || '');
-  if (DOM.searchBody) DOM.searchBody.scrollTop = 0;
 }
 
 // Closing after typing something that found results counts as a search,
 // so it's in Recent searches next time. Opening a product, brand or page
-// from the results closes search too, so that counts as well.
+// from the results closes search too (every navigation calls this), so
+// that counts as well.
 function closeSearch() {
-  if (DOM.searchOverlay.classList.contains("open")) rememberTypedSearch();
-  DOM.searchOverlay.classList.remove("open"); document.body.style.overflow = "";
+  if (DOM.searchOverlay.classList.contains('open')) rememberTypedSearch();
+  DOM.searchOverlay.classList.remove('open');
   document.body.classList.remove('search-open');
+}
+
+// The back arrow (and Escape): back to the page as it was, where it was
+// scrolled to.
+function closeSearchBack() {
+  const wasOpen = DOM.searchOverlay.classList.contains('open');
+  closeSearch();
+  if (wasOpen) window.scrollTo(0, _searchReturnScroll);
 }
 
 // ==================== RECENT SEARCHES ====================
@@ -282,7 +292,7 @@ function closeScan(fromHistory) {
   if (!view || view.hidden) return;
   view.hidden = true;
   document.body.classList.remove('scan-open');
-  if (!DOM.searchOverlay.classList.contains('open')) document.body.style.overflow = '';
+  document.body.style.overflow = '';
   if (!fromHistory && location.hash === '#scan') history.back();
 }
 window.addEventListener('popstate', function () { if (location.hash !== '#scan') closeScan(true); });

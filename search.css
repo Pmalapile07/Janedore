@@ -188,11 +188,23 @@ body:has(#page-content.active .care-page) .search-bar-row {
 }
 .scan-camera-frame.has-error .scan-camera-video { visibility: hidden; }
 
-/* The site's header stays above search (search.js placeSearchUnderHeader()):
-   it's brought into view if the page had scrolled it away, and search's
-   own row continues it in black, the field where the header's search bar
-   sits. */
+/* Search is a page of its own (search.js openSearch()): under the
+   site's header, everything else hidden, the page itself scrolling. Its
+   back arrow and field take the header's search bar's place, in black,
+   and stay at the top with the header. */
+#search-overlay { display: none; }
+body.search-open #search-overlay { display: block; position: static; inset: auto; opacity: 1; pointer-events: auto; min-height: calc(100dvh - var(--search-nav-height, 60px)); background: #fff; }
 body.search-open #main-nav { top: 0 !important; transition: none; }
+body.search-open #main-nav .search-bar-row,
+body.search-open .page,
+body.search-open #collection-page-breadcrumb,
+body.search-open #collection-page-heading,
+body.search-open #active-filter-chips,
+body.search-open #collection-top-description,
+body.search-open #collection-product-count,
+body.search-open #collection-filter-bar { display: none !important; }
+body.search-open .search-overlay-header { position: sticky; top: var(--search-nav-height, 60px); z-index: 799; }
+.search-body { overflow: visible; }
 .search-overlay-header { flex: 0 0 auto; height: auto; min-height: 0; padding: 0 12px 12px; background: #111; }
 @media (min-width: 768px) { .search-overlay-header { padding: 0 16px 16px; } }
 .search-back-btn { color: #fff; height: 41px; }
