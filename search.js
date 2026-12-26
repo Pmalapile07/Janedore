@@ -1,17 +1,23 @@
+// Search, the same as the app's (app-preview app.js appOpenSearch()):
+// a full page with back, the field and its scan button. It opens on what
+// was last typed, as the app does.
 // focus() must run synchronously inside the click handler, not after a
 // setTimeout delay — mobile Safari only opens the keyboard automatically
-// when focus happens within the same call stack as the user's tap. The
-// old setTimeout(...,100) broke that, so the overlay opened with its
-// input unfocused and no keyboard, making it look like an inert second
-// screen that needed its own separate tap to actually start typing.
-function openSearch() { DOM.searchOverlay.classList.add("open"); document.body.style.overflow="hidden"; DOM.searchInput.focus(); renderSearchDefault(); if (DOM.searchBody) DOM.searchBody.scrollTop = 0; }
+// when focus happens within the same call stack as the user's tap.
+function openSearch() {
+  DOM.searchOverlay.classList.add("open");
+  document.body.style.overflow = "hidden";
+  DOM.searchInput.focus();
+  handleSearch(DOM.searchInput.value || '');
+  if (DOM.searchBody) DOM.searchBody.scrollTop = 0;
+}
 
 // Closing after typing something that found results counts as a search,
 // so it's in Recent searches next time. Opening a product, brand or page
 // from the results closes search too, so that counts as well.
 function closeSearch() {
   if (DOM.searchOverlay.classList.contains("open")) rememberTypedSearch();
-  DOM.searchOverlay.classList.remove("open"); document.body.style.overflow=""; DOM.searchInput.value="";
+  DOM.searchOverlay.classList.remove("open"); document.body.style.overflow = "";
 }
 
 // ==================== RECENT SEARCHES ====================
@@ -107,173 +113,301 @@ function clearRecentSearchesOnLogout() {
   try { localStorage.removeItem(RECENT_SEARCH_KEY); } catch (e) {}
 }
 
-// ==================== SUGGESTIONS ==================
-// Brands, products and categories whose name matches what's typed. Names
-// that start with it come first, then a word inside that starts with it
-// ("a" finds "Apples"); from three letters, a match anywhere in the name
-// too ("ana" finds "Banana").
+// ==================== RESULTS ====================
+// As in the app: while typing, the categories whose name has what's
+// typed (as pills), then Brands (rows with their logo) and Products (the
+// usual cards). Before anything's typed: Recent searches.
 
-let _searchSuggestions = [];
+function searchBrandName(v) { return String(v.name || v.brandName || v.brand || ''); }
+function searchBrandDisplay(name) { return typeof cardBrandName === 'function' ? cardBrandName(name) : name; }
 
-function searchMatchRank(label, v) {
-  const s = String(label || '').toLowerCase();
-  if (s.startsWith(v)) return 0;
-  if (s.split(/[\s\-\/&]+/).some(w => w.startsWith(v))) return 1;
-  return v.length >= 3 && s.includes(v) ? 2 : -1;
+function searchBrandRowsHtml(vendors) {
+  const rows = vendors.slice().sort((a, b) => searchBrandName(a).localeCompare(searchBrandName(b))).map(v => {
+    const slug = String(v.slug || v.id || '');
+    const logo = /^https:\/\//i.test(String(v.logoUrl || '').trim()) ? v.logoUrl.trim() : '';
+    return `<button type="button" class="search-brand-row" onclick="openSearchBrand('${escapeJSString(slug)}')">` +
+      `<span class="search-brand-logo" aria-hidden="true">${logo ? `<img src="${escapeHTML(logo)}" alt="" loading="lazy">` : ''}</span>` +
+      `<span class="search-brand-name">${escapeHTML(searchBrandDisplay(searchBrandName(v)))}</span>` +
+      `<i class="ph-thin ph-caret-right search-brand-chevron" aria-hidden="true"></i></button>`;
+  }).join('');
+  return rows ? `<div class="search-brand-list">${rows}</div>` : '';
 }
 
-function searchCategoryLabel(slug) { return JDTaxonomy.label(slug); }
-
-function getSearchSuggestions(v) {
-  const found = [];
-  const add = (entry, rank) => { if (rank >= 0) found.push(Object.assign(entry, { rank })); };
-  const active = PRODUCTS.filter(p => p.status === 'active');
-  const brands = new Map();
-  (S.vendors || []).forEach(vendor => {
-    const name = vendor.name || vendor.brandName || vendor.brand;
-    if (name) brands.set(name.toLowerCase(), { type: 'brand', label: name, value: vendor.slug || vendor.id });
-  });
-  brands.forEach(b => add(b, searchMatchRank(b.label, v)));
-  new Set(active.map(p => p.category).filter(Boolean)).forEach(slug => {
-    const label = searchCategoryLabel(slug);
-    add({ type: 'category', label, value: slug }, searchMatchRank(label, v));
-  });
-  active.forEach(p => add({ type: 'product', label: p.name || '', value: p.id }, searchMatchRank(p.name, v)));
-  const order = { brand: 0, category: 1, product: 2 };
-  return found.sort((a, b) => a.rank - b.rank || order[a.type] - order[b.type] || a.label.localeCompare(b.label)).slice(0, 8);
+function searchProductsHtml(products) {
+  return products.length ? `<div class="search-results-title">Products</div><div class="search-results-grid">${products.map(p => productCard(p)).join('')}</div>` : '';
 }
 
-// Bolds the typed part of a suggestion.
-function searchHighlight(label, v) {
-  const i = label.toLowerCase().indexOf(v);
-  if (i < 0) return escapeHTML(label);
-  return escapeHTML(label.slice(0, i)) + '<strong>' + escapeHTML(label.slice(i, i + v.length)) + '</strong>' + escapeHTML(label.slice(i + v.length));
+function searchCategoryOptions(v) {
+  const found = new Map();
+  const add = name => { const n = String(name || '').trim(); const k = n.toLowerCase(); if (n && k.includes(v) && !found.has(k)) found.set(k, n); };
+  if (window.JDTaxonomy) JDTaxonomy.DEPARTMENTS.forEach(d => d.categories.forEach(c => add(c.name)));
+  PRODUCTS.forEach(p => { if (p.status === 'active' && p.category) add(JDTaxonomy.label(p.category)); });
+  return [...found.values()].sort((a, b) => a.localeCompare(b));
 }
-
-const SEARCH_TYPE_LABEL = { brand: 'Brand', category: 'Category', product: 'Product' };
-
-function searchEntryIcon(e) {
-  if (e.type === 'product') {
-    const product = PRODUCTS.find(p => p.id === e.value);
-    if (product) return `<span class="search-row-thumb" style="background-image:url('${escapeForCssUrl(getProductThumbnail(product, 0))}')"></span>`;
-  }
-  if (e.type === 'brand') {
-    const vendor = (S.vendors || []).find(x => (x.slug || x.id) === e.value);
-    const logo = vendor && /^https:\/\//i.test(String(vendor.logoUrl || '').trim()) ? vendor.logoUrl.trim() : '';
-    const initials = String(e.label || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-    return `<span class="search-row-icon search-row-brand">${logo ? `<img src="${escapeHTML(logo)}" alt="">` : escapeHTML(initials)}</span>`;
-  }
-  const icon = e.type === 'category' ? 'ph-squares-four' : e.type === 'query' ? 'ph-clock-counter-clockwise' : 'ph-magnifying-glass';
-  return `<span class="search-row-icon"><i class="ph ${icon}" aria-hidden="true"></i></span>`;
-}
-
-// ==================== SEARCH ====================
 
 function getSearchResults(v) {
-  return PRODUCTS.filter(p => p.status === 'active' && ((p.name || '').toLowerCase().includes(v) || (p.brand || '').toLowerCase().includes(v) || (p.category || '').toLowerCase().includes(v)));
+  return PRODUCTS.filter(p => p.status === 'active' && [
+    p.name, p.brand, p.category, p.category && JDTaxonomy.label(p.category), p.description
+  ].some(f => String(f || '').toLowerCase().includes(v)));
+}
+
+function getSearchBrands(v) {
+  return (S.vendors || []).filter(x => searchBrandName(x).trim().toLowerCase().includes(v));
 }
 
 function handleSearch(val) {
-  const v = val.trim().toLowerCase();
+  const v = String(val || '').trim().toLowerCase();
   if (!v) { renderSearchDefault(); return; }
-  const results = getSearchResults(v);
-  _searchSuggestions = getSearchSuggestions(v);
-  const suggestions = _searchSuggestions.length ? `<div class="search-section-title">Suggestions</div><ul class="search-rows">${_searchSuggestions.map((s, i) => `
-    <li><button type="button" class="search-row" onclick="openSearchSuggestion(${i})">${searchEntryIcon(s)}<span class="search-row-label">${searchHighlight(s.label, v)}</span><span class="search-row-type">${SEARCH_TYPE_LABEL[s.type]}</span></button></li>`).join('')}</ul>` : '';
-  DOM.searchBody.innerHTML = suggestions + `<div class="search-results-title">${results.length} result${results.length!==1?"s":""}</div>${results.length?`<div class="search-results-grid">${results.map(p=>productCard(p)).join("")}</div>`:'<div class="search-no-results">No results found. Please try a different search.</div>'}`;
+  const products = getSearchResults(v);
+  const brands = getSearchBrands(v);
+  const categories = searchCategoryOptions(v);
+  const categoryHtml = categories.length ? `<div class="search-category-pills">${categories.map(c => `<button type="button" class="collection-category-pill" onclick="openSearchCategory(this.textContent)">${escapeHTML(c)}</button>`).join('')}</div>` : '';
+  const brandHtml = brands.length ? `<div class="search-results-title">Brands</div>${searchBrandRowsHtml(brands)}` : '';
+  DOM.searchBody.innerHTML = categoryHtml + brandHtml + searchProductsHtml(products) +
+    (!categories.length && !brands.length && !products.length ? '<p class="search-empty">No results found. Try another search.</p>' : '');
 }
+
+// A category pill searches for it, as in the app, and is kept in Recent
+// searches.
+function openSearchCategory(label) {
+  addRecentSearch({ type: 'category', label: label, value: label });
+  DOM.searchInput.value = label;
+  handleSearch(label);
+}
+
+function openSearchQuery(label) {
+  DOM.searchInput.value = label;
+  handleSearch(label);
+}
+
+function openSearchBrand(slug) {
+  const vendor = (S.vendors || []).find(x => String(x.slug || x.id) === String(slug));
+  addRecentSearch({ type: 'brand', label: vendor ? searchBrandName(vendor) : slug, value: slug });
+  navigateToVendor(slug);
+}
+
+// Opening a product from search keeps it in Recent searches (the card's
+// own click opens it).
+document.addEventListener('click', function (event) {
+  const card = event.target.closest('#search-body .product-card');
+  if (!card || event.target.closest('.product-card-heart')) return;
+  const onclick = card.getAttribute('onclick') || '';
+  const m = onclick.match(/goToProduct\('([^']+)'\)/);
+  const product = m && PRODUCTS.find(p => p.id === m[1]);
+  if (product) addRecentSearch({ type: 'product', label: product.name || '', value: product.id });
+}, true);
 
 // What was typed, as a recent search. A brand's exact name is kept as
-// that brand, so it opens the brand page next time.
+// that brand, so it shows as the brand next time.
 function rememberTypedSearch() {
   const typed = (DOM.searchInput.value || '').trim();
-  if (typed.length < 2 || !getSearchResults(typed.toLowerCase()).length) return;
-  const vendor = (S.vendors || []).find(x => String(x.name || x.brandName || x.brand || '').toLowerCase() === typed.toLowerCase());
-  addRecentSearch(vendor ? { type: 'brand', label: vendor.name || vendor.brandName || vendor.brand, value: vendor.slug || vendor.id } : { type: 'query', label: typed });
+  if (typed.length < 2) return;
+  const v = typed.toLowerCase();
+  if (!getSearchResults(v).length && !getSearchBrands(v).length && !searchCategoryOptions(v).length) return;
+  const vendor = (S.vendors || []).find(x => searchBrandName(x).toLowerCase() === v);
+  addRecentSearch(vendor ? { type: 'brand', label: searchBrandName(vendor), value: vendor.slug || vendor.id } : { type: 'query', label: typed });
 }
-
-function openSearchEntry(e) {
-  if (e.type === 'query') {
-    DOM.searchInput.value = e.label;
-    handleSearch(e.label);
-    addRecentSearch({ type: 'query', label: e.label });
-    return;
-  }
-  addRecentSearch({ type: e.type, label: e.label, value: e.value });
-  DOM.searchInput.value = '';
-  if (e.type === 'brand') navigateToVendor(e.value);
-  else if (e.type === 'category') { closeSearch(); navigateToCategory(e.value); }
-  else if (e.type === 'product') { closeSearch(); goToProduct(e.value); }
-}
-
-function openSearchSuggestion(i) { if (_searchSuggestions[i]) openSearchEntry(_searchSuggestions[i]); }
-function openRecentSearch(i) { const e = loadRecentSearches()[i]; if (e) openSearchEntry(e); }
 
 // Enter in the search box.
 function submitSearch() { rememberTypedSearch(); DOM.searchInput.blur(); }
 
-// ==================== TRENDING SEARCHES ====================
-// What shoppers searched for most over the last 30 days (server.js
-// /api/trending-searches), shown when there are no recent searches.
-// While there's little search data yet, it's topped up with the brands
-// and categories with the most products, so it's never empty.
+// Before anything's typed, as in the app: Recent searches with Clear —
+// categories and typed words as pills, then the brands and products
+// opened from search.
+function renderSearchDefault() {
+  const recent = loadRecentSearches();
+  if (!recent.length) { DOM.searchBody.innerHTML = '<p class="search-empty">Start typing to search products and brands.</p>'; return; }
+  const categories = recent.filter(e => e.type === 'category');
+  const queries = recent.filter(e => e.type === 'query');
+  const brands = recent.filter(e => e.type === 'brand').map(e => (S.vendors || []).find(v => String(v.slug || v.id) === String(e.value)) || { name: e.label, slug: e.value });
+  const products = recent.filter(e => e.type === 'product').map(e => PRODUCTS.find(p => p.id === e.value && p.status === 'active')).filter(Boolean);
+  const pills = (list, cls, fn) => list.length ? `<div class="search-recent-pills">${list.map(e => `<button type="button" class="${cls}" onclick="${fn}(this.textContent)">${escapeHTML(e.label)}</button>`).join('')}</div>` : '';
+  DOM.searchBody.innerHTML = `<div class="search-section-head"><span class="search-section-title">Recent searches</span><button type="button" class="search-clear-btn" onclick="clearRecentSearches()">Clear</button></div>` +
+    pills(categories, 'collection-category-pill', 'openSearchQuery') +
+    pills(queries, 'search-recent-query', 'openSearchQuery') +
+    (brands.length ? `<div class="search-results-title">Brands</div>${searchBrandRowsHtml(brands)}` : '') +
+    searchProductsHtml(products);
+}
 
-let _trendingSearches = null;
-let _trendingPromise = null;
+// ==================== SCAN CODE ====================
+// The same as the app's scanner (app-preview app.js appOpenQRScan()):
+// the camera reads a Janedore QR code (a brand, product or other page)
+// or a product's barcode and opens it. The reader (ZXing) is only
+// loaded the first time the scanner opens.
 
-function loadTrendingSearches() {
-  if (_trendingSearches) return Promise.resolve(_trendingSearches);
-  if (!_trendingPromise) {
-    _trendingPromise = fetch('/api/trending-searches').then(r => r.json()).catch(() => ({ terms: [] })).then(data => {
-      const entries = (data.terms || []).map(label => ({ type: 'query', label: String(label) }));
-      _trendingSearches = entries.concat(catalogueTrendingFill(entries)).slice(0, 8);
-      return _trendingSearches;
+let _scanStream = null, _scanReader = null, _scanControls = null, _scanRequest = 0, _scanActive = false, _zxingPromise = null;
+
+function loadScanReader() {
+  if (window.ZXingBrowser) return Promise.resolve();
+  if (!_zxingPromise) {
+    _zxingPromise = new Promise((resolve, reject) => {
+      const tag = document.createElement('script');
+      tag.src = 'https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js';
+      tag.onload = resolve;
+      tag.onerror = () => { _zxingPromise = null; reject(new Error('Scanner failed to load')); };
+      document.head.appendChild(tag);
     });
   }
-  return _trendingPromise;
+  return _zxingPromise;
 }
 
-function catalogueTrendingFill(have) {
-  const taken = new Set(have.map(e => e.label.toLowerCase()));
-  const active = PRODUCTS.filter(p => p.status === 'active');
-  const count = (key) => { const m = new Map(); active.forEach(p => { const k = key(p); if (k) m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
-  const brands = count(p => p.vendorId || p.brand).map(([id]) => {
-    const vendor = (S.vendors || []).find(v => v.id === id);
-    const product = active.find(p => (p.vendorId || p.brand) === id);
-    const label = vendor ? (vendor.name || vendor.brandName || vendor.brand) : (product && product.brand);
-    return label && vendor ? { type: 'brand', label, value: vendor.slug || vendor.id } : (label ? { type: 'query', label } : null);
-  }).filter(Boolean);
-  const cats = count(p => p.category).map(([slug]) => ({ type: 'category', label: searchCategoryLabel(slug), value: slug }));
-  const fill = [];
-  for (let i = 0; fill.length < 8 && (i < brands.length || i < cats.length); i++) {
-    [brands[i], cats[i]].forEach(e => { if (e && !taken.has(e.label.toLowerCase())) { taken.add(e.label.toLowerCase()); fill.push(e); } });
+function scanEl(id) { return document.getElementById(id); }
+function scanStatus(text) { const s = scanEl('scan-camera-status'); if (s) s.textContent = text; }
+
+function openScan() {
+  const view = scanEl('scan-view');
+  if (!view || !view.hidden) return;
+  view.hidden = false;
+  document.body.classList.add('scan-open');
+  document.body.style.overflow = 'hidden';
+  history.pushState({ scan: true }, '', location.pathname + location.search + '#scan');
+  startScanCamera();
+}
+
+function closeScan(fromHistory) {
+  const view = scanEl('scan-view');
+  stopScanCamera();
+  if (!view || view.hidden) return;
+  view.hidden = true;
+  document.body.classList.remove('scan-open');
+  if (!DOM.searchOverlay.classList.contains('open')) document.body.style.overflow = '';
+  if (!fromHistory && location.hash === '#scan') history.back();
+}
+window.addEventListener('popstate', function () { if (location.hash !== '#scan') closeScan(true); });
+
+function stopScanDetection() {
+  _scanActive = false;
+  if (_scanControls) { try { _scanControls.stop(); } catch (e) {} _scanControls = null; }
+}
+
+function stopScanCamera() {
+  _scanRequest++;
+  stopScanDetection();
+  if (_scanStream) { _scanStream.getTracks().forEach(t => t.stop()); _scanStream = null; }
+  const video = scanEl('scan-camera-video');
+  if (video) { video.pause(); video.srcObject = null; }
+  const frame = scanEl('scan-camera-frame');
+  if (frame) frame.classList.remove('is-live');
+}
+
+function scanAgain() {
+  const result = scanEl('scan-result');
+  if (result) result.hidden = true;
+  startScanCamera();
+}
+
+async function startScanCamera() {
+  const video = scanEl('scan-camera-video');
+  const frame = scanEl('scan-camera-frame');
+  if (!video || !frame) return;
+  stopScanCamera();
+  const request = _scanRequest;
+  frame.classList.remove('is-live', 'has-error');
+  scanStatus('Starting camera…');
+  const result = scanEl('scan-result');
+  if (result) result.hidden = true;
+  const fail = text => { frame.classList.add('has-error'); scanStatus(text); };
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    fail('Camera access needs a secure connection and a supported browser.');
+    return;
   }
-  return fill;
+  try { await loadScanReader(); } catch (e) { fail('The scanner could not load. Check your internet connection and try again.'); return; }
+  if (request !== _scanRequest) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    if (request !== _scanRequest || scanEl('scan-view').hidden) { stream.getTracks().forEach(t => t.stop()); return; }
+    _scanStream = stream;
+    video.muted = true; video.playsInline = true; video.srcObject = stream;
+    await video.play();
+    _scanReader = _scanReader || new window.ZXingBrowser.BrowserMultiFormatReader();
+    _scanActive = true;
+    scanStatus('Point your camera at a brand QR code or product barcode.');
+    const controls = await _scanReader.decodeFromStream(stream, video, decoded => {
+      if (!_scanActive || request !== _scanRequest || !decoded) return;
+      const format = decoded.getBarcodeFormat ? decoded.getBarcodeFormat() : null;
+      const isQr = !!(window.ZXingBrowser.BarcodeFormat && format === window.ZXingBrowser.BarcodeFormat.QR_CODE);
+      showScanResult(decoded.getText ? decoded.getText() : '', isQr);
+    });
+    if (request !== _scanRequest || scanEl('scan-view').hidden) { controls.stop(); return; }
+    _scanControls = controls;
+    frame.classList.add('is-live');
+  } catch (error) {
+    if (request !== _scanRequest) return;
+    stopScanCamera();
+    const name = error && error.name;
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') fail('Camera access is blocked. Allow the camera for Janedore in your browser settings, then try again.');
+    else if (name === 'NotFoundError') fail('No camera was found on this device.');
+    else if (name === 'NotReadableError' || name === 'AbortError') fail('The camera could not be opened. Close other apps using the camera, then try again.');
+    else fail('The camera could not be started. Check your camera permission and try again.');
+  }
 }
 
-function openTrendingSearch(i) { if (_trendingSearches && _trendingSearches[i]) openSearchEntry(_trendingSearches[i]); }
-
-function renderTrendingSearches() {
-  DOM.searchBody.innerHTML = '';
-  loadTrendingSearches().then(list => {
-    // Still open, nothing typed and no recent searches since.
-    if (!list.length || !DOM.searchOverlay.classList.contains('open') || DOM.searchInput.value.trim() || loadRecentSearches().length) return;
-    DOM.searchBody.innerHTML = `<div class="search-section-head"><div class="search-section-title">Trending searches</div></div>
-      <ul class="search-rows">${list.map((e, i) => `<li><button type="button" class="search-row" onclick="openTrendingSearch(${i})"><span class="search-row-label">${escapeHTML(e.label)}</span>${e.type !== 'query' ? `<span class="search-row-type">${SEARCH_TYPE_LABEL[e.type]}</span>` : ''}</button></li>`).join('')}</ul>`;
-  });
+function showScanResult(value, isQr) {
+  stopScanDetection();
+  const result = scanEl('scan-result');
+  result.querySelector('.scan-result-label').textContent = isQr ? 'QR code detected' : 'Product barcode detected';
+  scanEl('scan-result-value').textContent = isQr ? 'Opening the matching brand or page…' : 'Looking for this product on Janedore…';
+  scanEl('scan-again').hidden = true;
+  result.hidden = false;
+  if (isQr) openScannedLink(value); else openScannedBarcode(value);
 }
 
-// Before anything's typed: Recent searches, or Trending searches when
-// there are none.
-function renderSearchDefault() {
-  // A product that's since been removed from the shop isn't shown.
-  const all = loadRecentSearches();
-  const recent = all.filter(e => e.type !== 'product' || PRODUCTS.some(p => p.id === e.value));
-  if (!recent.length) { renderTrendingSearches(); return; }
-  DOM.searchBody.innerHTML = `<div class="search-section-head"><div class="search-section-title">Recent searches</div><button type="button" class="search-clear-btn" onclick="clearRecentSearches()">Clear</button></div>
-    <ul class="search-rows">${recent.map(e => {
-      const i = all.indexOf(e);
-      return `<li class="search-row-wrap"><button type="button" class="search-row" onclick="openRecentSearch(${i})">${searchEntryIcon(e)}<span class="search-row-label">${escapeHTML(e.label)}</span>${e.type !== 'query' ? `<span class="search-row-type">${SEARCH_TYPE_LABEL[e.type]}</span>` : ''}</button>
-        <button type="button" class="search-row-remove" onclick="removeRecentSearch(${i})" aria-label="Remove ${escapeHTML(e.label)} from recent searches"><i class="ph ph-x" aria-hidden="true"></i></button></li>`;
-    }).join('')}</ul>`;
+function scanNoMatch(message) {
+  const result = scanEl('scan-result');
+  result.querySelector('.scan-result-label').textContent = 'No match found';
+  scanEl('scan-result-value').textContent = message;
+  scanEl('scan-again').hidden = false;
+  result.hidden = false;
+}
+
+// Leaves the scanner (and search) and opens what was scanned.
+function scanOpen(fn) {
+  closeScan(true);
+  if (location.hash === '#scan') history.replaceState(null, '', location.pathname + location.search);
+  closeSearch();
+  fn();
+}
+
+async function openScannedLink(value) {
+  let url;
+  try {
+    url = new URL(String(value || '').trim(), location.origin);
+    if (!['http:', 'https:'].includes(url.protocol)) throw new Error();
+  } catch (e) { scanNoMatch('This QR code is not a valid Janedore link.'); return; }
+  const host = url.hostname.toLowerCase();
+  if (!(host === location.hostname.toLowerCase() || host === 'janedore.co.za' || host.endsWith('.janedore.co.za'))) {
+    scanNoMatch('This QR code does not belong to a Janedore brand or page.');
+    return;
+  }
+  const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  if (parts.length === 2 && parts[0].toLowerCase() === 'brands') { scanOpen(() => navigateToVendor(parts[1])); return; }
+  if (parts.length === 2 && parts[0].toLowerCase() === 'products') {
+    let product = findProductBySlug(parts[1]);
+    if (!product) {
+      try {
+        const snap = await db.collection('products').where('slug', '==', parts[1]).limit(1).get();
+        if (!snap.empty) product = { id: snap.docs[0].id };
+      } catch (e) {}
+    }
+    if (product) { scanOpen(() => goToProduct(product.id)); return; }
+    scanNoMatch('We couldn’t find that product. Please check the QR code and try again.');
+    return;
+  }
+  const hashId = url.hash.startsWith('#product/') ? decodeURIComponent(url.hash.slice(9)) : '';
+  if (hashId) { scanOpen(() => goToProduct(hashId)); return; }
+  scanOpen(() => location.assign(url.pathname + url.search + url.hash));
+}
+
+async function openScannedBarcode(value) {
+  const code = String(value || '').replace(/\s+/g, '').trim();
+  if (!/^\d{8,14}$/.test(code)) { scanNoMatch('This barcode format is not supported. Please try another product barcode.'); return; }
+  let product = PRODUCTS.find(p => String(p.barcode || '') === code);
+  if (!product) {
+    try {
+      const snap = await db.collection('products').where('barcode', '==', code).limit(1).get();
+      if (!snap.empty) product = { id: snap.docs[0].id };
+    } catch (e) { scanNoMatch('We couldn’t search for this product right now. Please try again.'); return; }
+  }
+  if (product) scanOpen(() => goToProduct(product.id));
+  else scanNoMatch('We couldn’t find this product on Janedore.');
 }

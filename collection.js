@@ -484,14 +484,14 @@ function renderCollectionPills() {
 }
 
 // The header's search bar names the collection, as in the app: "Search
-// all products", "Search dresses". Every other page: "Search products or
+// all products", "Search dresses". Every other page: "Search products and
 // brands".
 function updateSearchBarCollectionName(title) {
   const span = document.querySelector('#main-nav .search-bar-trigger span');
   if (!span) return;
   const t = String(title || '').trim();
   const lower = t && t.length > 1 && t[1] === t[1].toLowerCase() ? t.charAt(0).toLowerCase() + t.slice(1) : t;
-  span.textContent = t ? 'Search ' + lower : 'Search products or brands';
+  span.textContent = t ? 'Search ' + lower : 'Search products and brands';
 }
 
 // Opens the full-screen filters with the sections that have picks (or

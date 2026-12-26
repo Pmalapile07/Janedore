@@ -374,8 +374,8 @@
   </div>
   <div class="search-bar-row">
     <div class="search-bar-trigger" onclick="openSearch()">
-      <i class="ph ph-magnifying-glass"></i>
-      <span>Search products or brands</span>
+      <span>Search products and brands</span>
+      <button type="button" class="search-scan-btn" onclick="event.stopPropagation();openScan()" aria-label="Scan code"><i class="ph-thin ph-barcode" aria-hidden="true"></i></button>
     </div>
   </div>
 </nav>
@@ -435,7 +435,31 @@
   </div>
 </div>
 
-<div id="search-overlay"><div class="search-overlay-header"><button type="button" class="search-back-btn" onclick="closeSearch()" aria-label="Back"><i class="ph ph-arrow-left" aria-hidden="true"></i></button><div class="search-input-wrap"><i class="ph ph-magnifying-glass"></i><input id="search-input" type="text" placeholder="Search products or brands" autocomplete="off" enterkeyhint="search" oninput="handleSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();submitSearch();}"></div></div><div class="search-body" id="search-body"></div></div>
+<!-- Search, the same as the app's (app-preview #app-search-view): back,
+     the field with the scan button, then Recent searches before anything
+     is typed and categories, brands and products while typing (search.js). -->
+<div id="search-overlay" role="dialog" aria-label="Search"><div class="search-overlay-header"><button type="button" class="search-back-btn" onclick="closeSearch()" aria-label="Back"><i class="ph-thin ph-caret-left" aria-hidden="true"></i></button><div class="search-input-wrap"><input id="search-input" type="search" placeholder="Search products and brands" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="handleSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();submitSearch();}else if(event.key==='Escape'){event.preventDefault();closeSearch();}"><button type="button" class="search-scan-btn" onclick="openScan()" aria-label="Scan code"><i class="ph-thin ph-barcode" aria-hidden="true"></i></button></div></div><div class="search-body" id="search-body" aria-live="polite"></div></div>
+
+<!-- Scan code, the same as the app's: the camera reads a brand's QR code
+     or a product's barcode and opens it (search.js openScan()). -->
+<section class="scan-view" id="scan-view" aria-label="Scan code" hidden>
+  <header class="scan-header">
+    <button type="button" class="scan-back" onclick="closeScan()" aria-label="Back"><i class="ph-thin ph-caret-left" aria-hidden="true"></i></button>
+    <h1>Scan code</h1>
+  </header>
+  <div class="scan-content">
+    <div class="scan-camera-frame" id="scan-camera-frame">
+      <video class="scan-camera-video" id="scan-camera-video" autoplay muted playsinline></video>
+      <div class="scan-dot-matrix" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <p class="scan-camera-status" id="scan-camera-status" role="status" aria-live="polite">Point your camera at a brand QR code or product barcode.</p>
+      <div class="scan-result" id="scan-result" hidden>
+        <p class="scan-result-label">Opening link…</p>
+        <p class="scan-result-value" id="scan-result-value">Taking you to the page now.</p>
+        <button type="button" class="scan-again" id="scan-again" onclick="scanAgain()" hidden>Scan again</button>
+      </div>
+    </div>
+  </div>
+</section>
 
 <div id="menu-backdrop" onclick="closeMenu()"></div>
 <!-- Full-screen menu (app.js openMenu/closeMenu/openMenuPanel). Black
