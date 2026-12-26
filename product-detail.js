@@ -732,9 +732,9 @@ async function renderProductPage(product) {
     <button class="product-breadcrumb-share" type="button" onclick="shareCurrentProduct('${escapeJSString(product.id)}')" aria-label="Share product"><i class="ph ph-share-network"></i></button>
   </div>`;
 
-  // The collection pages' pills (from All), then the breadcrumb, right
-  // under the header.
-  const pillsHtml = typeof collectionPillsHtml === 'function' ? `<div class="collection-pill-scroll product-page-pills" role="group" aria-label="Collections"><div class="collection-category-pills">${collectionPillsHtml('', false)}</div></div>` : '';
+  // A back arrow that stays put while the collection pages' pills (from
+  // All) swipe beside it, then the breadcrumb, right under the header.
+  const pillsHtml = typeof collectionPillsHtml === 'function' ? `<div class="product-page-pills-bar"><button type="button" class="product-page-pills-back" onclick="goBackFromProduct()" aria-label="Back"><i class="ph ph-caret-left" aria-hidden="true"></i></button><div class="collection-pill-scroll product-page-pills" role="group" aria-label="Collections"><div class="collection-category-pills">${collectionPillsHtml('', false)}</div></div></div>` : '';
   DOM.productDetail.innerHTML=`
     ${pillsHtml}
     ${breadcrumbHtml}

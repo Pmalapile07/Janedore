@@ -550,5 +550,7 @@
 
 /* Product page: the collection pills (from All) under the header, then
    the breadcrumb. */
-#page-product-detail .product-page-pills { max-width: 720px; margin: 0 auto; }
-@media (max-width: 767px) { #page-product-detail .product-page-pills { padding: 14px 16px; } }
+#page-product-detail .product-page-pills-bar { display: flex; align-items: center; max-width: 720px; margin: 0 auto; }
+#page-product-detail .product-page-pills-back { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 40px; height: 38px; margin-left: 6px; padding: 0; border: 0; background: none; color: #111; font-size: 20px; cursor: pointer; }
+#page-product-detail .product-page-pills { flex: 1 1 auto; min-width: 0; padding-left: 4px; }
+@media (max-width: 767px) { #page-product-detail .product-page-pills { padding: 14px 16px 14px 4px; } }
