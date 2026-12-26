@@ -1034,3 +1034,98 @@ body .site-collection-layout {
   color: #000;
   text-decoration: line-through;
 }
+
+/* ============================================
+   PRODUCT CARDS: SAME AS THE APP (app-preview/styles.css .app-new-in-*)
+   A thin wishlist heart in the photo's top-right corner, badges at the
+   photo's bottom left, and on phones the home page rows slide like the
+   app's: two cards in view, 16px in from the edge, a slim scroll bar.
+   ============================================ */
+.product-card-heart {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 6; /* above .product-img-wrap::after (product-card.css) */
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.product-card-heart::after { content: ''; position: absolute; inset: -8px; }
+.product-card .product-badge-stack {
+  top: auto;
+  bottom: 12px;
+  left: 12px;
+}
+.product-card .product-badge {
+  font: 500 8.5px/1 'Inter', sans-serif;
+  letter-spacing: normal;
+  text-transform: uppercase;
+  padding: 4px 7px;
+}
+.product-card .product-badge.badge-sale { background: #C3143B; }
+
+/* Slim scroll bar under each home page row (collection.js
+   initRailProgress()), phones only, as in the app. */
+.rail-progress { display: none; }
+
+@media (max-width: 767px) {
+  #arrivals-grid,
+  #clothing-grid,
+  #accessories-grid {
+    gap: 8px;
+    padding: 0 0 4px 16px !important;
+    scroll-padding-left: 16px;
+  }
+  #arrivals-grid::after,
+  #clothing-grid::after,
+  #accessories-grid::after { flex: 0 0 12px; }
+  #arrivals-grid .product-card,
+  #clothing-grid .product-card,
+  #accessories-grid .product-card {
+    width: calc((100vw - 36px) / 2);
+    max-width: none;
+  }
+  /* The app's text sits flush with its photo on every card. */
+  #arrivals-grid .product-card.slide-leading .product-home-meta,
+  #clothing-grid .product-card.slide-leading .product-home-meta,
+  #accessories-grid .product-card.slide-leading .product-home-meta {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  #arrivals-grid .product-home-price-row,
+  #clothing-grid .product-home-price-row,
+  #accessories-grid .product-home-price-row { margin-bottom: 8px; }
+  .rail-progress {
+    display: block;
+    position: relative;
+    height: 2px;
+    margin: 10px 12px 0;
+    background: #e9e9e9;
+    overflow: hidden;
+  }
+  .rail-progress > span {
+    display: block;
+    width: 25%;
+    height: 100%;
+    background: #111;
+    transition: transform .12s linear;
+    will-change: transform;
+  }
+}
+
+/* Home page section headings line up with the rows below them (16px in)
+   at the app's 20px, phones only. */
+@media (max-width: 767px) {
+  #page-home { --section-heading-size: 20px; }
+  #page-home .home-categories-header { padding-left: 16px; padding-right: 16px; }
+}

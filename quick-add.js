@@ -44,8 +44,12 @@ function quickAddProductAlreadyWaitlisted(productId) {
 // Google's Material Symbols heart_plus (loaded in index.html), the same
 // icon Superbalist uses. It stays an outline whether or not the product
 // is wished; the sheet says Add to or Remove from wishlist.
+// The card's wishlist heart, the same as the app's (app-preview): a thin
+// heart in the photo's top-right corner that saves the product, shown as
+// a plus once it's saved (wishlist.js toggleWish flips it).
 function cardActionButtonHtml(p) {
-  return `<button type="button" class="product-card-action" aria-label="Options for ${escapeHTML(p.name || '')}" onclick="event.stopPropagation();openCardActions('${escapeJSString(p.id)}')"><span class="material-symbols-outlined ms-icon card-action-icon" aria-hidden="true">heart_plus</span></button>`;
+  const wished = (S.wishlist || []).some(w => w.id === p.id);
+  return `<button type="button" class="product-card-heart${wished ? ' wished' : ''}" data-wish-id="${escapeHTML(p.id)}" aria-pressed="${wished}" aria-label="${wished ? 'Remove from wishlist' : 'Add to wishlist'}" onclick="event.stopPropagation();toggleWish('${escapeJSString(p.id)}',this)"><i class="${wished ? 'ph ph-plus' : 'ph-thin ph-heart-straight'} card-heart-icon" aria-hidden="true"></i></button>`;
 }
 
 // Material Symbols icons (the wishlist heart, heart_plus) stay hidden

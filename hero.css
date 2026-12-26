@@ -183,42 +183,10 @@
 @media (min-width: 1024px) { .home-delivery-banner { margin: 12px 12px 0; width: calc(100% - 24px); } }
 
 /* ============================================
-   HOME PAGE: SAME AS THE APP (app-preview/styles.css .app-home-hero,
-   .app-category-list). Department pills above the free delivery banner;
-   the hero image is a 4:5 photo that fits its frame (cover, no dark
+   HOME PAGE: SAME AS THE APP (app-preview/styles.css .app-home-hero).
+   The hero image is a 4:5 photo that fits its frame (cover, no dark
    overlay); the heading and Shop now button sit at its bottom left.
    ============================================ */
-.home-pills {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 12px 12px 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.home-pills::-webkit-scrollbar { display: none; }
-.home-pill {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 35px;
-  padding: 0 13px;
-  border: 0;
-  border-radius: 999px;
-  background: #F4F4F4;
-  color: #111;
-  font: 500 11px/1 'Inter', sans-serif;
-  letter-spacing: normal;
-  text-transform: none;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.home-pill.is-selected { background: #111; color: #fff; }
-.home-pill:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
-
 #hero .hero-shop-btn {
   display: inline-flex;
   align-items: center;

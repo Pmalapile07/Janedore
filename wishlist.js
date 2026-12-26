@@ -44,6 +44,13 @@ function toggleWish(productId, btnEl) {
   hearts.forEach(b => {
     const icon = b.querySelector('.wish-icon');
     if (icon) icon.classList.toggle('ms-filled', nowWished);
+    // Product cards' app-style heart (quick-add.js cardActionButtonHtml).
+    const cardIcon = b.querySelector('.card-heart-icon');
+    if (cardIcon) cardIcon.className = (nowWished ? 'ph ph-plus' : 'ph-thin ph-heart-straight') + ' card-heart-icon';
+    if (b.classList.contains('product-card-heart')) {
+      b.setAttribute('aria-pressed', String(nowWished));
+      b.setAttribute('aria-label', nowWished ? 'Remove from wishlist' : 'Add to wishlist');
+    }
     b.classList.toggle('wished', nowWished);
   });
   updateBadges();

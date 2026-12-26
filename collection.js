@@ -1991,3 +1991,26 @@ async function submitBrandReport(e) {
     if (w && Date.now() - (Number(w.dataset.swipedAt) || 0) < 500) { e.stopPropagation(); e.preventDefault(); }
   }, true);
 })();
+
+// The slim scroll bar under each home page row (index.html .rail-progress,
+// phones only in product-grid.css), as in the app: the dark part is as
+// wide as the share of the row in view and moves as the row scrolls.
+(function initRailProgress() {
+  document.querySelectorAll('.rail-progress[data-rail]').forEach(bar => {
+    const rail = document.getElementById(bar.dataset.rail);
+    const fill = bar.firstElementChild;
+    if (!rail || !fill) return;
+    const update = () => {
+      const max = rail.scrollWidth - rail.clientWidth;
+      const share = rail.scrollWidth ? Math.min(1, rail.clientWidth / rail.scrollWidth) : 1;
+      fill.style.width = (share * 100) + '%';
+      const progress = max > 0 ? rail.scrollLeft / max : 0;
+      fill.style.transform = 'translateX(' + (progress * (1 / share - 1) * 100) + '%)';
+      bar.style.visibility = max > 4 ? '' : 'hidden';
+    };
+    rail.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    new MutationObserver(update).observe(rail, { childList: true });
+    update();
+  });
+})();
