@@ -17,8 +17,12 @@ function openSearch() {
   if (!DOM.searchOverlay.classList.contains('open')) _searchReturnScroll = window.scrollY;
   document.body.classList.add('search-open');
   DOM.searchOverlay.classList.add('open');
+  // Search's back arrow and field go inside the header itself while it's
+  // open, so header and field are one bar that sticks as one (two
+  // separate sticky bars drifted apart on iPhone).
   const nav = document.getElementById('main-nav');
-  if (nav) document.documentElement.style.setProperty('--search-nav-height', Math.round(nav.getBoundingClientRect().height) + 'px');
+  const head = document.querySelector('.search-overlay-header');
+  if (nav && head && head.parentNode !== nav) nav.appendChild(head);
   window.scrollTo(0, 0);
   DOM.searchInput.focus({ preventScroll: true });
   handleSearch(DOM.searchInput.value || '');
@@ -32,6 +36,8 @@ function closeSearch() {
   if (DOM.searchOverlay.classList.contains('open')) rememberTypedSearch();
   DOM.searchOverlay.classList.remove('open');
   document.body.classList.remove('search-open');
+  const head = document.querySelector('.search-overlay-header');
+  if (head && head.parentNode !== DOM.searchOverlay) DOM.searchOverlay.insertBefore(head, DOM.searchOverlay.firstChild);
 }
 
 // The back arrow (and Escape): back to the page as it was, where it was
