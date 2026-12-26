@@ -6,14 +6,6 @@ html,body{min-height:100%;margin:0;touch-action:manipulation}
    navigation off the bottom with content showing beneath it. Pull to
    refresh is handled by the app itself (setupAppPullToRefresh). */
 html,body{overscroll-behavior:none}
-/* iPhone home-screen app: after the keyboard closes, iOS can leave the
-   visible area offset from the page layout, so every pinned bar sits too
-   high (header under the status bar, navigation lifted off the bottom).
-   app.js measures the offset (visualViewport) into --vv-top/--vv-bottom
-   and these move the pinned bars back. Both are 0 normally. */
-.app-header,.app-shop-header,.app-cart-header,.app-product-search-header,.app-pull-refresh-indicator{translate:0 var(--vv-top,0px)}
-.bottom-nav,.app-product-sticky-bar,.app-cart-sticky-checkout,.app-added-toast{translate:0 var(--vv-bottom,0px)}
-.app-viewport-debug{position:fixed;z-index:5000;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.82);color:#fff;font:500 11px/1.45 ui-monospace,Menlo,monospace;pointer-events:none;white-space:pre-wrap}
 body{background:#fff;color:var(--ink);font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .app-shell{width:100%;max-width:430px;min-height:100dvh;margin:0 auto;background:var(--paper);position:relative}
 .app-header{position:sticky;top:0;z-index:15;background:#fff;display:flex;flex-direction:column}
