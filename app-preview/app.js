@@ -4650,3 +4650,46 @@ appSearchBody?.addEventListener('keydown',event=>{const card=event.target.closes
 appShopLoadProducts();
 appUpdateCartIndicator();
 if (location.hash.startsWith('#product/')) appOpenProduct(decodeURIComponent(location.hash.slice(9)),false);
+
+// iPhone home-screen app: after the keyboard closes, iOS can leave the
+// visible area (visualViewport) offset from the page layout, so pinned
+// bars sit too high until the app is reopened. Measure the gap and move
+// the pinned bars back by it (styles.css --vv-top/--vv-bottom). Skipped
+// while a keyboard is up, so nothing floats above it.
+(function appViewportFix() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const root = document.documentElement;
+  let debug = null;
+  function update() {
+    const keyboardOpen = vv.height < window.innerHeight * 0.8;
+    const top = keyboardOpen ? 0 : Math.round(vv.offsetTop);
+    const bottom = keyboardOpen ? 0 : Math.round(vv.offsetTop + vv.height - window.innerHeight);
+    root.style.setProperty('--vv-top', top + 'px');
+    root.style.setProperty('--vv-bottom', bottom + 'px');
+    if (debug) debug.textContent = 'Viewport check\ninnerHeight ' + window.innerHeight + '  visual height ' + Math.round(vv.height) +
+      '\nvisual offsetTop ' + vv.offsetTop.toFixed(1) + '  scrollY ' + Math.round(window.scrollY) +
+      '\nmoved: top ' + top + 'px, bottom ' + bottom + 'px' + (keyboardOpen ? '  (keyboard up)' : '');
+  }
+  vv.addEventListener('resize', update);
+  vv.addEventListener('scroll', update);
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+  // Tap "App version" on the Account tab five times to show the numbers
+  // (for checking this on a real phone); five more taps hide them.
+  let taps = 0, tapTimer = null;
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.app-account-version')) return;
+    taps++;
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => { taps = 0; }, 1500);
+    if (taps < 5) return;
+    taps = 0;
+    if (debug) { debug.remove(); debug = null; return; }
+    debug = document.createElement('div');
+    debug.className = 'app-viewport-debug';
+    document.body.appendChild(debug);
+    update();
+  });
+})();
