@@ -226,3 +226,10 @@
 }
 .brand-logo-placeholder:hover { color: #111; }
 
+
+/* iPhone Safari (iOS 26) draws the page under its status bar and the
+   shrunk address bar once the page scrolls (viewport-fit=cover, index.html),
+   which hid the header's logo row behind them. The header's black now
+   runs up behind them and its contents start below them. 0 wherever
+   nothing covers the top. */
+#main-nav { padding-top: env(safe-area-inset-top, 0px); }
