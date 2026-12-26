@@ -479,7 +479,9 @@
 /* ==== Product page, the same as the app's (app-preview #app-product-view) ==== */
 /* No breadcrumb on phones, as in the app; share sits by the brand. */
 @media (max-width: 767px) {
-  #page-product-detail .product-breadcrumb-bar { display: none; }
+  #page-product-detail .product-breadcrumb-bar { padding: 0 16px 12px; }
+  #page-product-detail .product-breadcrumb-back,
+  #page-product-detail .product-breadcrumb-share { display: none; }
   #page-product-detail .product-slider { padding: 0; }
   #page-product-detail .product-main-image { aspect-ratio: 4 / 5; }
 }
@@ -545,3 +547,8 @@
 #page-product-detail .product-info,
 #page-product-detail .product-name-group { gap: 0; }
 #page-product-detail .product-by-brand-name { text-decoration: none; border: 0; }
+
+/* Product page: the collection pills (from All) under the header, then
+   the breadcrumb. */
+#page-product-detail .product-page-pills { max-width: 720px; margin: 0 auto; }
+@media (max-width: 767px) { #page-product-detail .product-page-pills { padding: 14px 16px; } }

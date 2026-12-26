@@ -727,12 +727,16 @@ async function renderProductPage(product) {
     <nav class="page-breadcrumb" aria-label="Breadcrumb">
       <span class="page-breadcrumb-link" onclick="navigateTo('home')">Home</span>
       ${categoryCrumbs || (productCollection && collectionHandle ? `${breadcrumbSeparator}<span class="page-breadcrumb-link" onclick="navigateToCollection('${escapeJSString(collectionHandle)}')">${escapeHTML(collectionLabel)}</span>` : '')}
-      ${breadcrumbSeparator}<span class="page-breadcrumb-current">${escapeHTML(titleCaseBreadcrumb(product.name || ''))}</span>
+      ${breadcrumbSeparator}<span class="page-breadcrumb-current">${escapeHTML(product.name || '')}</span>
     </nav>
     <button class="product-breadcrumb-share" type="button" onclick="shareCurrentProduct('${escapeJSString(product.id)}')" aria-label="Share product"><i class="ph ph-share-network"></i></button>
   </div>`;
 
+  // The collection pages' pills (from All), then the breadcrumb, right
+  // under the header.
+  const pillsHtml = typeof collectionPillsHtml === 'function' ? `<div class="collection-pill-scroll product-page-pills" role="group" aria-label="Collections"><div class="collection-category-pills">${collectionPillsHtml('', false)}</div></div>` : '';
   DOM.productDetail.innerHTML=`
+    ${pillsHtml}
     ${breadcrumbHtml}
     <div class="product-slider" id="product-slider">
       <div class="product-main-image" id="product-main-image" style="background-image:url('${images[imageStart]}');">

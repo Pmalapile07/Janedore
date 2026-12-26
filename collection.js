@@ -453,10 +453,23 @@ function renderCollectionPills() {
   const box = document.getElementById('collection-category-pills');
   if (!box || !window.JDTaxonomy) return;
   if (S.currentPage !== 'products' && S.currentPage !== 'category') { box.innerHTML = ''; return; }
+  const current = S.currentPage === 'category' && !S.currentCollectionHandle ? String(S.currentCategoryPage || '') : '';
+  const allSelected = S.currentPage === 'products' && !S.saleMode && !S.newInMode;
+  box.innerHTML = collectionPillsHtml(current, allSelected);
+  // The row always starts at the grid toggle.
+  const scroller = box.closest('.collection-pill-scroll');
+  if (scroller) scroller.scrollLeft = 0;
+}
+
+// The pills themselves: All, then (on a category) its department, the
+// way down to it, what's under it and the department's other categories;
+// otherwise every department and its top categories. The product page
+// shows the All set (product-detail.js).
+function collectionPillsHtml(current, allSelected) {
+  if (!window.JDTaxonomy) return '';
   const T = JDTaxonomy;
   const all = T.DEPARTMENTS.flatMap(d => d.categories);
   const childrenOf = slug => all.filter(c => c.parent === slug);
-  const current = S.currentPage === 'category' && !S.currentCollectionHandle ? String(S.currentCategoryPage || '') : '';
   const options = [];
   const add = (slug, name) => { if (!options.some(o => o.slug === slug)) options.push({ slug, name }); };
   const deptSlug = current ? T.departmentOf(current) : null;
@@ -475,12 +488,8 @@ function renderCollectionPills() {
       d.categories.filter(x => !x.parent).forEach(x => add(x.slug, x.name));
     });
   }
-  const allSelected = S.currentPage === 'products' && !S.saleMode && !S.newInMode;
-  box.innerHTML = `<button type="button" class="collection-category-pill${allSelected ? ' is-selected' : ''}" aria-pressed="${allSelected}" onclick="selectSortTab('all')">All</button>` +
+  return `<button type="button" class="collection-category-pill${allSelected ? ' is-selected' : ''}" aria-pressed="${allSelected}" onclick="selectSortTab('all')">All</button>` +
     options.map(o => `<button type="button" class="collection-category-pill${o.slug === current ? ' is-selected' : ''}" aria-pressed="${o.slug === current}" onclick="navigateToCategory('${escapeJSString(o.slug)}')">${escapeHTML(o.name)}</button>`).join('');
-  // The row always starts at the grid toggle.
-  const scroller = box.closest('.collection-pill-scroll');
-  if (scroller) scroller.scrollLeft = 0;
 }
 
 // The header's search bar names the collection, as in the app: "Search
