@@ -4629,7 +4629,18 @@ function appSettleViewport() {
 }
 window.visualViewport?.addEventListener('resize', () => { if (!document.body.classList.contains('app-keyboard-open')) appSettleViewport(); });
 const appSearchDismissKeyboard = () => { if (document.activeElement === appSearchInput) appSearchInput.blur(); };
-appSearchBody?.addEventListener('touchmove', appSearchDismissKeyboard, { passive: true });
+// A swipe that starts while the keyboard is up only closes the keyboard: it
+// doesn't scroll. If the page scrolls while the keyboard is still sliding
+// away, iPhone leaves the view offset afterwards and every pinned bar (the
+// bottom navigation) sits too high, on every tab. The next swipe scrolls.
+let appSearchSwipeClosesKeyboard = false;
+appSearchBody?.addEventListener('touchstart', () => {
+  appSearchSwipeClosesKeyboard = document.activeElement === appSearchInput;
+  if (appSearchSwipeClosesKeyboard) appSearchInput.blur();
+}, { passive: true });
+document.addEventListener('touchmove', event => { if (appSearchSwipeClosesKeyboard) event.preventDefault(); }, { passive: false });
+document.addEventListener('touchend', () => { appSearchSwipeClosesKeyboard = false; }, { passive: true });
+document.addEventListener('touchcancel', () => { appSearchSwipeClosesKeyboard = false; }, { passive: true });
 appSearchBody?.addEventListener('wheel', appSearchDismissKeyboard, { passive: true });
 function appSearchRememberTyped() {const value=appSearchInput&&appSearchInput.value.trim();if(value&&value.length>=2)appSearchRecentSave({type:'query',label:value});}
 document.addEventListener('click',event=>{
