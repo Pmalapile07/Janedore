@@ -1124,7 +1124,10 @@ function productCard(p, isLarge, showDetails, variantIndex, eager, swipe) {
 // product-detail.js's own variantSwatchesHtml()/selectVariant() (that
 // page's swatches drive a slide/thumbnail gallery, not a single <img>,
 // and both scripts share the same global scope on every page).
+// Product cards show no colour squares now, the same as the app's cards
+// (the product page still has its colours).
 function cardVariantSwatchesHtml(p, selectedIndex) {
+  return '';
   const variants = p.variants || [];
   if (variants.length <= 1) return '';
   const pid = escapeJSString(p.id);
