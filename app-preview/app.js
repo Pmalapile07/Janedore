@@ -4640,8 +4640,24 @@ function appSettleViewport() {
     requestAnimationFrame(() => meta.setAttribute('content', original));
   }
   const x = window.scrollX, y = window.scrollY;
+  // Force a fresh layout: hide and show the app in the same moment (never
+  // painted, so nothing flashes). Re-laying out is what makes iOS restore
+  // the full height (WebKit bug 297779), the same as moving between pages
+  // does. Hiding the app clamps the scroll position, so put it back.
+  const shell = document.querySelector('.app-shell');
+  if (shell) {
+    shell.style.display = 'none';
+    void shell.offsetHeight;
+    shell.style.display = '';
+    void shell.offsetHeight;
+    window.scrollTo(x, y);
+  }
+  // Nudge one pixel and back, but only undo it if nothing else has
+  // scrolled the page in between (closing Search restores the page's own
+  // scroll position meanwhile, which must win).
   window.scrollTo(x, y + 1);
-  requestAnimationFrame(() => window.scrollTo(x, y));
+  const nudged = window.scrollY;
+  requestAnimationFrame(() => { if (window.scrollY === nudged) window.scrollTo(x, y); });
 }
 let appKeyboardWasOpen = false;
 window.visualViewport?.addEventListener('resize', () => {
