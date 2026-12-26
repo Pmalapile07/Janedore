@@ -4,7 +4,18 @@
 // focus() must run synchronously inside the click handler, not after a
 // setTimeout delay — mobile Safari only opens the keyboard automatically
 // when focus happens within the same call stack as the user's tap.
+// The site's header (logo, menu, bag) stays at the top: search opens
+// under its logo row, its field where the header's search bar is.
+function placeSearchUnderHeader() {
+  const row = document.querySelector('#main-nav .search-bar-row');
+  const top = row ? Math.max(0, Math.round(row.getBoundingClientRect().top)) : 0;
+  DOM.searchOverlay.style.top = top + 'px';
+}
+window.addEventListener('resize', function () { if (DOM.searchOverlay && DOM.searchOverlay.classList.contains('open')) placeSearchUnderHeader(); });
+
 function openSearch() {
+  document.body.classList.add('search-open');
+  placeSearchUnderHeader();
   DOM.searchOverlay.classList.add("open");
   document.body.style.overflow = "hidden";
   DOM.searchInput.focus();
@@ -18,6 +29,7 @@ function openSearch() {
 function closeSearch() {
   if (DOM.searchOverlay.classList.contains("open")) rememberTypedSearch();
   DOM.searchOverlay.classList.remove("open"); document.body.style.overflow = "";
+  document.body.classList.remove('search-open');
 }
 
 // ==================== RECENT SEARCHES ====================

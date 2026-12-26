@@ -187,3 +187,18 @@ body:has(#page-content.active .care-page) .search-bar-row {
   .scan-dot-matrix>span{animation:none;opacity:.55;transform:none}
 }
 .scan-camera-frame.has-error .scan-camera-video { visibility: hidden; }
+
+/* The site's header stays above search (search.js placeSearchUnderHeader()):
+   it's brought into view if the page had scrolled it away, and search's
+   own row continues it in black, the field where the header's search bar
+   sits. */
+body.search-open #main-nav { top: 0 !important; transition: none; }
+.search-overlay-header { flex: 0 0 auto; height: auto; min-height: 0; padding: 0 12px 12px; background: #111; }
+@media (min-width: 768px) { .search-overlay-header { padding: 0 16px 16px; } }
+.search-back-btn { color: #fff; height: 41px; }
+.search-input-wrap { height: 41px; background: #2a2a2a; color: #fff; }
+#search-input { color: #fff; }
+#search-input::placeholder { color: #999; }
+#search-input::-webkit-search-cancel-button { filter: invert(1); }
+.search-input-wrap .search-scan-btn { color: #fff; }
+@media (min-width: 768px) { .search-input-wrap { max-width: 480px; } }
