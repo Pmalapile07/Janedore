@@ -1049,13 +1049,13 @@ function productCard(p, isLarge, showDetails, variantIndex, eager, swipe) {
   const second = swipe ? cardSecondPhoto(p, vi, shown) : '';
   const secondImg = second ? `<img class="card-photo-2" src="${escapeHTML(gridThumbURL(second))}" alt="" loading="lazy" onload="this.classList.add('img-loaded')" onerror="this.classList.add('img-loaded')">` : '';
 
-  const brand = `<div class="product-brand">${escapeHTML(p.brand || '')}</div>`;
+  const brand = `<div class="product-brand">${escapeHTML(cardBrandName(p.brand))}</div>`;
   const name = `<div class="product-title">${escapeHTML(p.name)}</div>`;
 
   const onSale = hasSalePrice(p);
   const priceInner = onSale
-    ? `<div class="product-price-stack"><span class="product-price-original">${escapeHTML(formatPriceCardStyle(p.price))}</span><span class="product-price product-price-sale">${escapeHTML(formatPriceCardStyle(p.salePrice))}</span></div>`
-    : `<span class="product-price">${escapeHTML(formatPriceCardStyle(p.price))}</span>`;
+    ? `<div class="product-price-stack"><span class="product-price product-price-sale">${escapeHTML(cardPrice(p.salePrice))}</span><span class="product-price-original">${escapeHTML(cardPrice(p.price))}</span></div>`
+    : `<span class="product-price">${escapeHTML(cardPrice(p.price))}</span>`;
   const swatches = cardVariantSwatchesHtml(p, vi);
   const price = `<div class="product-price-row">${priceInner}${swatches}</div>`;
 
@@ -1118,6 +1118,20 @@ function selectCardVariant(productId, variantIndex, swatchEl) {
   }
 }
 
+// Product cards, the same as the app (app-preview): brand names written
+// with only a first capital ("Nirius co"), whole-rand prices without
+// cents ("R690", "R282.50" when there are cents), and on sale the red sale
+// price first with the struck-through original after it.
+function cardBrandName(brand) {
+  const s = String(brand || '').trim().toLowerCase();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function cardPrice(price) {
+  const n = Number(price);
+  if (!Number.isFinite(n)) return 'R0';
+  return 'R' + (Number.isInteger(n) ? String(n) : n.toFixed(2));
+}
+
 function formatPriceCardStyle(price) {
   const n = Number(price);
   const safe = Number.isFinite(n) ? n : 0;
@@ -1134,10 +1148,10 @@ function productCardHome(p, eager) {
   const pid = escapeJSString(p.id);
   const onSale = hasSalePrice(p);
   const priceInner = onSale
-    ? `<div class="product-price-stack"><span class="product-price-original">${escapeHTML(formatPriceCardStyle(p.price))}</span><span class="product-home-price product-price-sale">${escapeHTML(formatPriceCardStyle(p.salePrice))}</span></div>`
-    : `<span class="product-home-price">${escapeHTML(formatPriceCardStyle(p.price))}</span>`;
+    ? `<div class="product-price-stack"><span class="product-home-price product-price-sale">${escapeHTML(cardPrice(p.salePrice))}</span><span class="product-price-original">${escapeHTML(cardPrice(p.price))}</span></div>`
+    : `<span class="product-home-price">${escapeHTML(cardPrice(p.price))}</span>`;
   const swatches = cardVariantSwatchesHtml(p, vi);
-  const brand = `<div class="product-brand">${escapeHTML(p.brand || '')}</div>`;
+  const brand = `<div class="product-brand">${escapeHTML(cardBrandName(p.brand))}</div>`;
   const name = `<div class="product-title">${escapeHTML(p.name)}</div>`;
   return `
     <div class="product-card${soldOut ? ' sold-out' : ''}" onclick="goToProduct('${pid}')">

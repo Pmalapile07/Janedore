@@ -979,3 +979,58 @@ body .site-collection-layout {
   .brand-skeleton-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .brand-skeleton-tiles i:last-child { display: none; }
 }
+
+/* ============================================
+   PRODUCT CARD TEXT: SAME AS THE APP
+   Home page rows, collection pages and brand pages show the brand,
+   name and price exactly as the app does (app-preview/styles.css
+   .app-new-in-brand/-name/-price): Inter, brand 12px semibold with only
+   a first capital (cardBrandName() in collection.js), name 12px, price
+   11px semibold, sale price in the sale red before the struck-through
+   original.
+   ============================================ */
+:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid) .product-card .product-brand {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #000;
+  margin: 8px 0 3px;
+}
+:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid) .product-card .product-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #111;
+}
+:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid) .product-card :is(.product-price-row,.product-home-price-row) {
+  margin-top: 3px;
+}
+:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid) .product-card :is(.product-price,.product-home-price) {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: normal;
+  color: #000;
+}
+:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid) .product-card .product-price-stack {
+  gap: 9px;
+}
+:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid) .product-card .product-price-sale {
+  color: #c3143b;
+}
+:is(#arrivals-grid,#clothing-grid,#accessories-grid,#all-products-grid,#category-products-grid,#vendor-products-grid,#vendor-new-grid) .product-card .product-price-original {
+  font-family: 'Inter', sans-serif;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: normal;
+  color: #000;
+  text-decoration: line-through;
+}
