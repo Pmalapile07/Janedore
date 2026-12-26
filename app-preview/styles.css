@@ -2608,6 +2608,7 @@ body.app-cart-open.app-cart-nav-hidden .app-cart-sticky-checkout{
 /* Compact selected-brand count beside the cart title. */
 .app-cart-heading-group{display:flex;align-items:baseline;gap:9px;min-width:0}
 .app-cart-selected-brand-count{color:#888;font:400 11px/1.3 Inter,Arial,sans-serif;white-space:nowrap}
+.app-account-version{cursor:pointer;-webkit-user-select:none;user-select:none}
 /* Hidden viewport readout (app.js appViewportReadout): shown only after
    tapping App version on the Account tab five times. */
 .app-viewport-debug{position:fixed;z-index:5000;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.82);color:#fff;font:500 11px/1.45 ui-monospace,Menlo,monospace;pointer-events:none;white-space:pre-wrap}

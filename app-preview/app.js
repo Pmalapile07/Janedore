@@ -4714,8 +4714,13 @@ if (location.hash.startsWith('#product/')) appOpenProduct(decodeURIComponent(loc
   if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update); }
   window.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
-  document.addEventListener('click', event => {
-    if (!event.target.closest('.app-account-version')) return;
+  // Listen on the text itself: iPhone doesn't pass taps on plain text up
+  // to the document. touchend as well as click, for the same reason.
+  let lastTap = 0;
+  const onTap = () => {
+    const now = Date.now();
+    if (now - lastTap < 120) return; // touchend and click of the same tap
+    lastTap = now;
     taps++;
     clearTimeout(timer);
     timer = setTimeout(() => { taps = 0; }, 1500);
@@ -4726,6 +4731,10 @@ if (location.hash.startsWith('#product/')) appOpenProduct(decodeURIComponent(loc
     box.className = 'app-viewport-debug';
     document.body.appendChild(box);
     update();
+  };
+  document.querySelectorAll('.app-account-version').forEach(el => {
+    el.addEventListener('touchend', onTap, { passive: true });
+    el.addEventListener('click', onTap);
   });
   setInterval(update, 500);
 })();
