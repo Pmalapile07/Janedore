@@ -4704,20 +4704,35 @@ if (location.hash.startsWith('#product/')) appOpenProduct(decodeURIComponent(loc
   const vv = window.visualViewport;
   if (!vv) return;
   const root = document.documentElement;
-  let frame = 0;
+  let current = -1;
   function apply() {
-    frame = 0;
     const el = document.activeElement;
     const typing = !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
     const pan = typing ? 0 : Math.max(0, Math.round(vv.offsetTop));
-    root.style.setProperty('--vv-pan', pan + 'px');
+    if (pan !== current) { current = pan; root.style.setProperty('--vv-pan', pan + 'px'); }
   }
-  const schedule = () => { if (!frame) frame = requestAnimationFrame(apply); };
-  vv.addEventListener('scroll', schedule);
-  vv.addEventListener('resize', schedule);
-  window.addEventListener('scroll', schedule, { passive: true });
-  document.addEventListener('focusin', schedule);
-  document.addEventListener('focusout', () => setTimeout(schedule, 50));
+  // iPhone reports the slide only now and then during a fast scroll (and
+  // hardly at all while the page glides after the finger lifts), so while
+  // the screen is being touched or is moving, check it on every frame.
+  let frame = 0, activeUntil = 0, touching = false;
+  function loop() {
+    apply();
+    if (touching || performance.now() < activeUntil) frame = requestAnimationFrame(loop);
+    else frame = 0;
+  }
+  function wake(ms) {
+    activeUntil = Math.max(activeUntil, performance.now() + (ms || 700));
+    apply();
+    if (!frame) frame = requestAnimationFrame(loop);
+  }
+  vv.addEventListener('scroll', () => wake());
+  vv.addEventListener('resize', () => wake());
+  window.addEventListener('scroll', () => wake(), { passive: true });
+  document.addEventListener('touchstart', () => { touching = true; wake(); }, { passive: true });
+  document.addEventListener('touchend', () => { touching = false; wake(1200); }, { passive: true });
+  document.addEventListener('touchcancel', () => { touching = false; wake(1200); }, { passive: true });
+  document.addEventListener('focusin', () => wake());
+  document.addEventListener('focusout', () => setTimeout(() => wake(), 50));
   apply();
 })();
 
