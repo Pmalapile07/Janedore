@@ -1045,9 +1045,9 @@ function renderCartPage() {
           ${cartPreorderHtml(item)}${cartFreeDeliveryHtml(item, mixed)}
         </div>
         <div class="cart-item-actions">
-          ${cartTickHtml(chosen, false, item.name || 'item', `toggleCartItem('${escapeJSString(cartLineKey(item))}')`)}
           <button class="cart-item-icon-btn${wished ? ' wished' : ''}" type="button" data-wish-id="${productId}" onclick="toggleWish('${productId}',this)" aria-label="Save to wishlist">${heartIconHtml(wished)}</button>
           <button class="cart-item-icon-btn" type="button" onclick="removeFromCart('${productId}','${itemSize}',${item.variantIndex})" aria-label="Remove from bag"><i class="ph ph-x"></i></button>
+          ${cartTickHtml(chosen, false, item.name || 'item', `toggleCartItem('${escapeJSString(cartLineKey(item))}')`)}
         </div>
       </div>
       <div class="cart-item-attrs">

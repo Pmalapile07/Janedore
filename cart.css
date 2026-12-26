@@ -452,5 +452,5 @@ body:has(#page-checkout.active) .checkout-steps { display: flex; }
 .cart-tick { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 20px; height: 20px; padding: 0; border: 1px solid #bdbdbd; border-radius: 2px; background: #fff; color: #fff; cursor: pointer; }
 .cart-tick.is-on, .cart-tick.is-partial { border-color: #111; background: #111; }
 .cart-tick i { font-size: 12px; line-height: 1; }
-.cart-item-actions .cart-tick { margin: 8px 6px 0 0; }
+.cart-item-actions .cart-tick { margin: 8px 6px 0 6px; }
 .cart-item.is-unselected .cart-item-img { opacity: .55; }
