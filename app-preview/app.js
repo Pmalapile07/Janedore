@@ -3560,6 +3560,17 @@ function appCartClose(fromHistory) {
   if (!fromHistory && location.hash === '#bag') history.back();
   window.scrollTo({top:0,behavior:'instant'});
 }
+// The quantity picker, the same as the website's bag (cart.js
+// renderCartPage()): "Quantity: 1 ⌄", up to what's in stock (at most 10),
+// with Remove at the top to take the item out of the bag.
+function appCartQtyOptions(product, item, quantity) {
+  let max = 10;
+  if (product) max = Math.min(10, Math.max(1, appProductSizeStock(product, Number(item.variantIndex) || 0, item.size || 'OS')));
+  max = Math.max(max, quantity);
+  let html = '<option value="0">Remove</option>';
+  for (let n = 1; n <= max; n++) html += '<option value="' + n + '"' + (n === quantity ? ' selected' : '') + '>' + n + '</option>';
+  return html;
+}
 function appRenderCart(skipHydration) {
   if (!appCartContent) return;
   appCartNeedsRender = false;
@@ -3651,7 +3662,7 @@ function appRenderCart(skipHydration) {
         : '<button type="button" class="app-cart-qty-action" data-cart-action="minus" data-index="' + index + '" aria-label="Decrease quantity"><i class="ph-thin ph-minus" aria-hidden="true"></i></button>';
       return '<article class="app-cart-item' + (isSelected ? ' is-checkout-selected' : '') + '" data-cart-index="' + index + '" data-product-id="' + appProductEscape(item.productId || '') + '">' +
         // The photo with the quantity selector right under it, as wide.
-        '<div class="app-cart-item-media"><div class="app-cart-item-image" role="button" tabindex="0" aria-label="View product details for ' + appProductEscape(item.name || 'Product') + '">' + (image ? '<img src="' + appProductEscape(image) + '" alt="">' : '') + '</div><div class="app-cart-item-controls">' + quantityLeading + '<span>' + quantity + '</span><button type="button" class="app-cart-qty-action" data-cart-action="plus" data-index="' + index + '" aria-label="Increase quantity"><i class="ph-thin ph-plus" aria-hidden="true"></i></button></div></div>' +
+        '<div class="app-cart-item-media"><div class="app-cart-item-image" role="button" tabindex="0" aria-label="View product details for ' + appProductEscape(item.name || 'Product') + '">' + (image ? '<img src="' + appProductEscape(image) + '" alt="">' : '') + '</div><label class="app-cart-qty-select">Quantity:<select data-cart-qty-index="' + index + '" aria-label="Quantity">' + appCartQtyOptions(product, item, quantity) + '</select><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></label></div>' +
         '<div class="app-cart-item-info"><span class="app-cart-item-badge-slot">' + (badge ? '<span class="app-new-in-badge app-cart-item-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + '</span>' +
         '<p class="app-cart-item-brand">' + appProductEscape(appFormatBrandName(item.brand || '')) + '</p>' +
         '<h2>' + appProductEscape(item.name || 'Product') + '</h2><p class="app-cart-item-variant">' + appProductEscape((variant + size).replace(/^ · /, '')) + '</p>' +
@@ -3682,6 +3693,19 @@ function appRenderCart(skipHydration) {
     });
   }
 }
+document.addEventListener('change', event => {
+  const select = event.target.closest && event.target.closest('[data-cart-qty-index]');
+  if (!select) return;
+  const items = appProductCartItems();
+  const index = Number(select.dataset.cartQtyIndex);
+  if (!items[index]) return;
+  const qty = Number(select.value) || 0;
+  if (qty <= 0) items.splice(index, 1);
+  else items[index].qty = qty;
+  localStorage.setItem('janedore_cart', JSON.stringify(items));
+  if (typeof scheduleBagSync === 'function') scheduleBagSync();
+  appRenderCart();
+});
 const appCartSummaryDragZone = document.getElementById('app-cart-summary-drag-zone');
 if (appCartSummaryDragZone && appCartView) {
   const appCartSummarySheet = document.getElementById('app-cart-sticky-checkout');
