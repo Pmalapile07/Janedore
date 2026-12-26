@@ -4,8 +4,123 @@
    never duplicate logic.
    ============================================================ */
 
-function loadCartFromStorage() { try { const saved = localStorage.getItem('janedore_cart'); if (saved) S.cart = JSON.parse(saved); } catch(e) { S.cart = []; } }
-function saveCartToStorage() { try { localStorage.setItem('janedore_cart', JSON.stringify(S.cart)); } catch(e) {} scheduleBagSync(); }
+function loadCartFromStorage() { try { const saved = localStorage.getItem('janedore_cart'); if (saved) S.cart = JSON.parse(saved); } catch(e) { S.cart = []; } restoreCheckoutHold(); }
+function saveCartToStorage() {
+  try {
+    localStorage.setItem('janedore_cart', JSON.stringify(fullCart()));
+    if (S.cartHeld && S.cartHeld.length) localStorage.setItem(CART_HELD_KEY, JSON.stringify(S.cartHeld.map(cartLineKey)));
+    else localStorage.removeItem(CART_HELD_KEY);
+  } catch(e) {}
+  scheduleBagSync();
+}
+
+/* ============================================================
+   CHOOSING WHAT TO CHECK OUT — the same as the app's bag: items are
+   grouped by brand, each brand and item has a tick box, and up to
+   CART_BRAND_LIMIT brands go to checkout at a time. Unticked items stay
+   in the bag: while checkout is open they're set aside in S.cartHeld
+   (S.cart is then only what's being bought, so every total, delivery
+   and the order itself use just those), and come back once the bag is
+   opened again, something is added, or the order is paid.
+   The ticks are kept in this browser under the app's own key.
+   ============================================================ */
+const CART_SELECTION_KEY = 'janedore_cart_brand_selection_v1';
+const CART_HELD_KEY = 'janedore_cart_held_v1';
+const CART_BRAND_LIMIT = 3;
+let _cartSelectionNote = '';
+
+function fullCart() { return (S.cart || []).concat(S.cartHeld || []); }
+function cartLineKey(item) { return [item && item.productId || '', item && item.variantIndex || 0, item && item.size || 'OS', item && item.color || 'Default'].join('::'); }
+function cartBrandKey(item) { return String(item && (item.vendorId || item.brand) || 'unknown-brand').trim().toLowerCase(); }
+function cartBrandLabel(item) { return typeof cardBrandName === 'function' ? cardBrandName(item && item.brand || 'Independent brand') : String(item && item.brand || ''); }
+
+// After a reload mid-payment (PayFast sends the customer back here), the
+// items set aside are set aside again, so a paid order leaves them in
+// the bag.
+function restoreCheckoutHold() {
+  let keys = [];
+  try { keys = JSON.parse(localStorage.getItem(CART_HELD_KEY) || '[]'); } catch (e) {}
+  if (!Array.isArray(keys) || !keys.length) return;
+  const all = fullCart();
+  S.cartHeld = all.filter(i => keys.includes(cartLineKey(i)));
+  S.cart = all.filter(i => !keys.includes(cartLineKey(i)));
+}
+function releaseCheckoutHold() {
+  if (!S.cartHeld || !S.cartHeld.length) return;
+  S.cart = fullCart();
+  S.cartHeld = [];
+  saveCartToStorage();
+}
+// Paid: what was bought leaves the bag, what was set aside stays.
+function finishCheckoutHold() {
+  S.cart = (S.cartHeld || []).slice();
+  S.cartHeld = [];
+}
+
+function cartSelectionState(items) {
+  const groups = [];
+  items.forEach(item => {
+    const key = cartBrandKey(item);
+    let g = groups.find(x => x.key === key);
+    if (!g) { g = { key, label: cartBrandLabel(item), items: [] }; groups.push(g); }
+    g.items.push(item);
+  });
+  let saved = null;
+  try { const raw = localStorage.getItem(CART_SELECTION_KEY); if (raw !== null) saved = JSON.parse(raw); } catch (e) {}
+  const valid = new Set(items.map(cartLineKey));
+  const selected = new Set(Array.isArray(saved) ? saved.filter(k => valid.has(k)) : []);
+  if (saved === null) groups.slice(0, CART_BRAND_LIMIT).forEach(g => g.items.forEach(i => selected.add(cartLineKey(i))));
+  // Never more than the limit of brands.
+  let brands = 0;
+  groups.forEach(g => {
+    if (!g.items.some(i => selected.has(cartLineKey(i)))) return;
+    if (++brands > CART_BRAND_LIMIT) g.items.forEach(i => selected.delete(cartLineKey(i)));
+  });
+  const selectedBrands = new Set(groups.filter(g => g.items.some(i => selected.has(cartLineKey(i)))).map(g => g.key));
+  return { groups, selected, selectedBrands };
+}
+function saveCartSelection(selected) {
+  try { localStorage.setItem(CART_SELECTION_KEY, JSON.stringify(Array.from(selected))); } catch (e) {}
+}
+function cartSelectedItems() {
+  const st = cartSelectionState(S.cart);
+  return S.cart.filter(i => st.selected.has(cartLineKey(i)));
+}
+const CART_LIMIT_NOTE = 'You can select up to 3 brands at a time. Deselect another brand to continue.';
+function toggleCartBrand(brandKey) {
+  const st = cartSelectionState(S.cart);
+  const g = st.groups.find(x => x.key === brandKey);
+  if (!g) return;
+  const allOn = g.items.every(i => st.selected.has(cartLineKey(i)));
+  if (!allOn && !st.selectedBrands.has(brandKey) && st.selectedBrands.size >= CART_BRAND_LIMIT) { _cartSelectionNote = CART_LIMIT_NOTE; renderCartPage(); return; }
+  g.items.forEach(i => allOn ? st.selected.delete(cartLineKey(i)) : st.selected.add(cartLineKey(i)));
+  _cartSelectionNote = '';
+  saveCartSelection(st.selected);
+  renderCartPage();
+}
+function toggleCartItem(lineKey) {
+  const item = S.cart.find(i => cartLineKey(i) === lineKey);
+  if (!item) return;
+  const st = cartSelectionState(S.cart);
+  const on = st.selected.has(lineKey);
+  if (!on && !st.selectedBrands.has(cartBrandKey(item)) && st.selectedBrands.size >= CART_BRAND_LIMIT) { _cartSelectionNote = CART_LIMIT_NOTE; renderCartPage(); return; }
+  on ? st.selected.delete(lineKey) : st.selected.add(lineKey);
+  _cartSelectionNote = '';
+  saveCartSelection(st.selected);
+  renderCartPage();
+}
+// Something just added joins its brand if that brand is ticked, or is
+// ticked if there's room for another brand, as in the app.
+function selectAddedCartItem(item) {
+  const st = cartSelectionState(S.cart);
+  if (st.selectedBrands.has(cartBrandKey(item)) || st.selectedBrands.size < CART_BRAND_LIMIT) {
+    st.selected.add(cartLineKey(item));
+    saveCartSelection(st.selected);
+  }
+}
+function cartTickHtml(on, partial, label, onclick) {
+  return `<button type="button" class="cart-tick${on ? ' is-on' : ''}${partial ? ' is-partial' : ''}" aria-pressed="${on}" aria-label="${(on ? 'Deselect ' : 'Select ') + escapeHTML(label)}" onclick="${escapeHTML(onclick)}"><i class="ph ${on ? 'ph-check' : (partial ? 'ph-minus' : '')}" aria-hidden="true"></i></button>`;
+}
 
 /* ============================================================
    ACCOUNT CART SYNC — one bag across the website and Capacitor app.
@@ -61,7 +176,7 @@ function scheduleCartAccountSync() {
   _cartAccountSyncTimer = setTimeout(function() {
     const currentUser = firebase.auth().currentUser;
     if (!currentUser || currentUser.isAnonymous || currentUser.uid !== _cartSyncedUid) return;
-    const lines = cartSyncLines(S.cart);
+    const lines = cartSyncLines(fullCart());
     db.collection('customers').doc(currentUser.uid).set({
       cart: lines,
       cartUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -83,6 +198,7 @@ async function syncCartOnLogin(uid) {
   // previous customer's local mirror into the next customer's bag.
   if (_cartSyncedUid && _cartSyncedUid !== uid) {
     S.cart = [];
+    S.cartHeld = [];
     try { localStorage.removeItem('janedore_cart'); } catch (e) {}
   }
 
@@ -94,6 +210,7 @@ async function syncCartOnLogin(uid) {
     const ref = db.collection('customers').doc(uid);
     const doc = await ref.get();
     const remoteLines = cartSyncLines(doc.exists ? doc.data().cart : []);
+    releaseCheckoutHold();
     const localLines = cartSyncLines(S.cart);
     const merged = new Map();
 
@@ -129,7 +246,8 @@ async function syncCartOnLogin(uid) {
       if (!activeUser || activeUser.isAnonymous || activeUser.uid !== _cartSyncedUid || !snapshot.exists) return;
       if (snapshot.metadata && snapshot.metadata.hasPendingWrites) return;
       const incoming = cartSyncLines(snapshot.data().cart);
-      if (cartSyncSignature(incoming) === cartSyncSignature(S.cart)) return;
+      if (cartSyncSignature(incoming) === cartSyncSignature(fullCart())) return;
+      S.cartHeld = [];
       S.cart = hydrateAccountCart(incoming);
       saveCartToStorage();
       updateBadges();
@@ -151,7 +269,8 @@ function clearCartOnLogout() {
   }
   _cartSyncedUid = null;
   S.cart = [];
-  try { localStorage.removeItem('janedore_cart'); } catch (e) {}
+  S.cartHeld = [];
+  try { localStorage.removeItem('janedore_cart'); localStorage.removeItem(CART_HELD_KEY); } catch (e) {}
   updateBadges();
   renderCartPage();
 }
@@ -185,7 +304,7 @@ function scheduleBagSync() {
 function syncBagToServer() {
   const email = String(bagReminderEmail() || '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
-  const items = (S.cart || []).map(i => ({ productId: i.productId, variantIndex: i.variantIndex || 0, size: i.size, qty: i.qty }));
+  const items = fullCart().map(i => ({ productId: i.productId, variantIndex: i.variantIndex || 0, size: i.size, qty: i.qty }));
   const sig = email.toLowerCase() + '|' + JSON.stringify(items);
   if (sig === _bagSyncedSig) return;
   fetch('/api/bag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bagId: bagReminderId(), email, items }) })
@@ -288,10 +407,17 @@ function cartHasSoldOutItem() {
   return S.cart.some(item => getCartItemStock(item) <= 0);
 }
 function handleCheckoutClick() {
-  if (cartHasSoldOutItem()) {
+  const chosen = cartSelectedItems();
+  if (!chosen.length) { _cartSelectionNote = 'Select at least one item to continue to checkout.'; renderCartPage(); return; }
+  if (chosen.some(item => getCartItemStock(item) <= 0)) {
     alert('Please remove sold-out items from your bag to continue to checkout.');
     return;
   }
+  // Only the ticked items go to checkout; the rest wait in the bag.
+  const keys = new Set(chosen.map(cartLineKey));
+  S.cartHeld = S.cart.filter(i => !keys.has(cartLineKey(i)));
+  S.cart = chosen;
+  saveCartToStorage();
   // Start immediately on the customer's tap; checkout keeps it moving while
   // saved-address delivery options are fetched in the background.
   if (typeof window.startNavigationLoadProgress === 'function') {
@@ -544,6 +670,7 @@ function commitCartChange() {
 }
 
 function addToCart(productId, size, qty) {
+  releaseCheckoutHold();
   const q = (qty && qty > 0) ? qty : 1;
   const product = getCartProduct(productId);
   if (!product || isProductSoldOut(product)) return;
@@ -566,7 +693,11 @@ function addToCart(productId, size, qty) {
   if (addQty < q) alert('Only ' + available + ' of ' + (product.name || 'this item') + ' (' + resolvedSize + ') remaining. We’ve added the available quantity to your bag.');
 
   if (existing) existing.qty += addQty;
-  else S.cart.push({ productId, variantIndex: vi, size: resolvedSize, qty: addQty, name: sanitizeHTML(product.name), brand: sanitizeHTML(product.brand), price: product.price, salePrice: product.salePrice, color: sanitizeHTML(variant.color || 'Default'), thumbnail: getProductThumbnail(product, vi) });
+  else {
+    const added = { productId, variantIndex: vi, size: resolvedSize, qty: addQty, name: sanitizeHTML(product.name), brand: sanitizeHTML(product.brand), price: product.price, salePrice: product.salePrice, color: sanitizeHTML(variant.color || 'Default'), thumbnail: getProductThumbnail(product, vi) };
+    selectAddedCartItem(added);
+    S.cart.push(added);
+  }
   if (typeof lastConfirmedOrderNumber !== 'undefined' && lastConfirmedOrderNumber) {
     lastConfirmedOrderNumber = null;
     sessionStorage.removeItem('janedore_last_order_number');
@@ -841,6 +972,7 @@ function toggleCartPromoCode() {
 
 function renderCartPage() {
   if (!DOM.cartPageContent) return;
+  releaseCheckoutHold();
   // The logo-only header (cart.css) applies only while the bag has items;
   // an empty bag keeps the full header so the customer can browse on.
   DOM.cartPageContent.classList.toggle('is-empty', !S.cart.length);
@@ -860,8 +992,17 @@ function renderCartPage() {
     return;
   }
 
+  // Totals, delivery and the button count only the ticked items.
+  const selection = cartSelectionState(S.cart);
+  const wholeBag = S.cart;
+  S.cart = wholeBag.filter(i => selection.selected.has(cartLineKey(i)));
   const finalTotal = getCartTotalAfterDiscount();
   const shipping = getCartShippingStatus();
+  const selectedSubtotal = getCartSubtotal();
+  const discountAmount = getDiscountAmount();
+  const nothingChosen = !S.cart.length;
+  const hasSoldOut = cartHasSoldOutItem();
+  S.cart = wholeBag;
   const eligible = shipping.shipments.filter(s => s.eligible);
   const pending = eligible.find(s => s.remaining > 0);
   // Only shown when a brand in the bag offers free delivery. Free delivery
@@ -874,8 +1015,14 @@ function renderCartPage() {
       ? (mixed ? `Your ${names(eligible)} items qualify for <strong>free delivery</strong>.` : 'Your order qualifies for <strong>free delivery</strong>.')
       : '';
   let html = `${bannerText ? `<div class="cart-delivery-banner"><i class="ph ph-truck" aria-hidden="true"></i><span>${bannerText}</span></div>` : ''}<div class="cart-cards">`;
+  html += `<div class="cart-selection-count">${selection.selectedBrands.size} ${selection.selectedBrands.size === 1 ? 'brand' : 'brands'} selected</div>`;
+  if (_cartSelectionNote) html += `<p class="cart-selection-note" role="status">${escapeHTML(_cartSelectionNote)}</p>`;
 
-  S.cart.forEach(item => {
+  selection.groups.forEach(group => {
+  const onCount = group.items.filter(i => selection.selected.has(cartLineKey(i))).length;
+  html += `<div class="cart-brand-head">${cartTickHtml(onCount === group.items.length, onCount > 0 && onCount < group.items.length, group.label, `toggleCartBrand('${escapeJSString(group.key)}')`)}<span class="cart-brand-name">${escapeHTML(group.label)}</span><span class="cart-brand-count">${group.items.length} ${group.items.length === 1 ? 'item' : 'items'}</span></div>`;
+  group.items.forEach(item => {
+    const chosen = selection.selected.has(cartLineKey(item));
     const thumbnail = getCartItemThumbnail(item);
     const itemName = sanitizeHTML(item.name || '');
     const itemBrand = sanitizeHTML(item.brand || '');
@@ -889,7 +1036,7 @@ function renderCartPage() {
     let qtyOptions = '';
     for (let n = 1; n <= maxQty; n++) qtyOptions += `<option value="${n}"${n === item.qty ? ' selected' : ''}>${n}</option>`;
 
-    html += `<div class="cart-card cart-item${soldOut ? ' sold-out' : ''}">
+    html += `<div class="cart-card cart-item${soldOut ? ' sold-out' : ''}${chosen ? '' : ' is-unselected'}">
       <div class="cart-item-top">
         <button type="button" class="cart-item-img" style="background-image:url('${thumbnail}');" onclick="goToProduct('${productId}')" aria-label="View ${itemName}">${cartBadgesHtml(item)}</button>
         <div class="cart-item-info">
@@ -898,6 +1045,7 @@ function renderCartPage() {
           ${cartPreorderHtml(item)}${cartFreeDeliveryHtml(item, mixed)}
         </div>
         <div class="cart-item-actions">
+          ${cartTickHtml(chosen, false, item.name || 'item', `toggleCartItem('${escapeJSString(cartLineKey(item))}')`)}
           <button class="cart-item-icon-btn${wished ? ' wished' : ''}" type="button" data-wish-id="${productId}" onclick="toggleWish('${productId}',this)" aria-label="Save to wishlist">${heartIconHtml(wished)}</button>
           <button class="cart-item-icon-btn" type="button" onclick="removeFromCart('${productId}','${itemSize}',${item.variantIndex})" aria-label="Remove from bag"><i class="ph ph-x"></i></button>
         </div>
@@ -914,6 +1062,7 @@ function renderCartPage() {
         <span class="cart-item-price${cartItemOnSale(item) ? ' is-sale' : ''}">${formatPrice(getCartItemLineTotal(item))}</span>
       </div>
     </div>`;
+  });
   });
 
   if (hasSunglassesInCart() && !pouchAlreadyInCart()) {
@@ -935,14 +1084,12 @@ function renderCartPage() {
     </div>
   </div>`;
 
-  const discountAmount = getDiscountAmount();
-  const hasSoldOut = cartHasSoldOutItem();
   html += `<div class="cart-card cart-totals">
     <div class="cart-totals-head"><span>Total to pay</span><span>${formatPrice(finalTotal + shipping.fee)}</span></div>
-    <div class="cart-totals-row"><span>Subtotal</span><span>${formatPrice(getCartSubtotal())}</span></div>
+    <div class="cart-totals-row"><span>Subtotal</span><span>${formatPrice(selectedSubtotal)}</span></div>
     ${appliedDiscount ? `<div class="cart-totals-row discount"><span>Discount (${sanitizeHTML(appliedDiscount.code)}) <button class="cart-page-remove-discount" onclick="removePromoCode()" aria-label="Remove discount">×</button></span><span>-${formatPrice(discountAmount)}</span></div>` : ''}
     <div class="cart-totals-row"><span>Delivery fee${shipping.packages > 1 ? ` (${shipping.packages} packages)` : ''}</span><span>${'Calculated at checkout'}</span></div>
-    <button class="cart-checkout-btn"${hasSoldOut ? ' disabled' : ''} onclick="handleCheckoutClick()">Proceed to checkout</button>
+    <button class="cart-checkout-btn"${hasSoldOut || nothingChosen ? ' disabled' : ''} onclick="handleCheckoutClick()">Proceed to checkout</button>
   </div></div>`;
   const inspired = cartInspiredProducts();
   html += cartSliderHtml('Inspired by your bag', inspired);
@@ -999,7 +1146,7 @@ function setCartQty(productId, size, vi, value) {
 function openCart() { hideAddedToCartToast(); navigateTo('cart'); }
 
 function updateBadges() {
-  const cc = getCartTotalQty();
+  const cc = fullCart().reduce((a, i) => a + i.qty, 0);
   if (DOM.cartBadge) { DOM.cartBadge.style.display = cc > 0 ? "flex" : "none"; DOM.cartBadge.textContent = cc; }
   if (DOM.wishBadge) { DOM.wishBadge.style.display = S.wishlist.length > 0 ? "flex" : "none"; DOM.wishBadge.textContent = S.wishlist.length; }
 }

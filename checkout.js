@@ -837,7 +837,8 @@ async function pollPaymentStatus(orderId, attempt) {
     });
     const data = await res.json();
     if (data.paymentStatus === 'paid') {
-      S.cart = [];
+      // What was bought leaves the bag; anything left unticked stays.
+      if (typeof finishCheckoutHold === 'function') finishCheckoutHold(); else S.cart = [];
       updateBadges();
       renderCartPage();
       saveCartToStorage();
