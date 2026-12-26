@@ -4622,12 +4622,36 @@ function appReleaseSearchKeyboard() {
 }
 // iPhone can leave the page panned after its keyboard closes, carrying
 // fixed elements with it. Once the keyboard is gone, snap the view back.
+// iPhone home-screen app: when the keyboard closes, iOS doesn't always
+// restore the screen area it shrank for the keyboard, so anything pinned to
+// the bottom (the navigation) sits too high on every page until relaunch.
+// Typing is what opens the keyboard; filling the field from a recent-search
+// pill doesn't, which is why only typing caused it. Once the keyboard has
+// closed, make iOS measure the screen again: re-apply the viewport setting
+// and nudge the scroll position by a pixel and back. Harmless when nothing
+// is wrong.
 function appSettleViewport() {
   const vv = window.visualViewport;
-  if (!vv || vv.height < window.innerHeight * 0.8) return;
-  if (vv.offsetTop > 0.5 || vv.pageTop !== window.scrollY) window.scrollTo(window.scrollX, window.scrollY);
+  if (vv && vv.height < window.innerHeight * 0.8) return; // keyboard still up
+  const meta = document.querySelector('meta[name="viewport"]');
+  if (meta) {
+    const original = meta.getAttribute('content');
+    meta.setAttribute('content', original + ', maximum-scale=1');
+    requestAnimationFrame(() => meta.setAttribute('content', original));
+  }
+  const x = window.scrollX, y = window.scrollY;
+  window.scrollTo(x, y + 1);
+  requestAnimationFrame(() => window.scrollTo(x, y));
 }
-window.visualViewport?.addEventListener('resize', () => { if (!document.body.classList.contains('app-keyboard-open')) appSettleViewport(); });
+let appKeyboardWasOpen = false;
+window.visualViewport?.addEventListener('resize', () => {
+  const vv = window.visualViewport;
+  const open = vv.height < window.innerHeight * 0.8 || document.activeElement === appSearchInput;
+  if (appKeyboardWasOpen && !open) { setTimeout(appSettleViewport, 50); setTimeout(appSettleViewport, 450); }
+  appKeyboardWasOpen = open;
+});
+appSearchInput?.addEventListener('focus', () => { appKeyboardWasOpen = true; });
+appSearchInput?.addEventListener('blur', () => { setTimeout(appSettleViewport, 450); });
 const appSearchDismissKeyboard = () => { if (document.activeElement === appSearchInput) appSearchInput.blur(); };
 // A swipe that starts while the keyboard is up only closes the keyboard: it
 // doesn't scroll. If the page scrolls while the keyboard is still sliding
