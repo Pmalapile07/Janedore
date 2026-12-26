@@ -786,8 +786,11 @@ function appBrandEscape(value) {
   }[char]));
 }
 
+// Brand names are written with only a first capital ("Nirius co"), the
+// same as the website's product cards (collection.js cardBrandName()).
 function appFormatBrandDisplayName(value) {
-  return String(value == null ? '' : value).trim().toLocaleLowerCase().replace(/(^|[\\s'-])([a-z])/g, (match, separator, letter) => separator + letter.toLocaleUpperCase());
+  const name = String(value == null ? '' : value).trim().toLocaleLowerCase();
+  return name.charAt(0).toLocaleUpperCase() + name.slice(1);
 }
 
 function appBuildBrandDirectoryHTML(brands, includeIndex = true) {
@@ -2149,8 +2152,7 @@ function appProductEscape(value) {
   return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 }
 function appFormatBrandName(value) {
-  return String(value == null ? '' : value).trim().toLowerCase()
-    .replace(/(^|[\\s&'-])([a-z])/g, (_, separator, letter) => separator + letter.toUpperCase());
+  return appFormatBrandDisplayName(value);
 }
 function appProductFormatMultiline(value) {
   let source = String(value == null ? '' : value).trim();
