@@ -2647,3 +2647,7 @@ body.app-cart-open.app-cart-nav-hidden .app-cart-sticky-checkout{
 .bottom-nav .nav-wishlist-count[hidden],
 .app-header-cart-count[hidden],
 .app-product-header-cart .app-product-cart-count[hidden]{display:none!important}
+
+/* Colour and size pickers on each bag item, like the website's. */
+.app-cart-item-pickers{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0 8px}
+.app-cart-item-pickers .app-cart-qty-select select{width:auto;max-width:150px;text-overflow:ellipsis}

@@ -3561,6 +3561,85 @@ function appCartClose(fromHistory) {
 // The quantity picker, the same as the website's bag (cart.js
 // renderCartPage()): "Quantity: 1 ⌄", up to what's in stock (at most 10),
 // with Remove at the top to take the item out of the bag.
+// Colour and size pickers on each bag item, the same as the website's bag
+// (cart.js cartVariantPickersHtml()): switch without leaving the bag.
+// Sold-out choices are listed but can't be picked.
+function appCartVariantPickersHtml(product, item, index) {
+  const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+  const vi = Number(item.variantIndex) || 0;
+  const sizesAll = Array.isArray(product.sizes) && product.sizes.length ? product.sizes : ['OS'];
+  const variants = Array.isArray(product.variants) ? product.variants : [];
+  let html = '';
+  if (variants.length) {
+    const opts = variants.map(function(v, i) {
+      const inStock = sizesAll.some(function(sz) { return appProductSizeStock(product, i, sz) > 0; });
+      const label = (v && v.color) || item.color || ('Option ' + (i + 1));
+      return '<option value="' + i + '"' + (i === vi ? ' selected' : '') + (!inStock && i !== vi ? ' disabled' : '') + '>' + appProductEscape(label) + (inStock ? '' : ' (sold out)') + '</option>';
+    }).join('');
+    html += '<label class="app-cart-qty-select app-cart-variant-select">Colour:<select data-cart-variant-index="' + index + '" aria-label="Colour">' + opts + '</select>' + arrow + '</label>';
+  }
+  const sizes = sizesAll.filter(function(sz) { return sz !== 'OS'; });
+  if (sizes.length) {
+    const opts = sizes.map(function(sz) {
+      const inStock = appProductSizeStock(product, vi, sz) > 0;
+      return '<option value="' + appProductEscape(sz) + '"' + (sz === item.size ? ' selected' : '') + (!inStock && sz !== item.size ? ' disabled' : '') + '>' + appProductEscape(sz) + (inStock ? '' : ' (sold out)') + '</option>';
+    }).join('');
+    html += '<label class="app-cart-qty-select app-cart-variant-select">Size:<select data-cart-size-index="' + index + '" aria-label="Size">' + opts + '</select>' + arrow + '</label>';
+  }
+  return html ? '<div class="app-cart-item-pickers">' + html + '</div>' : '';
+}
+// Switch a bag item to another colour and/or size. A new colour keeps the
+// size if it's in stock in that colour, otherwise takes the first size
+// that is; the quantity is capped at what's left; an item switched to one
+// already in the bag joins it; a ticked item stays ticked.
+function appCartChangeVariant(index, newVi, newSize) {
+  const items = appProductCartItems();
+  const item = items[index];
+  const product = item && appProductCache.get(String(item.productId || ''));
+  if (!item || !product) return;
+  const vi = newVi === null ? (Number(item.variantIndex) || 0) : newVi;
+  const sizes = Array.isArray(product.sizes) && product.sizes.length ? product.sizes : ['OS'];
+  let size = newSize || item.size || sizes[0];
+  if (appProductSizeStock(product, vi, size) <= 0) {
+    const firstInStock = sizes.find(function(sz) { return appProductSizeStock(product, vi, sz) > 0; });
+    if (!firstInStock) { window.alert('That option is sold out.'); appRenderCart(); return; }
+    size = firstInStock;
+  }
+  if (vi === (Number(item.variantIndex) || 0) && size === item.size) return;
+  const oldKey = appCartSelectionLineKey(item);
+  const state = appCartGetSelectionState(items);
+  const wasChosen = state.selected.has(oldKey);
+  const stock = appProductSizeStock(product, vi, size);
+  const twin = items.find(function(other) { return other !== item && String(other.productId) === String(item.productId) && (Number(other.variantIndex) || 0) === vi && other.size === size; });
+  const wanted = Math.max(1, Number(item.qty) || 1) + (twin ? Math.max(1, Number(twin.qty) || 1) : 0);
+  let target = item;
+  if (twin) {
+    twin.qty = Math.max(1, Math.min(stock, wanted));
+    items.splice(items.indexOf(item), 1);
+    target = twin;
+  } else {
+    const variant = (product.variants || [])[vi] || {};
+    const gallery = appProductGallery(product);
+    item.variantIndex = vi;
+    item.size = size;
+    item.color = variant.color || 'Default';
+    item.thumbnail = gallery.images.find(function(url, i) { return gallery.owners[i] === vi; }) || item.thumbnail;
+    item.qty = Math.max(1, Math.min(Number(item.qty) || 1, stock));
+  }
+  if (target.qty < wanted) window.alert('Only ' + stock + ' left in this option. We’ve updated the quantity in your bag.');
+  state.selected.delete(oldKey);
+  if (wasChosen) state.selected.add(appCartSelectionLineKey(target));
+  try { localStorage.setItem(appCartSelectionStorageKey, JSON.stringify(Array.from(state.selected))); } catch (_) {}
+  localStorage.setItem('janedore_cart', JSON.stringify(items));
+  if (typeof scheduleBagSync === 'function') scheduleBagSync();
+  appRenderCart();
+}
+document.addEventListener('change', function(event) {
+  const colour = event.target.closest && event.target.closest('[data-cart-variant-index]');
+  if (colour) { appCartChangeVariant(Number(colour.dataset.cartVariantIndex), Number(colour.value), null); return; }
+  const size = event.target.closest && event.target.closest('[data-cart-size-index]');
+  if (size) appCartChangeVariant(Number(size.dataset.cartSizeIndex), null, size.value);
+});
 function appCartQtyOptions(product, item, quantity) {
   let max = 10;
   if (product) max = Math.min(10, Math.max(1, appProductSizeStock(product, Number(item.variantIndex) || 0, item.size || 'OS')));
@@ -3663,7 +3742,7 @@ function appRenderCart(skipHydration) {
         '<div class="app-cart-item-media"><div class="app-cart-item-image" role="button" tabindex="0" aria-label="View product details for ' + appProductEscape(item.name || 'Product') + '">' + (image ? '<img src="' + appProductEscape(image) + '" alt="">' : '') + '</div><label class="app-cart-qty-select">Quantity:<select data-cart-qty-index="' + index + '" aria-label="Quantity">' + appCartQtyOptions(product, item, quantity) + '</select><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></label></div>' +
         '<div class="app-cart-item-info"><span class="app-cart-item-badge-slot">' + (badge ? '<span class="app-new-in-badge app-cart-item-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + '</span>' +
         '<p class="app-cart-item-brand">' + appProductEscape(appFormatBrandName(item.brand || '')) + '</p>' +
-        '<h2>' + appProductEscape(item.name || 'Product') + '</h2><p class="app-cart-item-variant">' + appProductEscape((variant + size).replace(/^ · /, '')) + '</p>' +
+        '<h2>' + appProductEscape(item.name || 'Product') + '</h2>' + (product ? appCartVariantPickersHtml(product, item, index) : '<p class="app-cart-item-variant">' + appProductEscape((variant + size).replace(/^ · /, '')) + '</p>') +
         '<div class="app-cart-item-quantity-wrap"><p class="app-cart-return-note" aria-label="Return or exchange within 14 days. Terms and conditions apply"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i><span>Return or exchange within 14 days. T&amp;Cs apply.</span></p></div></div>' +
         '<button type="button" class="app-cart-select-item' + (isSelected ? ' is-selected' : '') + '" data-cart-select-item="' + index + '" aria-pressed="' + String(isSelected) + '" aria-label="' + (isSelected ? 'Deselect ' : 'Select ') + appProductEscape(item.name || 'product') + '"><i class="ph ' + (isSelected ? 'ph-check' : '') + '" aria-hidden="true"></i></button>' +
         '<div class="app-cart-item-price' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? ' is-sale' : '') + '">' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? '<s>' + appCartFormat(Number(item.price) * quantity) + '</s><strong>' + appCartFormat(Number(item.salePrice) * quantity) + '</strong>' : appCartFormat(appCartUnitPrice(item) * quantity)) + '</div></article>';
