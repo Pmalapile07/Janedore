@@ -222,8 +222,9 @@ body:has(#page-checkout.active) #main-nav .search-bar-row {
 }
 .cart-item-attrs {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 32px;
+  gap: 10px 28px;
   margin-top: 16px;
   font-size: 13px;
 }

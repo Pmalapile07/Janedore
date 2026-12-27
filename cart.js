@@ -662,6 +662,80 @@ function truncateNameTwoWords(name) {
    are always kept in sync, no matter which view is open.
    ============================================================ */
 
+// Colour and size pickers on each bag item, built like the quantity one,
+// so a customer can switch without going back to the product page.
+// Choices that are sold out are listed but can't be picked.
+function cartVariantPickersHtml(item, itemSize) {
+  const product = getCartProduct(item.productId);
+  const key = escapeHTML(escapeJSString(cartLineKey(item)));
+  const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+  const vi = item.variantIndex || 0;
+  let html = '';
+  const variants = (product && product.variants) || [];
+  if (variants.length > 1) {
+    const opts = variants.map((v, i) => {
+      const inStock = (product.sizes || ['OS']).some(sz => getVariantSizeStock(product, i, sz) > 0);
+      const label = escapeHTML(v.color || ('Option ' + (i + 1)));
+      return `<option value="${i}"${i === vi ? ' selected' : ''}${!inStock && i !== vi ? ' disabled' : ''}>${label}${inStock ? '' : ' (sold out)'}</option>`;
+    }).join('');
+    html += `<label class="cart-item-qty cart-item-variant">Colour:<select onchange="changeCartVariant('${key}',Number(this.value),null)" aria-label="Colour">${opts}</select>${arrow}</label>`;
+  }
+  const sizes = ((product && product.sizes) || []).filter(sz => sz !== 'OS');
+  if (sizes.length > 1) {
+    const opts = sizes.map(sz => {
+      const inStock = getVariantSizeStock(product, vi, sz) > 0;
+      return `<option value="${escapeHTML(sz)}"${sz === item.size ? ' selected' : ''}${!inStock && sz !== item.size ? ' disabled' : ''}>${escapeHTML(sz)}${inStock ? '' : ' (sold out)'}</option>`;
+    }).join('');
+    html += `<label class="cart-item-qty cart-item-variant">Size:<select onchange="changeCartVariant('${key}',null,this.value)" aria-label="Size">${opts}</select>${arrow}</label>`;
+  } else if (itemSize && itemSize !== 'OS') {
+    html += `<span class="cart-item-size">Size: <strong>${itemSize}</strong></span>`;
+  }
+  return html;
+}
+
+// Switch a bag item to another colour and/or size. A new colour keeps the
+// size if it's in stock in that colour, otherwise takes the first size
+// that is. If the bag already holds that exact item, the two join up.
+// The quantity is capped at what's in stock, and the item stays ticked
+// for checkout if it was.
+function changeCartVariant(lineKey, newVi, newSize) {
+  const item = S.cart.find(i => cartLineKey(i) === lineKey);
+  const product = item && getCartProduct(item.productId);
+  if (!item || !product) return;
+  const vi = newVi === null || newVi === undefined ? (item.variantIndex || 0) : newVi;
+  const sizes = product.sizes && product.sizes.length ? product.sizes : ['OS'];
+  let size = newSize || item.size || sizes[0];
+  if (getVariantSizeStock(product, vi, size) <= 0) {
+    const firstInStock = sizes.find(sz => getVariantSizeStock(product, vi, sz) > 0);
+    if (!firstInStock) { alert('That option is sold out.'); renderCartPage(); return; }
+    size = firstInStock;
+  }
+  if (vi === (item.variantIndex || 0) && size === item.size) return;
+  const selection = cartSelectionState(S.cart);
+  const wasChosen = selection.selected.has(lineKey);
+  const variant = getCartVariant(product, vi);
+  const stock = getVariantSizeStock(product, vi, size);
+  const twin = S.cart.find(i => i !== item && i.productId === item.productId && (i.variantIndex || 0) === vi && i.size === size);
+  const wanted = item.qty + (twin ? twin.qty : 0);
+  if (twin) {
+    twin.qty = Math.min(stock, twin.qty + item.qty);
+    S.cart.splice(S.cart.indexOf(item), 1);
+  } else {
+    item.variantIndex = vi;
+    item.size = size;
+    item.color = sanitizeHTML(variant.color || 'Default');
+    item.thumbnail = getProductThumbnail(product, vi);
+    item.qty = Math.min(item.qty, stock);
+  }
+  const target = twin || item;
+  if (target.qty < 1) target.qty = 1;
+  if (target.qty < wanted) alert('Only ' + stock + ' left in this option. We’ve updated the quantity in your bag.');
+  selection.selected.delete(lineKey);
+  if (wasChosen) selection.selected.add(cartLineKey(target));
+  saveCartSelection(selection.selected);
+  commitCartChange();
+}
+
 function commitCartChange() {
   saveCartToStorage();
   scheduleCartAccountSync();
@@ -1055,7 +1129,7 @@ function renderCartPage() {
           <select onchange="setCartQty('${productId}','${itemSize}',${item.variantIndex},this.value)"${soldOut ? ' disabled' : ''} aria-label="Quantity">${qtyOptions}</select>
           <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         </label>
-        ${itemSize && itemSize !== 'OS' ? `<span class="cart-item-size">Size: <strong>${itemSize}</strong></span>` : ''}
+        ${cartVariantPickersHtml(item, itemSize)}
       </div>
       <div class="cart-item-bottom">
         <span class="cart-item-returns">Exchange or return within 14 days of delivery</span>
