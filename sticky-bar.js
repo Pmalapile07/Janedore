@@ -38,8 +38,27 @@ function createStickyBar(product) {
      onclick="addToCartFromDetailSticky('${product.id}')"
      ${soldOut ? ' disabled' : ''}
    ><span class="sticky-btn-label">${soldOut ? 'Sold out' : 'Add to bag'}</span><span class="sticky-btn-price">${formatPrice(price)}</span></button>`;
- document.body.appendChild(bar);
+ placeStickyBar(bar);
  updateStickyBarOnScroll();
+}
+
+// On laptops (1024px and wider) the bar is the Add to bag button in the
+// product details column (#product-desk-add-slot, desktop.css); on
+// phones it's fixed to the bottom of the screen. Moves when the window
+// crosses that width.
+const _deskQuery = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+function placeStickyBar(bar) {
+ bar = bar || document.getElementById('sticky-add-bar');
+ if (!bar) return;
+ const slot = document.getElementById('product-desk-add-slot');
+ const desk = !!(_deskQuery && _deskQuery.matches && slot);
+ const parent = desk ? slot : document.body;
+ if (bar.parentNode !== parent) parent.appendChild(bar);
+ bar.classList.toggle('in-desk-slot', desk);
+}
+if (_deskQuery) {
+ const _onDeskChange = () => placeStickyBar();
+ if (_deskQuery.addEventListener) _deskQuery.addEventListener('change', _onDeskChange); else _deskQuery.addListener(_onDeskChange);
 }
 
 // ─── Direct add — uses whatever size/qty are already selected on the

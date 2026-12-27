@@ -488,6 +488,17 @@ function variantSwatchesHtml(product, selectedIndex) {
   }).join('');
 }
 
+// Laptops (desktop.css) show the product's photos as a grid beside the
+// details instead of the phone slider: just the chosen colour's photos,
+// or all of them when that colour has none of its own.
+function updateDeskGallery(variantIndex) {
+  const gallery = document.getElementById('product-desk-gallery');
+  if (!gallery) return;
+  const photos = Array.from(gallery.querySelectorAll('.product-desk-photo'));
+  const own = photos.filter(el => Number(el.dataset.owner) === Number(variantIndex));
+  photos.forEach(el => { el.hidden = own.length > 0 && !own.includes(el); });
+  gallery.classList.toggle('is-single', (own.length || photos.length) === 1);
+}
 function selectVariant(productId, variantIndex, evt) {
   if(evt){evt.stopPropagation();evt.preventDefault();}
   S.productVariantSelections[productId] = variantIndex;
@@ -500,6 +511,7 @@ function selectVariant(productId, variantIndex, evt) {
 
   // Update product detail page images
   if(S.currentPage==="product-detail"){
+    updateDeskGallery(variantIndex);
     // The slider holds every colour's photos: jump to this colour's
     // first one, unless a photo of this colour is already showing.
     if (productImageOwners[currentImageIndex] !== variantIndex) {
@@ -745,6 +757,7 @@ async function renderProductPage(product) {
       </div>
       ${imageBarsHtml}
     </div>
+    <div class="product-desk-gallery" id="product-desk-gallery" aria-hidden="true">${images.map((u, i) => `<div class="product-desk-photo" data-owner="${gallery.owners[i] ?? 0}" style="background-image:url('${u}');"></div>`).join('')}${productBadges.length ? `<div class="product-badge-detail-stack product-desk-badges">${productBadges.map(b => `<span class="product-badge-detail ${badgeClass(b)}">${escapeHTML(b)}</span>`).join('')}</div>` : ''}</div>
     <div class="product-info">
       <div class="product-name-group">
         <div class="product-page-price">${priceHtml}</div>
@@ -767,6 +780,7 @@ async function renderProductPage(product) {
         ${buildSizeRowHtml(product,vi)}
         ${variants.length?`<div class="product-variants${variants.length>1?' has-multiple':''}"><div class="sizes-label">Options (${variants.length})</div><div class="variants-row">${variantSwatchesHtml(product,vi)}</div></div>`:''}
       </div>
+      <div class="product-desk-add-slot" id="product-desk-add-slot"></div>
       <div class="info-accordion-wrap">
         <div class="info-accordion-item open" id="info-accordion-description">
           <div class="info-accordion-header" onclick="toggleInfoAccordion('description')">
@@ -804,6 +818,7 @@ async function renderProductPage(product) {
   ensureNavScrolled();
   if (typeof createStickyBar === 'function') createStickyBar(product);
   updateAddToCartState();
+  updateDeskGallery(vi || 0);
   loadCustomerWaitlist();
   setTimeout(() => initProductSwipe(gallery, imageStart), 100);
   loadProductReviewsSection(product.id);

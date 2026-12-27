@@ -127,6 +127,85 @@
   #page-home .home-categories-header { grid-column: 1 !important; grid-row: 1; }
   #page-home .home-section-btn-row { grid-column: 2 !important; grid-row: 1; padding: 0 0 22px !important; }
 
+  /* ---------- Collection, category, sale and brand pages ----------
+     The grid toggle's 1 / 2 / 3 columns become 2 / 4 / 6. */
+  .page .product-grid.editorial-1col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .page .product-grid.editorial-2col { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .page .product-grid.editorial-3col { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  .page .product-grid.editorial-1col, .page .product-grid.editorial-2col, .page .product-grid.editorial-3col {
+    gap: 32px 16px !important; padding: 8px var(--desk-gutter) 0 !important;
+    max-width: var(--desk-max); margin-left: auto; margin-right: auto; box-sizing: border-box;
+  }
+  .page .product-grid.editorial-2col .product-card .product-img-wrap { aspect-ratio: 3 / 4 !important; height: auto !important; }
+
+  /* The collection's name and count above the pills (phones leave them
+     to the search bar). */
+  body.on-collection-page:has(#page-products.active) #collection-page-heading,
+  body.on-collection-page:has(#page-category.active) #collection-page-heading {
+    display: block !important; max-width: var(--desk-max); margin: 0 auto; box-sizing: border-box;
+    padding: 40px var(--desk-gutter) 4px !important; font-size: 30px; letter-spacing: -0.01em;
+  }
+  body.on-collection-page:has(#page-products.active) #collection-product-count,
+  body.on-collection-page:has(#page-category.active) #collection-product-count {
+    display: block !important; max-width: var(--desk-max); margin: 0 auto; box-sizing: border-box;
+    padding: 0 var(--desk-gutter) 20px !important; font-size: 13px;
+  }
+  body.on-collection-page .collection-filter-bar { max-width: var(--desk-max); margin: 0 auto; padding: 0 calc(var(--desk-gutter) - 12px) 12px !important; box-sizing: border-box; }
+  .grid-pagination { padding-top: 40px !important; }
+  .site-collection-layout { max-width: var(--desk-max) !important; }
+
+  /* ---------- Product page: photos left, details right ---------- */
+  #page-product-detail.active {
+    display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); column-gap: 64px;
+    align-items: start; max-width: var(--desk-max); margin: 0 auto; padding: 0 var(--desk-gutter); box-sizing: border-box;
+  }
+  #page-product-detail > * { grid-column: 1 / -1; min-width: 0; max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; justify-self: stretch; }
+  #page-product-detail .product-page-pills-bar { grid-row: 1; margin: 0 calc(-1 * var(--desk-gutter)) !important; padding-left: calc(var(--desk-gutter) - 10px); }
+  #page-product-detail .product-breadcrumb-bar { grid-row: 2; padding: 4px 0 20px !important; justify-content: flex-start !important; }
+  #page-product-detail .product-breadcrumb-bar .page-breadcrumb { padding: 0 !important; max-width: none; margin: 0; }
+  #page-product-detail .product-slider { display: none !important; }
+  #page-product-detail .product-desk-gallery {
+    grid-column: 1; grid-row: 3; position: relative;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  }
+  .product-desk-photo { aspect-ratio: 4 / 5; background: #f4f4f4 center / cover no-repeat; }
+  .product-desk-photo[hidden] { display: none; }
+  /* One photo: full width of the column. */
+  #page-product-detail .product-desk-gallery.is-single { grid-template-columns: minmax(0, 1fr); max-width: 720px; }
+  #page-product-detail .product-desk-gallery.is-single .product-desk-photo { aspect-ratio: 4 / 5; max-height: calc(100vh - 140px); }
+  .product-desk-badges { position: absolute; top: 16px; left: 16px; bottom: auto !important; }
+  #page-product-detail .product-info {
+    grid-column: 2; grid-row: 3; position: sticky; top: 92px; padding: 0 !important;
+    max-height: calc(100vh - 110px); overflow-y: auto; scrollbar-width: none;
+  }
+  #page-product-detail .product-info::-webkit-scrollbar { display: none; }
+  #page-product-detail .product-rails { grid-row: 4; margin-top: 72px !important; }
+  #page-product-detail .product-rails > * { max-width: none !important; margin: 0 !important; }
+  #page-product-detail .swipe-section-title { padding: 0 0 16px !important; font-size: 22px; }
+  #page-product-detail .product-rail { padding: 0 !important; gap: 16px !important; scrollbar-width: none; }
+  #page-product-detail .product-rail::-webkit-scrollbar { display: none; }
+  #page-product-detail .product-rail > .product-card { flex: 0 0 calc((100% - 64px) / 5) !important; width: auto !important; max-width: none !important; }
+  #page-product-detail .rail-progress { margin-left: 0 !important; margin-right: 0 !important; }
+  #page-product-detail > footer { grid-row: 5; margin-left: calc(-1 * max(var(--desk-gutter), calc((100vw - var(--desk-max)) / 2 + var(--desk-gutter)))) !important; margin-right: calc(-1 * max(var(--desk-gutter), calc((100vw - var(--desk-max)) / 2 + var(--desk-gutter)))) !important; }
+
+  #page-product-detail .product-page-price { font-size: 18px; }
+  #page-product-detail .product-title-main { font-size: 24px !important; line-height: 1.25; margin: 6px 0 4px; }
+
+  /* Add to bag in the details column, with the heart beside it. */
+  #product-desk-add-slot { margin: 20px 0 8px; }
+  #product-desk-add-slot:empty { display: none; }
+  #sticky-add-bar.in-desk-slot {
+    position: static !important; transform: none !important; inset: auto !important; width: 100% !important;
+    padding: 0 !important; flex-direction: row-reverse !important; align-items: stretch; gap: 8px; z-index: auto; box-shadow: none !important; background: transparent;
+  }
+  #sticky-add-bar.in-desk-slot::before, #sticky-add-bar.in-desk-slot::after { display: none !important; }
+  #sticky-add-bar.in-desk-slot .sticky-add-btn { flex: 1 1 auto !important; height: 52px !important; font-size: 14px !important; }
+  #sticky-add-bar.in-desk-slot .sticky-top-row { display: flex !important; margin: 0 !important; padding: 0 !important; }
+  #sticky-add-bar.in-desk-slot .sticky-wish-btn {
+    position: static !important; width: 52px !important; height: 52px !important; border: 1px solid #ddd !important;
+    border-radius: 0 !important; background: #fff !important; color: #111 !important; display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+
   /* ---------- Footer: in columns, everything open ---------- */
   footer {
     max-width: none !important; margin: 48px 0 0 !important;

@@ -922,14 +922,16 @@ function expandProductVariants(products) {
 // filtered/sorted list, so every call resets back to page 1 — a
 // fresh filter/sort/grid-toggle is meant to reset paging, not keep
 // whatever page a previous list left off on.
-const PRODUCTS_PER_PAGE = 6;
+// Six on phones; 24 on laptops, where the grid is four or six across.
+const PRODUCTS_PER_PAGE_PHONE = 6;
+function productsPerPage() { return window.matchMedia && window.matchMedia('(min-width: 1024px)').matches ? 24 : PRODUCTS_PER_PAGE_PHONE; }
 const _gridCurrentPage = {};
 
 // Flat #f4f4f4 box, no shimmer (nothing is ever going to load into it),
 // literal "Brand"/"Product name"/"00" text — shown instead of a real
 // card wherever a grid has no products at all, so an empty catalog
 // never looks broken or blank. Same count (6) as a full page of
-// PRODUCTS_PER_PAGE above. Clickable through to a placeholder product
+// productsPerPage() above. Clickable through to a placeholder product
 // page (previewPlaceholderProduct() below) so the product page itself
 // can be designed before any real product exists.
 function placeholderProductCard() {
@@ -1040,18 +1042,18 @@ function renderPaginatedGrid(gridEl, expanded, cols) {
   if (!gridEl) return;
   const key = gridEl.id;
   const total = expanded.length;
-  const totalPages = Math.max(1, Math.ceil(total / PRODUCTS_PER_PAGE));
+  const totalPages = Math.max(1, Math.ceil(total / productsPerPage()));
 
   function renderPage(pageNum) {
     pageNum = Math.max(1, Math.min(pageNum, totalPages));
     _gridCurrentPage[key] = pageNum;
 
-    const start = (pageNum - 1) * PRODUCTS_PER_PAGE;
-    const end = Math.min(start + PRODUCTS_PER_PAGE, total);
+    const start = (pageNum - 1) * productsPerPage();
+    const end = Math.min(start + productsPerPage(), total);
     const pageItems = expanded.slice(start, end);
 
     if (total === 0) {
-      gridEl.innerHTML = placeholderProductCards(PRODUCTS_PER_PAGE);
+      gridEl.innerHTML = placeholderProductCards(productsPerPage());
     } else {
       gridEl.innerHTML = pageItems.map(({product, variantIndex}, i) => productCard(product, cols===3, true, variantIndex, pageNum === 1 && i < 4 && (i === 0 ? 'high' : true), true)).join("");
       applyEditorialGrid(gridEl, cols);
@@ -1060,7 +1062,7 @@ function renderPaginatedGrid(gridEl, expanded, cols) {
     const existingFooter = gridEl.parentNode && gridEl.parentNode.querySelector('.grid-pagination[data-for="' + key + '"]');
     if (existingFooter) existingFooter.remove();
 
-    if (total <= PRODUCTS_PER_PAGE) return; // nothing to page through
+    if (total <= productsPerPage()) return; // nothing to page through
 
     const footer = document.createElement('div');
     footer.className = 'grid-pagination';
