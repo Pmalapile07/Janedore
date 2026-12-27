@@ -740,7 +740,7 @@ async function renderProductPage(product) {
     ${breadcrumbHtml}
     <div class="product-slider" id="product-slider">
       <div class="product-main-image" id="product-main-image" style="background-image:url('${images[imageStart]}');">
-        <button class="product-card-heart product-page-heart${isWished ? ' wished' : ''}" type="button" data-wish-id="${escapeHTML(product.id)}" aria-pressed="${isWished}" aria-label="${isWished ? 'Remove from wishlist' : 'Add to wishlist'}" onclick="event.stopPropagation();toggleWish('${escapeJSString(product.id)}',this)"><i class="${isWished ? 'ph ph-plus' : 'ph-thin ph-heart-straight'} card-heart-icon" aria-hidden="true"></i></button>
+        <button class="product-card-heart product-page-heart${isWished ? ' wished' : ''}" type="button" data-wish-id="${escapeHTML(product.id)}" aria-pressed="${isWished}" aria-label="${isWished ? 'Remove from wishlist' : 'Add to wishlist'}" onclick="event.stopPropagation();toggleWish('${escapeJSString(product.id)}',this)"><i class="${isWished ? 'ph ph-plus' : 'ph ph-heart-straight'} card-heart-icon" aria-hidden="true"></i></button>
         ${productBadges.length?`<div class="product-badge-detail-stack">${productBadges.map(b=>`<span class="product-badge-detail ${badgeClass(b)}">${escapeHTML(b)}</span>`).join('')}</div>`:''}
       </div>
       ${imageBarsHtml}

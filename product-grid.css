@@ -1037,7 +1037,7 @@ body .site-collection-layout {
 
 /* ============================================
    PRODUCT CARDS: SAME AS THE APP (app-preview/styles.css .app-new-in-*)
-   A thin wishlist heart in the photo's top-right corner, badges at the
+   A wishlist heart in the photo's top-right corner, badges at the
    photo's bottom left, and on phones the home page rows slide like the
    app's: two cards in view, 16px in from the edge, a slim scroll bar.
    ============================================ */
@@ -1056,7 +1056,7 @@ body .site-collection-layout {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 22px; /* regular weight, like the header icons */
   line-height: 1;
   cursor: pointer;
 }

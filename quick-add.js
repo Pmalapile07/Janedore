@@ -49,7 +49,7 @@ function quickAddProductAlreadyWaitlisted(productId) {
 // a plus once it's saved (wishlist.js toggleWish flips it).
 function cardActionButtonHtml(p) {
   const wished = (S.wishlist || []).some(w => w.id === p.id);
-  return `<button type="button" class="product-card-heart${wished ? ' wished' : ''}" data-wish-id="${escapeHTML(p.id)}" aria-pressed="${wished}" aria-label="${wished ? 'Remove from wishlist' : 'Add to wishlist'}" onclick="event.stopPropagation();toggleWish('${escapeJSString(p.id)}',this)"><i class="${wished ? 'ph ph-plus' : 'ph-thin ph-heart-straight'} card-heart-icon" aria-hidden="true"></i></button>`;
+  return `<button type="button" class="product-card-heart${wished ? ' wished' : ''}" data-wish-id="${escapeHTML(p.id)}" aria-pressed="${wished}" aria-label="${wished ? 'Remove from wishlist' : 'Add to wishlist'}" onclick="event.stopPropagation();toggleWish('${escapeJSString(p.id)}',this)"><i class="${wished ? 'ph ph-plus' : 'ph ph-heart-straight'} card-heart-icon" aria-hidden="true"></i></button>`;
 }
 
 // Material Symbols icons (the wishlist heart, heart_plus) stay hidden
