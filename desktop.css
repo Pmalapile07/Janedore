@@ -1,0 +1,166 @@
+/* =====================================================================
+   LAPTOP AND DESKTOP (1024px and wider)
+   The phone layout is the app's; this file turns it into a proper
+   desktop store on bigger screens: one-row header with the departments,
+   wider gutters, four-across grids, a two-column product page and bag,
+   and a footer in columns. Everything sits inside the media query below,
+   so phones and tablets are untouched.
+   ===================================================================== */
+@media (min-width: 1024px) {
+
+  :root { --desk-gutter: 40px; --desk-max: 1440px; }
+
+  /* ---------- Header: logo · departments · search and icons ----------
+     The row and the search bar below it become one line: the row lets
+     its pieces sit straight in the header (display: contents) so the
+     search bar can go between the departments and the icons. */
+  #main-nav {
+    position: sticky; top: 0; display: flex !important; flex-direction: row !important;
+    align-items: center; justify-content: flex-start; height: 68px; box-sizing: border-box;
+    padding: 0 max(var(--desk-gutter), calc((100vw - var(--desk-max)) / 2 + var(--desk-gutter)));
+  }
+  #main-nav .nav-top-row { display: contents; }
+  #main-nav .nav-left { order: 1; flex: 0 1 auto; min-width: 0; }
+  #main-nav .search-bar-row { order: 2; margin-left: auto; padding: 0; width: clamp(180px, 20vw, 300px); flex: 0 1 auto; }
+  #main-nav .nav-right { order: 3; margin-left: 20px; }
+  #main-nav .checkout-steps { order: 4; }
+  #main-nav .nav-logo { margin: 0 40px 0 0; }
+  #main-nav .nav-logo-text { font-size: 24px; letter-spacing: 0.04em; }
+  .desktop-nav-links { gap: 26px; }
+  #main-nav .desktop-nav-link {
+    font: 500 13px/1 'Inter', sans-serif; letter-spacing: 0.01em; cursor: pointer;
+    padding: 26px 0; position: relative; white-space: nowrap;
+  }
+  #main-nav .desktop-nav-link::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 18px; height: 1px;
+    background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .2s ease;
+  }
+  #main-nav .desktop-nav-link:hover::after { transform: scaleX(1); }
+  #main-nav .desktop-nav-link.desktop-nav-sale { color: #FF7A90; }
+
+  /* Brands: a list of every brand on hover. */
+  .desktop-dropdown-wrap { position: relative; }
+  .desktop-dropdown-menu {
+    position: absolute; top: 100%; left: -20px; min-width: 220px; max-height: 60vh; overflow-y: auto;
+    padding: 12px 0; background: #fff; box-shadow: 0 12px 32px rgba(0,0,0,.12);
+    opacity: 0; visibility: hidden; transform: translateY(6px);
+    transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s; z-index: 50;
+  }
+  .desktop-dropdown-wrap:hover .desktop-dropdown-menu { opacity: 1; visibility: visible; transform: none; transition: opacity .18s ease, transform .18s ease; }
+  .desktop-dropdown-item { display: block; padding: 9px 20px; color: #111; font: 400 13px/1.3 'Inter', sans-serif; cursor: pointer; text-transform: none; }
+  .desktop-dropdown-item:hover { background: #f4f4f4; }
+
+  /* Account, wishlist and bag as icons with their counts, as on phones. */
+  .desktop-utility-links { display: none !important; }
+  #main-nav .nav-right { gap: 8px; }
+  #main-nav .nav-right .nav-icon-btn { display: flex; font-size: 22px; padding: 6px; }
+
+  #main-nav .search-bar-trigger { min-height: 42px; max-width: none; padding: 8px 16px; }
+  /* Between 1024 and 1200 the departments need the room. */
+  @media (max-width: 1199px) {
+    .desktop-nav-links { gap: 16px; }
+    #main-nav .nav-logo { margin-right: 24px; }
+    #main-nav .nav-logo-text { font-size: 20px; }
+    #main-nav .search-bar-row { width: 160px; }
+  }
+
+  /* ---------- Home page ---------- */
+  /* Delivery note: a slim line under the header, not a card. */
+  .home-delivery-banner {
+    margin: 0 !important; border-radius: 0 !important; justify-content: center;
+    padding: 11px var(--desk-gutter) !important; gap: 12px;
+  }
+  .home-delivery-banner .home-delivery-text { display: flex; align-items: baseline; gap: 10px; flex: 0 1 auto; }
+  .home-delivery-banner .home-delivery-title { font-size: 13px; }
+  .home-delivery-banner .home-delivery-sub { font-size: 12px; }
+  .home-delivery-banner .home-delivery-arrow { margin-left: 0; }
+
+  /* Hero: a screen's worth, not a phone's. */
+  #hero { height: clamp(540px, calc(100vh - 110px), 860px); min-height: 0; padding: 0; }
+  #hero .hero-content-wrap { padding: 0 0 64px max(var(--desk-gutter), calc((100vw - var(--desk-max)) / 2 + var(--desk-gutter))) !important; gap: 24px; }
+  #hero .hero-heading { font-size: 52px; line-height: 1.04; max-width: 620px; letter-spacing: -0.01em; }
+  #hero .hero-shop-btn { padding: 14px 32px; font-size: 13px; }
+
+  /* Every section on the same centred width, with the same gutters. */
+  #home-all-products, #home-categories, #home-shop-clothing, #home-shop-accessories, #home-shop-brand {
+    max-width: var(--desk-max) !important; margin-left: auto !important; margin-right: auto !important;
+    padding-left: var(--desk-gutter) !important; padding-right: var(--desk-gutter) !important; box-sizing: border-box;
+  }
+  #page-home .home-categories-header { padding: 64px 0 22px !important; align-items: flex-end; }
+  #page-home .home-categories-title { font-size: 26px; letter-spacing: -0.01em; }
+  #page-home .home-section-btn-row { padding: 24px 0 0 !important; }
+
+  /* Product rows: four across from the left edge, the rest a scroll away. */
+  #arrivals-grid, #clothing-grid, #accessories-grid {
+    justify-content: flex-start !important; gap: 16px !important; padding: 0 !important; max-width: none !important;
+    scroll-padding-left: 0; scrollbar-width: none;
+  }
+  #arrivals-grid::-webkit-scrollbar, #clothing-grid::-webkit-scrollbar, #accessories-grid::-webkit-scrollbar { display: none; }
+  #arrivals-grid > .product-card, #clothing-grid > .product-card, #accessories-grid > .product-card {
+    flex: 0 0 calc((100% - 48px) / 4) !important; width: auto !important; max-width: none !important;
+  }
+  #arrivals-grid::after, #clothing-grid::after, #accessories-grid::after { display: none !important; }
+  #page-home .rail-progress { margin-left: 0; margin-right: 0; }
+
+  /* Shop by category and Shop by brand: four across. */
+  #home-categories-grid, #brand-grid {
+    grid-template-columns: repeat(4, 1fr) !important; gap: 16px !important; padding: 0 !important;
+  }
+  #home-categories-grid .home-category-img, #brand-grid .shop-brand-img { aspect-ratio: 3 / 4; }
+  .home-category-label { font-size: 13px; letter-spacing: 0.08em; }
+
+  /* Editorial banner: wide, not square. */
+  #home-editorial-banner { padding: 64px 0 0 !important; }
+  #home-editorial-banner .home-editorial-img { aspect-ratio: auto; height: clamp(480px, 72vh, 780px); }
+  #home-editorial-banner .editorial-banner-content { padding-left: max(var(--desk-gutter), calc((100vw - var(--desk-max)) / 2 + var(--desk-gutter))) !important; padding-bottom: 56px !important; }
+  #home-editorial-banner .editorial-banner-heading { font-size: 40px; }
+
+  /* Hero photo edge to edge. */
+  #hero #hero-bg, #hero .hero-bg-placeholder { inset: 0 !important; }
+  .home-delivery-banner { width: 100% !important; max-width: none !important; box-sizing: border-box; }
+
+  /* "View all" sits on the section title's line, at the right. */
+  #home-all-products, #home-shop-clothing, #home-shop-accessories, #home-categories, #home-shop-brand {
+    display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: end;
+  }
+  #home-all-products > *, #home-shop-clothing > *, #home-shop-accessories > *, #home-categories > *, #home-shop-brand > * { grid-column: 1 / -1; min-width: 0; justify-self: stretch; margin-left: 0 !important; margin-right: 0 !important; width: auto !important; max-width: none !important; }
+  #page-home .home-categories-header { grid-column: 1 !important; grid-row: 1; }
+  #page-home .home-section-btn-row { grid-column: 2 !important; grid-row: 1; padding: 0 0 22px !important; }
+
+  /* ---------- Footer: in columns, everything open ---------- */
+  footer {
+    max-width: none !important; margin: 48px 0 0 !important;
+    padding: 64px max(var(--desk-gutter), calc((100vw - var(--desk-max)) / 2 + var(--desk-gutter))) 32px !important;
+    display: grid !important; column-gap: 48px; row-gap: 0;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr;
+    grid-template-areas:
+      "brand help company delivery legal"
+      "social help company delivery legal"
+      "apps help company delivery legal"
+      "bottom bottom bottom bottom bottom";
+    grid-template-rows: auto auto 1fr auto;
+  }
+  footer:empty { display: none !important; }
+  footer .footer-menu-divider, footer .footer-brand-divider { display: none !important; }
+  footer .footer-top { display: contents !important; }
+  footer .footer-brand-mark { grid-area: brand; margin: 0 0 20px !important; padding: 0 !important; justify-content: flex-start !important; }
+  footer .footer-socials { grid-area: social; justify-content: flex-start !important; margin: 0 !important; padding: 0 !important; }
+  footer .footer-apps { grid-area: apps; margin-top: 24px !important; }
+  footer .footer-quick-links { grid-area: help; display: flex !important; flex-direction: column; gap: 0 !important; padding: 0 !important; margin: 0 !important; }
+  footer .footer-quick-links::before, footer .footer-collapse-header {
+    font: 600 12px/1 'Inter', sans-serif !important; letter-spacing: 0.08em; text-transform: uppercase !important;
+    color: #fff; padding: 0 0 18px !important; cursor: default; pointer-events: none;
+  }
+  footer .footer-quick-links::before { content: 'Help'; display: block; }
+  footer .footer-quick-links a { padding: 7px 0 !important; font-size: 13px !important; color: #bdbdbd !important; }
+  footer .footer-quick-links a i { display: none; }
+  footer .footer-collapse:nth-child(1) { grid-area: company; }
+  footer .footer-collapse:nth-child(2) { grid-area: delivery; }
+  footer .footer-collapse:nth-child(3) { grid-area: legal; }
+  footer .footer-collapse-header svg { display: none; }
+  footer .footer-collapse-body { max-height: none !important; overflow: visible !important; padding: 0 !important; }
+  footer .footer-links li a { display: block; padding: 7px 0 !important; font-size: 13px !important; color: #bdbdbd !important; cursor: pointer; }
+  footer .footer-quick-links a:hover, footer .footer-links li a:hover { color: #fff !important; }
+  footer .footer-bottom { grid-area: bottom; margin-top: 56px !important; padding-top: 24px !important; border-top: 1px solid #2a2a2a; }
+
+}

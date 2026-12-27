@@ -246,6 +246,9 @@
        class entirely) for why this is always loaded, unconditionally,
        rather than only on an admin-specific page. -->
   <link rel="stylesheet" href="preview-bridge.css">
+  <!-- Laptop and desktop layout (1024px and wider) for every page; phones
+       never read it. -->
+  <link rel="stylesheet" href="desktop.css">
 
   <style>
     /* "Our brands" — a continuously auto-scrolling logo+name strip,
@@ -355,7 +358,13 @@
       <button class="nav-icon-btn" onclick="openMenu()"><i class="ph ph-list"></i></button>
       <div class="nav-logo" onclick="if (S.currentPage === 'home') { try { sessionStorage.setItem('janedore_force_top_on_reload', '1'); } catch (e) {} if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; window.scrollTo(0, 0); window.location.reload(); } else { navigateTo('home'); }" role="link" tabindex="0" aria-label="JANEDORE home"><span class="nav-logo-text">JANEDORE</span></div>
       <div class="desktop-nav-links">
-        <a class="desktop-nav-link" onclick="navigateTo('products')">Shop</a>
+        <a class="desktop-nav-link" onclick="navigateToNewIn()">New in</a>
+        <a class="desktop-nav-link" onclick="navigateToCategory('clothing')">Clothing</a>
+        <a class="desktop-nav-link" onclick="navigateToCategory('accessories')">Accessories</a>
+        <a class="desktop-nav-link" onclick="navigateToCategory('homeware')">Homeware</a>
+        <a class="desktop-nav-link" onclick="navigateToCategory('beauty')">Beauty</a>
+        <a class="desktop-nav-link" onclick="navigateToCategory('kids')">Kids</a>
+        <a class="desktop-nav-link desktop-nav-sale" onclick="navigateToSale()">Sale</a>
       </div>
     </div>
     <div class="nav-right">

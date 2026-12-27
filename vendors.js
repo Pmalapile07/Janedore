@@ -11,7 +11,7 @@ function renderVendorsDesktop(vendors) {
   const span = document.createElement('span'); span.className = 'desktop-nav-link'; span.style.cssText = 'display:flex;align-items:center;gap:4px;'; span.innerHTML = 'Brands <i class="ph-light ph-caret-down" style="font-size:10px;"></i>';
   const menu = document.createElement('div'); menu.className = 'desktop-dropdown-menu';
   vendors.forEach(vendor => { const name = vendor.name || vendor.brandName || 'Unknown brand'; const a = document.createElement('a'); a.className = 'desktop-dropdown-item'; a.textContent = name; a.onclick = function(e) { e.preventDefault(); navigateToBrandProducts(name); }; menu.appendChild(a); });
-  wrap.appendChild(span); wrap.appendChild(menu); navLinksContainer.appendChild(wrap);
+  span.onclick = function() { navigateTo('brands'); }; wrap.appendChild(span); wrap.appendChild(menu); navLinksContainer.insertBefore(wrap, navLinksContainer.querySelector('.desktop-nav-sale'));
 }
 function renderVendorsMobile(vendors) {
   const brandsBody = document.querySelector('#brands-collapse .brands-collapse-body'); if (!brandsBody) return;
