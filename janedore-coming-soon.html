@@ -1877,6 +1877,10 @@
     transform:none !important; width:calc(428px * var(--phone-scale)) !important; height:calc(868px * var(--phone-scale)) !important;
   }
   .cs-hero .cs-phone-mockup .device { transform:scale(var(--phone-scale)) !important; transform-origin:top left !important; }
+  /* Phones: the phone on the left, the headline on the right. */
+  @media (max-width:767px) {
+    .cs-hero { flex-direction:row-reverse !important; }
+  }
   @media (min-width:768px) {
     .cs-hero { padding:56px clamp(40px, 6vw, 96px) !important; gap:48px !important; }
     .cs-hero .cs-phone-mockup { --phone-scale:.62; }
