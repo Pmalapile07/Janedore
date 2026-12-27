@@ -1059,7 +1059,7 @@ function renderCartPage() {
     const useRecent = recent.length >= 2;
     const picks = (useRecent ? recent : newestActiveProducts()).slice(0, 8);
     DOM.cartPageContent.innerHTML = `<div class="cart-empty">
-      <i class="ph ph-tote-simple cart-empty-icon" aria-hidden="true"></i>
+      <i class="ph ph-bag-simple cart-empty-icon" aria-hidden="true"></i>
       <div class="cart-empty-title">Your bag is empty</div>
       <button class="cart-empty-btn" onclick="navigateTo('products')">Continue shopping</button>
     </div>${cartSliderHtml(useRecent ? 'Recently viewed' : 'New arrivals', picks)}`;
