@@ -1823,3 +1823,27 @@
   .cs-phone-welcome-reveal,
   .cs-hero .cs-phone-welcome-reveal { stroke:#fff !important; }
 </style>
+
+<style id="janedore-phone-photo-screen">
+  /* The app's sign-in screen on a photo: the red mark stays put, and the
+     status bar, buttons and sign-in line turn white over it. */
+  .cs-hero .cs-phone-mockup .device-screen,
+  .cs-hero .cs-phone-screen-content {
+    background:#1a1a1a url('coming-soon-fashion.jpg') center 30% / cover no-repeat !important;
+    color:#fff !important;
+  }
+  /* A soft dark fade at the bottom keeps the white buttons readable. */
+  .cs-hero .cs-phone-screen-content::before {
+    content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:linear-gradient(to bottom, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 48%, rgba(0,0,0,.55) 100%);
+  }
+  .cs-hero .cs-phone-status { color:#fff !important; }
+  .cs-hero .cs-phone-monogram { z-index:2 !important; }
+  .cs-hero .cs-phone-auth { z-index:3 !important; }
+  .cs-hero .cs-phone-auth-button {
+    background:transparent !important; border:1.5px solid #fff !important; color:#fff !important;
+  }
+  .cs-hero .cs-phone-apple { color:#fff !important; }
+  .cs-hero .cs-phone-auth-signin { color:rgba(255,255,255,.8) !important; }
+  .cs-hero .cs-phone-auth-signin span { color:#fff !important; }
+</style>
