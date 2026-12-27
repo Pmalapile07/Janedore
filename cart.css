@@ -455,3 +455,7 @@ body:has(#page-checkout.active) .checkout-steps { display: flex; }
 .cart-tick i { font-size: 12px; line-height: 1; }
 .cart-item-actions .cart-tick { margin: 8px 6px 0 6px; }
 .cart-item.is-unselected .cart-item-img { opacity: .55; }
+
+/* Wrappers that make the items and the summary two columns on laptops
+   (desktop.css); on phones they step aside and the cards stack as before. */
+.cart-main-col, .cart-summary-col { display: contents; }

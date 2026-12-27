@@ -1089,7 +1089,7 @@ function renderCartPage() {
     : eligible.length
       ? (mixed ? `Your ${names(eligible)} items qualify for <strong>free delivery</strong>.` : 'Your order qualifies for <strong>free delivery</strong>.')
       : '';
-  let html = `${bannerText ? `<div class="cart-delivery-banner"><i class="ph ph-truck" aria-hidden="true"></i><span>${bannerText}</span></div>` : ''}<div class="cart-cards">`;
+  let html = `${bannerText ? `<div class="cart-delivery-banner"><i class="ph ph-truck" aria-hidden="true"></i><span>${bannerText}</span></div>` : ''}<div class="cart-cards"><div class="cart-main-col">`;
   html += `<div class="cart-selection-count">${selection.selectedBrands.size} ${selection.selectedBrands.size === 1 ? 'brand' : 'brands'} selected</div>`;
   if (_cartSelectionNote) html += `<p class="cart-selection-note" role="status">${escapeHTML(_cartSelectionNote)}</p>`;
 
@@ -1145,6 +1145,9 @@ function renderCartPage() {
     if (pouch) html += `<div class="cart-card cart-addon-item"><div class="cart-addon-img" style="background-image:url('${getProductThumbnail(pouch)}');"></div><div class="cart-addon-info"><div class="cart-addon-title">ADD-ON</div><div class="cart-addon-name">${sanitizeHTML(pouch.name)}</div><div class="cart-addon-price">${formatPrice(pouch.price)}</div></div><button class="cart-addon-btn" onclick="addPouchToCart();">Add</button></div>`;
   }
 
+  // Items above, code and totals below on phones; side by side on
+  // laptops (desktop.css), where these two wrappers become columns.
+  html += `</div><div class="cart-summary-col">`;
   html += `<div class="cart-card cart-code">
     <div class="cart-code-heading">
       <span class="cart-card-title">Apply a code</span>
@@ -1165,7 +1168,7 @@ function renderCartPage() {
     ${appliedDiscount ? `<div class="cart-totals-row discount"><span>Discount (${sanitizeHTML(appliedDiscount.code)}) <button class="cart-page-remove-discount" onclick="removePromoCode()" aria-label="Remove discount">×</button></span><span>-${formatPrice(discountAmount)}</span></div>` : ''}
     <div class="cart-totals-row"><span>Delivery fee${shipping.packages > 1 ? ` (${shipping.packages} packages)` : ''}</span><span>${'Calculated at checkout'}</span></div>
     <button class="cart-checkout-btn"${hasSoldOut || nothingChosen ? ' disabled' : ''} onclick="handleCheckoutClick()">Proceed to checkout</button>
-  </div></div>`;
+  </div></div></div>`;
   const inspired = cartInspiredProducts();
   html += cartSliderHtml('Inspired by your bag', inspired);
   DOM.cartPageContent.innerHTML = html;

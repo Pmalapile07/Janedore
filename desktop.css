@@ -6,6 +6,9 @@
    and a footer in columns. Everything sits inside the media query below,
    so phones and tablets are untouched.
    ===================================================================== */
+/* The product page's photo grid is for laptops only. */
+.product-desk-gallery { display: none; }
+
 @media (min-width: 1024px) {
 
   :root { --desk-gutter: 40px; --desk-max: 1440px; }
@@ -20,8 +23,15 @@
     padding: 0 max(var(--desk-gutter), calc((100vw - var(--desk-max)) / 2 + var(--desk-gutter)));
   }
   #main-nav .nav-top-row { display: contents; }
-  #main-nav .nav-left { order: 1; flex: 0 1 auto; min-width: 0; }
-  #main-nav .search-bar-row { order: 2; margin-left: auto; padding: 0; width: clamp(180px, 20vw, 300px); flex: 0 1 auto; }
+  #main-nav .nav-left { order: 1; flex: 1 1 auto; min-width: 0; }
+  #main-nav .search-bar-row { order: 2; padding: 0; width: clamp(180px, 20vw, 300px); flex: 0 0 auto; }
+  /* Search open: its field takes the search bar's place in the row. */
+  body.search-open #main-nav .search-bar-row { display: none !important; }
+  #main-nav .search-overlay-header {
+    order: 2; flex: 0 0 auto; width: clamp(260px, 26vw, 380px); padding: 0 !important; margin: 0 !important;
+    background: transparent !important; position: static !important; border: 0 !important;
+  }
+  body.search-open #search-overlay .search-body { max-width: var(--desk-max); margin: 0 auto; padding: 24px var(--desk-gutter) 64px !important; box-sizing: border-box; }
   #main-nav .nav-right { order: 3; margin-left: 20px; }
   #main-nav .checkout-steps { order: 4; }
   #main-nav .nav-logo { margin: 0 40px 0 0; }
@@ -91,15 +101,15 @@
   #page-home .home-section-btn-row { padding: 24px 0 0 !important; }
 
   /* Product rows: four across from the left edge, the rest a scroll away. */
-  #arrivals-grid, #clothing-grid, #accessories-grid {
+  #arrivals-grid, #clothing-grid, #accessories-grid, #cart-slider-grid {
     justify-content: flex-start !important; gap: 16px !important; padding: 0 !important; max-width: none !important;
     scroll-padding-left: 0; scrollbar-width: none;
   }
   #arrivals-grid::-webkit-scrollbar, #clothing-grid::-webkit-scrollbar, #accessories-grid::-webkit-scrollbar { display: none; }
-  #arrivals-grid > .product-card, #clothing-grid > .product-card, #accessories-grid > .product-card {
+  #arrivals-grid > .product-card, #clothing-grid > .product-card, #accessories-grid > .product-card, #cart-slider-grid > .product-card {
     flex: 0 0 calc((100% - 48px) / 4) !important; width: auto !important; max-width: none !important;
   }
-  #arrivals-grid::after, #clothing-grid::after, #accessories-grid::after { display: none !important; }
+  #arrivals-grid::after, #clothing-grid::after, #accessories-grid::after, #cart-slider-grid::after { display: none !important; }
   #page-home .rail-progress { margin-left: 0; margin-right: 0; }
 
   /* Shop by category and Shop by brand: four across. */
@@ -205,6 +215,27 @@
     position: static !important; width: 52px !important; height: 52px !important; border: 1px solid #ddd !important;
     border-radius: 0 !important; background: #fff !important; color: #111 !important; display: flex; align-items: center; justify-content: center; font-size: 22px;
   }
+
+  /* ---------- Bag: items left, summary right ---------- */
+  #page-cart .cart-cards {
+    display: grid !important; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 48px; align-items: start;
+    max-width: 1200px !important; padding: 40px var(--desk-gutter) 24px !important; box-sizing: border-box;
+  }
+  #page-cart .cart-main-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  #page-cart .cart-summary-col { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 92px; }
+  #page-cart .cart-main-col::before {
+    content: 'Your bag'; display: block; font: 600 30px/1.2 'Inter', sans-serif; letter-spacing: -0.01em; color: #111; margin-bottom: 4px;
+  }
+  #page-cart .cart-delivery-banner { max-width: 1120px !important; margin: 24px auto 0 !important; }
+  #page-cart .cart-item-img { width: 120px !important; min-width: 120px; }
+  /* Product rows on every other page (bag suggestions, wishlist, brand
+     pages): five across from the left. */
+  .page .product-rail { justify-content: flex-start !important; gap: 16px !important; padding-left: 0 !important; padding-right: 0 !important; scrollbar-width: none; }
+  .page .product-rail::-webkit-scrollbar { display: none; }
+  .page .product-rail > .product-card { flex: 0 0 calc((100% - 64px) / 5) !important; width: auto !important; max-width: none !important; }
+  .page .product-rail::after { display: none !important; }
+  #page-cart .cart-suggestions { max-width: var(--desk-max); margin: 32px auto 0; padding: 0 var(--desk-gutter); box-sizing: border-box; }
+  #page-cart .cart-suggestions-title { padding: 0 0 20px !important; font-size: 22px; }
 
   /* ---------- Footer: in columns, everything open ---------- */
   footer {
