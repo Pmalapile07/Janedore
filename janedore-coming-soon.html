@@ -1249,7 +1249,9 @@
   // The phone follows the scroll target continuously; a short frame-rate-
   // independent ease removes the mechanical edge without making it lag behind.
   // Only the phone's transform is updated, keeping the movement GPU-composited.
-  var heroPhone = document.querySelector('.cs-hero .cs-hero-phone');
+  // The phone now stands still beside the headline (janedore-hero-side-by-side),
+  // so the scroll-linked slide is switched off.
+  var heroPhone = null;
   var phoneMedia = window.matchMedia('(min-width:768px)');
   var phoneTarget = 0, phoneCurrent = 0, phoneRunning = false, phoneLastTime = 0;
   var PHONE_SCROLL_RANGE = 180;
@@ -1846,4 +1848,37 @@
   .cs-hero .cs-phone-apple { color:#fff !important; }
   .cs-hero .cs-phone-auth-signin { color:rgba(255,255,255,.8) !important; }
   .cs-hero .cs-phone-auth-signin span { color:#fff !important; }
+</style>
+
+<style id="janedore-hero-side-by-side">
+  /* Headline on the left, the whole phone on the right; nothing moves. */
+  .cs-hero {
+    display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:space-between !important;
+    gap:16px !important; min-height:0 !important; padding:40px 20px !important;
+  }
+  .cs-hero::before, .cs-hero::after { display:none !important; }
+  .cs-hero .cs-hero-content {
+    flex:1 1 auto !important; min-width:0; transform:none !important; align-self:center !important;
+    display:block !important; z-index:1 !important; max-width:none !important; margin:0 !important; padding:0 !important;
+  }
+  .cs-hero .cs-hero-content h1 {
+    text-align:left !important; margin:0 !important; max-width:none !important;
+    font-size:clamp(18px, 5vw, 64px) !important; line-height:1.1 !important; white-space:nowrap !important;
+  }
+  .cs-hero .cs-hero-phone {
+    position:relative !important; left:auto !important; bottom:auto !important; top:auto !important;
+    transform:none !important; flex:0 0 auto !important;
+    width:auto !important; height:auto !important; max-height:none !important;
+    overflow:visible !important; clip-path:none !important; display:block !important;
+  }
+  /* The device is drawn at 428 x 868 and scaled down to fit. */
+  .cs-hero .cs-phone-mockup {
+    --phone-scale:.33;
+    transform:none !important; width:calc(428px * var(--phone-scale)) !important; height:calc(868px * var(--phone-scale)) !important;
+  }
+  .cs-hero .cs-phone-mockup .device { transform:scale(var(--phone-scale)) !important; transform-origin:top left !important; }
+  @media (min-width:768px) {
+    .cs-hero { padding:56px clamp(40px, 6vw, 96px) !important; gap:48px !important; }
+    .cs-hero .cs-phone-mockup { --phone-scale:.62; }
+  }
 </style>
