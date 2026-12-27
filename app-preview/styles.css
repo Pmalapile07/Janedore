@@ -2614,8 +2614,8 @@ body.app-cart-open.app-cart-nav-hidden .app-cart-sticky-checkout{
 
 /* Bag and favourites counts, the same as the website's header
    (navigation.css .nav-icon-btn .badge): a 14px circle with the number
-   in 7px semibold, at the icon's top right. The website's sits white on
-   its black header; on the app's white bars it's the same badge in black. */
+   in 7px semibold, at the icon's top right: white with a black number,
+   with a soft shadow so it shows on the app's see-through bar. */
 .bottom-nav .nav-cart-count,
 .bottom-nav .nav-wishlist-count,
 .app-header-cart-count,
@@ -2631,8 +2631,9 @@ body.app-cart-open.app-cart-nav-hidden .app-cart-sticky-checkout{
   padding:0!important;
   border:0!important;
   border-radius:50%!important;
-  background:#111!important;
-  color:#fff!important;
+  background:#fff!important;
+  color:#111!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.22)!important;
   display:flex!important;
   align-items:center!important;
   justify-content:center!important;
