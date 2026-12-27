@@ -664,7 +664,8 @@ function truncateNameTwoWords(name) {
 
 // Colour and size pickers on each bag item, built like the quantity one,
 // so a customer can switch without going back to the product page.
-// Choices that are sold out are listed but can't be picked.
+// They always show (even with one choice) so customers can see what
+// they have. Choices that are sold out are listed but can't be picked.
 function cartVariantPickersHtml(item, itemSize) {
   const product = getCartProduct(item.productId);
   const key = escapeHTML(escapeJSString(cartLineKey(item)));
@@ -672,16 +673,16 @@ function cartVariantPickersHtml(item, itemSize) {
   const vi = item.variantIndex || 0;
   let html = '';
   const variants = (product && product.variants) || [];
-  if (variants.length > 1) {
+  if (variants.length) {
     const opts = variants.map((v, i) => {
       const inStock = (product.sizes || ['OS']).some(sz => getVariantSizeStock(product, i, sz) > 0);
-      const label = escapeHTML(v.color || ('Option ' + (i + 1)));
+      const label = escapeHTML(v.color && v.color !== 'Default' ? v.color : (item.color && item.color !== 'Default' ? item.color : 'Option ' + (i + 1)));
       return `<option value="${i}"${i === vi ? ' selected' : ''}${!inStock && i !== vi ? ' disabled' : ''}>${label}${inStock ? '' : ' (sold out)'}</option>`;
     }).join('');
     html += `<label class="cart-item-qty cart-item-variant">Colour:<select onchange="changeCartVariant('${key}',Number(this.value),null)" aria-label="Colour">${opts}</select>${arrow}</label>`;
   }
   const sizes = ((product && product.sizes) || []).filter(sz => sz !== 'OS');
-  if (sizes.length > 1) {
+  if (sizes.length) {
     const opts = sizes.map(sz => {
       const inStock = getVariantSizeStock(product, vi, sz) > 0;
       return `<option value="${escapeHTML(sz)}"${sz === item.size ? ' selected' : ''}${!inStock && sz !== item.size ? ' disabled' : ''}>${escapeHTML(sz)}${inStock ? '' : ' (sold out)'}</option>`;
