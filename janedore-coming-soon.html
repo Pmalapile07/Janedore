@@ -1881,8 +1881,46 @@
   @media (max-width:767px) {
     .cs-hero { flex-direction:row-reverse !important; }
   }
+  /* The header has no bar of its own: it sits on the red section and
+     scrolls away with it. */
+  .cs-header {
+    position:absolute !important; top:0 !important; left:0 !important; right:0 !important;
+    background:transparent !important; z-index:30 !important;
+  }
+  .cs-header-pill, .cs-header-pill.is-scrolled {
+    background:transparent !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; box-shadow:none !important;
+  }
+  main { padding-top:64px !important; }
+  /* Phones: the headline is centred under the Join the waitlist button
+     (the script below lines the two up). */
+  @media (max-width:767px) {
+    .cs-hero .cs-hero-content h1 { text-align:center !important; transform:translateX(var(--headline-shift, 0px)); }
+  }
   @media (min-width:768px) {
     .cs-hero { padding:56px clamp(40px, 6vw, 96px) !important; gap:48px !important; }
     .cs-hero .cs-phone-mockup { --phone-scale:.62; }
   }
 </style>
+<script>
+  (function alignHeadlineToWaitlist() {
+    var phone = window.matchMedia('(max-width:767px)');
+    function align() {
+      var h1 = document.querySelector('.cs-hero .cs-hero-content h1');
+      var btn = document.querySelector('.cs-header .cs-btn-accent');
+      if (!h1 || !btn) return;
+      h1.style.setProperty('--headline-shift', '0px');
+      if (!phone.matches) return;
+      // Measure the words themselves, not the column they sit in.
+      var range = document.createRange(); range.selectNodeContents(h1);
+      var b = btn.getBoundingClientRect(), t = range.getBoundingClientRect();
+      var shift = (b.left + b.width / 2) - (t.left + t.width / 2);
+      // Never push the words off the right edge of the screen.
+      shift = Math.min(shift, window.innerWidth - 8 - t.right);
+      h1.style.setProperty('--headline-shift', shift.toFixed(1) + 'px');
+    }
+    window.addEventListener('resize', align);
+    window.addEventListener('load', align);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(align);
+    align();
+  })();
+</script>
