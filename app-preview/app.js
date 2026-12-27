@@ -49,7 +49,8 @@ function appUpdateWishlistIndicator() {
   const count = appWishlistProductIds.size;
   const badge = document.querySelector('.nav-wishlist-count');
   if (badge) {
-    badge.textContent = '';
+    // The count shows as a number, the same as the website's header.
+    badge.textContent = String(count);
     badge.hidden = count < 1;
   }
   const button = navItems.find(item => item.dataset.tab === 'Wishlist');
@@ -2602,12 +2603,9 @@ function appHideAddedToast() {
 function appUpdateCartIndicator() {
   const count = appProductCartItems().reduce((sum, item) => sum + Math.max(0, Number(item.qty) || 0), 0);
   const label = count ? 'Shopping bag, ' + count + (count === 1 ? ' item' : ' items') : 'Shopping bag';
-  document.querySelectorAll('.app-header-cart-count,.app-product-cart-count').forEach(badge => {
-    badge.textContent = count > 9 ? '9+' : String(count);
-    badge.hidden = count < 1;
-  });
-  document.querySelectorAll('.nav-cart-count').forEach(badge => {
-    badge.textContent = '';
+  // Every bag count shows the number, the same as the website's header.
+  document.querySelectorAll('.app-header-cart-count,.app-product-cart-count,.nav-cart-count').forEach(badge => {
+    badge.textContent = String(count);
     badge.hidden = count < 1;
   });
   const cartButton = document.getElementById('app-header-cart');
