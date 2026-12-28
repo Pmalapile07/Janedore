@@ -2675,7 +2675,10 @@ body.app-cart-open .bottom-nav .nav-item.selected>.home-mark *{
   stroke:#C3143B!important;
 }
 .bottom-nav .nav-cart-count,
-.bottom-nav .nav-wishlist-count{
+.bottom-nav .nav-wishlist-count,
+body.app-cart-open .bottom-nav .nav-cart-count,
+body.app-cart-open .bottom-nav .nav-wishlist-count{
   background:#111!important;
   color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
 }
