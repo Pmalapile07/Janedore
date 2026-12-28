@@ -5,9 +5,22 @@
   "server": {
     "url": "https://janedore-2.onrender.com/app-preview/",
     "cleartext": false,
-    "allowNavigation": ["janedore-2.onrender.com", "janedore.co.za", "*.janedore.co.za"]
+    "allowNavigation": [
+      "janedore-2.onrender.com",
+      "janedore.co.za",
+      "*.janedore.co.za"
+    ]
   },
   "android": {
     "backgroundColor": "#ffffff"
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
   }
 }

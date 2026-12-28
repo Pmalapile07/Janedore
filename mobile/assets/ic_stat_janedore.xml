@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon for phone notifications: the Janedore mark in white
+     (same path as make-icons.js). Copied into the Android project by
+     .github/workflows/android-apk.yml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="800"
+    android:viewportHeight="800">
+    <group android:translateX="100" android:translateY="100">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M600 0 V475 A125 125 0 0 1 475 600 H125 A125 125 0 0 1 0 475 V125 H125 V475 H475 V125 H350 V0 Z" />
+    </group>
+</vector>

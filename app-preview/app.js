@@ -5690,3 +5690,60 @@ function appFavoriteChoiceOpen(productId) {
     if (typeof appRenderFavoritesPage === 'function') appRenderFavoritesPage();
   });
 }
+
+// ---------------------------------------------------------------------------
+// Phone notifications (Android app only: mobile/, @capacitor/push-notifications
+// with Firebase Cloud Messaging). The app asks once, then saves this phone's
+// token on the signed-in customer's account (customers/{uid}.pushTokens);
+// server.js pushOrderUpdate sends order updates to it. On the website, and
+// in an app installed before this was added, none of this runs.
+const APP_PUSH_TOKEN_KEY = 'janedore_push_token_v1';
+let appPushStarted = false;
+function appPushPlugin() {
+  const cap = window.Capacitor;
+  if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return null;
+  if (typeof cap.isPluginAvailable === 'function' && !cap.isPluginAvailable('PushNotifications')) return null;
+  return (cap.Plugins && cap.Plugins.PushNotifications) || null;
+}
+function appPushSaveToken(user) {
+  const token = localStorage.getItem(APP_PUSH_TOKEN_KEY);
+  if (!token || !user || user.isAnonymous) return;
+  appProductDb.collection('customers').doc(user.uid)
+    .set({pushTokens:firebase.firestore.FieldValue.arrayUnion(token), pushUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true})
+    .catch(error => console.warn('[push] could not save token', error.message));
+}
+function appPushOpen(data) {
+  data = data || {};
+  if (data.productId) { appOpenProduct(String(data.productId)); return; }
+  if (data.brandSlug) { appOpenBrand(String(data.brandSlug)); return; }
+  if (data.kind === 'order' || data.url === '/account') {
+    const accountTab = document.querySelector('.bottom-nav .nav-item[data-tab="Account"]');
+    if (accountTab) accountTab.click();
+  }
+}
+async function appPushStart() {
+  const Push = appPushPlugin();
+  if (!Push || appPushStarted) return;
+  appPushStarted = true;
+  try {
+    await Push.addListener('registration', token => {
+      if (!token || !token.value) return;
+      localStorage.setItem(APP_PUSH_TOKEN_KEY, token.value);
+      appPushSaveToken(appAuth.currentUser);
+    });
+    await Push.addListener('registrationError', error => console.warn('[push] registration failed', error && error.error));
+    // While the app is open the phone shows no banner, so add it to the bell.
+    await Push.addListener('pushNotificationReceived', note => {
+      const data = note && note.data || {};
+      appNotifyAdd({id:'push:' + (note.id || Date.now()), kind:data.kind === 'order' ? 'order' : (data.kind || 'brand'), title:note.title || 'Janedore', body:note.body || '', productId:data.productId || undefined, brandSlug:data.brandSlug || undefined});
+    });
+    await Push.addListener('pushNotificationActionPerformed', action => appPushOpen(action && action.notification && action.notification.data));
+    let permission = await Push.checkPermissions();
+    if (permission.receive === 'prompt' || permission.receive === 'prompt-with-rationale') permission = await Push.requestPermissions();
+    if (permission.receive !== 'granted') return;
+    await Push.register();
+  } catch (error) {
+    console.warn('[push]', error && error.message);
+  }
+}
+appAuth.onAuthStateChanged(user => { if (user && !user.isAnonymous) { appPushStart(); appPushSaveToken(user); } });

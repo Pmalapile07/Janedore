@@ -79,3 +79,14 @@ again from Android Studio.
   before it's ever published.
 - The app address is a free Render service, which sleeps when nobody uses it,
   so the first open after a quiet spell can take up to a minute.
+
+## Phone notifications
+
+The app uses Firebase Cloud Messaging (`@capacitor/push-notifications`).
+`google-services.json` is the settings file for the Firebase Android app
+`za.co.janedore.app` (Firebase console > Project settings > Your apps); it
+holds no secrets. The GitHub build copies it, the status bar icon
+(`assets/ic_stat_janedore.xml`) and the notification permission into the
+Android project. Signed-in customers are asked once; their phone's token is
+saved on `customers/{uid}.pushTokens`, and `server.js` `pushOrderUpdate`
+sends order updates. Adding this needed a new APK; later web changes don't.
