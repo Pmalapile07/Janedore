@@ -29,6 +29,17 @@ step inside the app (closing the bag, search, or the page you opened), and
 only leave the app from the first screen. After pulling a change that adds
 or updates a plugin, run `npm install` and `npx cap sync`.
 
+## Scanner
+
+`@capacitor/barcode-scanner` opens the phone's own scanner screen for QR
+codes and product barcodes; the app's page uses it when it runs inside the
+app, and its own web camera scanner in a browser. Camera permission is
+declared in `android/app/src/main/AndroidManifest.xml`:
+
+```
+<uses-permission android:name="android.permission.CAMERA" />
+```
+
 ## App icon
 
 The icon artwork is in `assets/` (white Janedore mark on red). To apply it,

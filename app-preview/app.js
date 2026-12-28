@@ -4308,8 +4308,8 @@ async function appQRHandleDetectedLink(value) {
   appQRShowLinkError('This QR code does not contain a recognised Janedore brand or product link.');
 }
 async function appQRFindProductByBarcode(value) {
-  const barcode = String(value || '').replace(/\\s+/g, '').trim();
-  if (!/^\\d{8,14}$/.test(barcode)) {
+  const barcode = String(value || '').replace(/\s+/g, '').trim();
+  if (!/^\d{8,14}$/.test(barcode)) {
     appQRShowLinkError('This barcode format is not supported. Please try another product barcode.');
     return;
   }
@@ -4340,7 +4340,60 @@ function appQRShowLinkError(message) {
   const status = document.getElementById('app-qr-camera-status');
   if (status) status.textContent = message;
 }
+// In the Android app, Capacitor's Barcode Scanner plugin opens the phone's
+// own scanner screen; the web page's camera can be refused inside the app.
+function appNativeBarcodeScanner() {
+  const cap = window.Capacitor;
+  if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return null;
+  if (cap.isPluginAvailable && !cap.isPluginAvailable('CapacitorBarcodeScanner')) return null;
+  return (cap.Plugins && cap.Plugins.CapacitorBarcodeScanner) || null;
+}
+async function appQRStartNativeScan(scanner, requestId) {
+  const status = document.getElementById('app-qr-camera-status');
+  const frame = document.getElementById('app-qr-camera-frame');
+  const scanViewHidden = () => document.getElementById('app-qr-scan-view')?.hidden;
+  try {
+    // hint 17 = every supported format; cameraDirection 1 = back camera.
+    const scan = await scanner.scanBarcode({
+      hint: 17,
+      cameraDirection: 1,
+      scanInstructions: 'Point your camera at a brand QR code or product barcode.'
+    });
+    if (requestId !== appQRCameraRequest || scanViewHidden()) return;
+    const text = scan && scan.ScanResult ? String(scan.ScanResult).trim() : '';
+    if (!text) { appCloseQRScan(false); return; }
+    // Links (brand and product QR codes) open as pages; anything else is a
+    // product barcode. format 0 is the plugin's QR code type.
+    const isLink = /^https?:\/\//i.test(text) || /(^|\.)janedore\.co\.za\//i.test(text);
+    appQRShowResult(text, isLink || (scan && scan.format === 0) ? 'QR_CODE' : 'BARCODE');
+  } catch (error) {
+    if (requestId !== appQRCameraRequest || scanViewHidden()) return;
+    const message = String((error && (error.message || error.code)) || '');
+    console.warn('[APP SCAN] Native scanner:', message);
+    // Closing the scanner screen comes back as an error: return to where the
+    // customer was.
+    if (/cancel/i.test(message)) { appCloseQRScan(false); return; }
+    if (frame) frame.classList.add('has-error');
+    if (status) status.textContent = /permission|denied/i.test(message)
+      ? 'Janedore needs your camera to scan codes. Open your phone’s Settings, go to Apps, then Janedore, then Permissions, set Camera to Allow, and try again.'
+      : 'The scanner could not start. Please try again.' + (message ? ' (' + message + ')' : '');
+    const again = document.getElementById('app-qr-scan-again');
+    if (again) again.hidden = false;
+  }
+}
 async function appQRStartCamera() {
+  const nativeScanner = appNativeBarcodeScanner();
+  if (nativeScanner) {
+    appQRStopCamera();
+    const status = document.getElementById('app-qr-camera-status');
+    const frame = document.getElementById('app-qr-camera-frame');
+    if (frame) frame.classList.remove('is-live','has-error');
+    if (status) status.textContent = 'Opening the scanner…';
+    const result = document.getElementById('app-qr-scan-result');
+    if (result) result.hidden = true;
+    appQRStartNativeScan(nativeScanner, appQRCameraRequest);
+    return;
+  }
   const video = document.getElementById('app-qr-camera-video');
   const frame = document.getElementById('app-qr-camera-frame');
   const status = document.getElementById('app-qr-camera-status');
