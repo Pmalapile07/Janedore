@@ -9,6 +9,7 @@
     "icons": "capacitor-assets generate --android"
   },
   "dependencies": {
+    "@capacitor-firebase/authentication": "^7.5.0",
     "@capacitor/android": "^7.0.0",
     "@capacitor/app": "^7.0.0",
     "@capacitor/barcode-scanner": "^2.0.0",

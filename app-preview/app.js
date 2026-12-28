@@ -5805,6 +5805,41 @@ function appSignInError(error) {
   if (code === 'auth/network-request-failed') return 'Check your internet connection and try again.';
   return (error && error.message) || 'Something went wrong. Please try again.';
 }
+// Google: in the Android app, Google's own account picker
+// (@capacitor-firebase/authentication, skipNativeAuth) gives an ID token
+// that signs in the app's Firebase session; Google blocks its web sign-in
+// inside app web views. In a browser, Google's popup.
+async function appSignInGoogle(sheet, button) {
+  const msg = sheet.querySelector('.app-brand-report-msg');
+  const cap = window.Capacitor;
+  const native = cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform();
+  const plugin = native && cap.Plugins && cap.Plugins.FirebaseAuthentication;
+  if (native && (!plugin || (typeof cap.isPluginAvailable === 'function' && !cap.isPluginAvailable('FirebaseAuthentication')))) {
+    msg.textContent = 'Update the Janedore app to continue with Google, or sign in with your email below.';
+    return;
+  }
+  button.disabled = true; msg.textContent = '';
+  try {
+    let result;
+    if (plugin) {
+      const google = await plugin.signInWithGoogle();
+      const idToken = google && google.credential && google.credential.idToken;
+      if (!idToken) throw new Error('Google sign-in was cancelled.');
+      result = await appAuth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(idToken));
+    } else {
+      result = await appAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    }
+    const user = result && result.user;
+    if (user && result.additionalUserInfo && result.additionalUserInfo.isNewUser) {
+      await appProductDb.collection('customers').doc(user.uid).set({name:user.displayName || '', email:user.email || '', createdAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true}).catch(() => {});
+    }
+    appBrandSheetClose();
+  } catch (error) {
+    const text = String(error && (error.message || error.code) || '');
+    msg.textContent = /cancel|closed|popup-closed|12501|16:/i.test(text) ? '' : appSignInError(error);
+    button.disabled = false;
+  }
+}
 function appSignInOpen(mode = 'signin') {
   const titles = {signin:'Sign in', signup:'Create an account', reset:'Reset your password'};
   const buttons = {signin:'Sign in', signup:'Create account', reset:'Send reset link'};
@@ -5816,6 +5851,7 @@ function appSignInOpen(mode = 'signin') {
   const sheet = appBrandSheetOpen(titles[mode],
     '<form id="app-signin-form" novalidate>' +
       '<p class="app-brand-report-intro">' + intro[mode] + '</p>' +
+      (mode === 'reset' ? '' : '<button type="button" class="app-signin-google"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button><div class="app-signin-or"><span>or</span></div>') +
       (mode === 'signup' ? '<label class="app-brand-report-label" for="app-signin-name">Full name</label><input id="app-signin-name" name="fullname" type="text" maxlength="100" autocomplete="name">' : '') +
       '<label class="app-brand-report-label" for="app-signin-email">Email address</label>' +
       '<input id="app-signin-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email">' +
@@ -5827,6 +5863,7 @@ function appSignInOpen(mode = 'signin') {
       '</div>' +
     '</form>');
   sheet.querySelectorAll('[data-signin-mode]').forEach(btn => btn.addEventListener('click', () => appSignInOpen(btn.dataset.signinMode)));
+  sheet.querySelector('.app-signin-google')?.addEventListener('click', event => appSignInGoogle(sheet, event.currentTarget));
   sheet.querySelector('form').addEventListener('submit', async event => {
     event.preventDefault();
     const form = event.target;
