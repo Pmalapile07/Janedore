@@ -58,6 +58,7 @@ function appUpdateWishlistIndicator() {
 }
 // A saved product shows a filled heart everywhere except on the Favorites
 // page, where the button becomes a plus that adds the product to the bag.
+const APP_HEART_PLUS_SVG = '<svg class="app-heart-plus" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path fill="currentColor" d="M721.92-290v-127.31H594.61v-45.38h127.31V-590h45.39v127.31h127.3v45.38h-127.3V-290h-45.39ZM440-146.93l-86.61-77.84Q271.77-299 215.66-354.62q-56.12-55.61-90.77-101.57-34.66-45.96-49.77-86.43Q60-583.08 60-626q0-85.15 57.42-142.27 57.43-57.11 142.58-57.11 52.38 0 99 24.19t81 69.96q34.38-45.77 81-69.96 46.62-24.19 99-24.19 78.85 0 132.5 49.19 53.65 49.19 63.81 117.81-16.47-6.23-34.08-9.54-17.62-3.31-35.77-3.31-96.38 0-164.11 67.23-67.74 67.23-67.74 164 0 46.61 18.12 89.08 18.12 42.46 51.5 74.3-20.15 18.16-48.15 43.12-28 24.96-51.93 46.88L440-146.93Z"/></svg>';
 function appWishlistButtonOnFavoritesPage(button) {
   return !!(button && button.closest('#app-favorite-products'));
 }
@@ -65,9 +66,15 @@ function appSetWishlistButtonState(button, active) {
   if (!button) return;
   const onFavorites = appWishlistButtonOnFavoritesPage(button);
   button.setAttribute('aria-pressed', String(active));
-  button.setAttribute('aria-label', onFavorites && active ? 'Add to bag' : (active ? 'Remove from favorites' : 'Add to favorites'));
-  const icon = button.querySelector('i');
-  if (icon) icon.className = active ? (onFavorites ? 'ph ph-plus' : 'ph-fill ph-heart-straight') : 'ph-thin ph-heart-straight';
+  button.setAttribute('aria-label', onFavorites && active ? 'Add to bag or remove from favorites' : (active ? 'Remove from favorites' : 'Add to favorites'));
+  // On Favorites, one heart-with-plus icon (Material Symbols heart_plus,
+  // Apache 2.0) opens a choice: add to bag, or remove from favorites.
+  if (onFavorites && active) {
+    button.innerHTML = APP_HEART_PLUS_SVG;
+  } else {
+    if (!button.querySelector('i')) button.innerHTML = '<i aria-hidden="true"></i>';
+    button.querySelector('i').className = active ? 'ph-fill ph-heart-straight' : 'ph-thin ph-heart-straight';
+  }
   button.classList.toggle('is-wishlisted', active);
   button.classList.toggle('is-favorites-add', onFavorites && active);
 }
@@ -688,7 +695,7 @@ document.addEventListener('click', event => {
   if (!productId) return;
   // On the Favorites page the plus adds the saved product to the bag.
   if (appWishlistButtonOnFavoritesPage(button) && appWishlistProductIds.has(String(productId))) {
-    appAddFavoriteToBag(productId);
+    appFavoriteChoiceOpen(productId);
     return;
   }
   const active = appToggleWishlistProduct(productId);
@@ -5655,3 +5662,23 @@ document.addEventListener('click', event => {
   if (event.target.closest('#app-brand-feedback-open')) { appBrandMenuToggle(false); appBrandFeedbackOpen(); return; }
   if (!event.target.closest('#app-brand-menu')) appBrandMenuToggle(false);
 });
+
+// Favorites: the heart-with-plus asks what to do with the saved product.
+function appFavoriteChoiceOpen(productId) {
+  const product = appProductCache.get(String(productId)) || appShopProducts.find(item => String(item.id) === String(productId)) || {};
+  const sheet = appBrandSheetOpen(appDisplayProductCardName(product) || 'This item',
+    '<div class="app-favorite-choice">' +
+      '<button type="button" class="app-brand-report-submit" data-favorite-choice="bag"><i class="ph-thin ph-handbag" aria-hidden="true"></i>Add to bag</button>' +
+      '<button type="button" class="app-favorite-choice-remove" data-favorite-choice="remove"><i class="ph-thin ph-heart-break" aria-hidden="true"></i>Remove from favorites</button>' +
+    '</div>');
+  sheet.classList.add('is-compact');
+  sheet.addEventListener('click', event => {
+    const choice = event.target.closest('[data-favorite-choice]');
+    if (!choice) return;
+    appBrandSheetClose();
+    if (choice.dataset.favoriteChoice === 'bag') { appAddFavoriteToBag(productId); return; }
+    appToggleWishlistProduct(productId);
+    appShowAddedToast('Removed from favorites', 'ph-heart-break', 'wishlist');
+    if (typeof appRenderFavoritesPage === 'function') appRenderFavoritesPage();
+  });
+}
