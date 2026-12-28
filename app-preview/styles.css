@@ -2880,3 +2880,9 @@ body.app-cart-compact .app-cart-sticky-checkout .app-cart-sticky-summary-head{ma
 .app-brand-report-done p{margin:6px 0}
 .app-brand-report-done strong{color:#111}
 .app-brand-report-done .app-brand-report-submit{margin-top:16px}
+
+/* Brand page New in cards match its All products cards: no room kept for a
+   second line of name, so the price sits right under it. */
+#app-brand-view .app-new-in-track .app-new-in-brand{margin-top:8px}
+#app-brand-view .app-new-in-track .app-new-in-name{min-height:0}
+#app-brand-view .app-new-in-track .app-new-in-price{margin-top:3px;font-size:11px;line-height:14.3px}
