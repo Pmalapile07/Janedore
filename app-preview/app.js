@@ -3811,9 +3811,9 @@ function appRenderCart(skipHydration) {
         '<div class="app-cart-item-info"><span class="app-cart-item-badge-slot">' + (badge ? '<span class="app-new-in-badge app-cart-item-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + '</span>' +
         '<p class="app-cart-item-brand">' + appProductEscape(appFormatBrandName(item.brand || '')) + '</p>' +
         '<h2>' + appProductEscape(item.name || 'Product') + '</h2>' + (product ? '' : '<p class="app-cart-item-variant">' + appProductEscape((variant + size).replace(/^ · /, '')) + '</p>') +
-        '<p class="app-cart-return-note">14-day returns and exchanges</p>' +
-        // Colour and size sit on the bottom line, level with Quantity and the price.
-        (product ? appCartVariantPickersHtml(product, item, index) : '') + '</div>' +
+        (product ? appCartVariantPickersHtml(product, item, index) : '') +
+        // Sits level with the bottom of the photo.
+        '<p class="app-cart-return-note"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>14-day returns and exchanges</p></div>' +
         '<button type="button" class="app-cart-select-item' + (isSelected ? ' is-selected' : '') + '" data-cart-select-item="' + index + '" aria-pressed="' + String(isSelected) + '" aria-label="' + (isSelected ? 'Deselect ' : 'Select ') + appProductEscape(item.name || 'product') + '"><i class="ph ' + (isSelected ? 'ph-check' : '') + '" aria-hidden="true"></i></button>' +
         // Under the tick box: remove this item, or move it to favorites.
         '<button type="button" class="app-cart-item-icon is-delete" data-cart-item-delete="' + index + '" aria-label="Remove ' + appProductEscape(item.name || 'product') + ' from your bag"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>' +
