@@ -538,6 +538,9 @@ fetch('/api/app-homepage', { headers: { Accept: 'application/json' } })
   })
   .then(content => {
     window.appNewsletterCopy = content.newsletter || null;
+    // The Account tab's cover uses the same image as the newsletter pop-up
+    // (Admin > Homepage > Newsletter image, else the hero image).
+    appSetAccountCover(content.newsletter && content.newsletter.imageUrl);
     const image = document.getElementById('app-home-hero-image');
     if (image && content.heroImageUrl) image.src = content.heroImageUrl;
     appSetHeroVideo(content.heroVideoUrl);
@@ -5845,6 +5848,12 @@ async function appSignInGoogle(sheet, button) {
     button.disabled = false;
   }
 }
+// The last email someone signed in with on this phone (any method), so the
+// sign-in sheet can fill it in.
+const APP_LAST_EMAIL_KEY = 'janedore_app_last_email';
+appAuth.onAuthStateChanged(user => {
+  if (user && !user.isAnonymous && user.email) { try { localStorage.setItem(APP_LAST_EMAIL_KEY, user.email); } catch (_) {} }
+});
 function appSignInOpen(mode = 'signin') {
   const titles = {signin:'Sign in', signup:'Create an account', reset:'Reset your password'};
   const buttons = {signin:'Sign in', signup:'Create account', reset:'Send reset link'};
@@ -5902,7 +5911,14 @@ function appSignInOpen(mode = 'signin') {
       button.disabled = false; button.textContent = buttons[mode];
     }
   });
-  setTimeout(() => sheet.querySelector('input')?.focus(), 300);
+  // Fill in the email used last time on this phone; the cursor then goes
+  // straight to the password.
+  const emailInput = sheet.querySelector('#app-signin-email');
+  let lastEmail = '';
+  try { lastEmail = localStorage.getItem(APP_LAST_EMAIL_KEY) || ''; } catch (_) {}
+  if (emailInput && lastEmail && mode !== 'signup') emailInput.value = lastEmail;
+  const passwordInput = sheet.querySelector('#app-signin-password');
+  setTimeout(() => ((emailInput && emailInput.value && passwordInput) ? passwordInput : sheet.querySelector('input'))?.focus(), 300);
 }
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="/login"]');
@@ -6107,3 +6123,13 @@ document.addEventListener('click', event => {
     });
   }).catch(() => {});
 })();
+
+function appSetAccountCover(url) {
+  if (!url || !/^https:\/\//i.test(url)) return;
+  ['app-account-cover', 'app-account-cover-signed-in'].forEach(id => {
+    const cover = document.getElementById(id);
+    if (!cover) return;
+    cover.style.backgroundImage = 'url("' + url.replace(/["\\]/g, '') + '")';
+    cover.dataset.imageApplied = 'true';
+  });
+}
