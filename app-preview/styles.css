@@ -2804,3 +2804,15 @@ body.app-brand-open{overflow:hidden}
 .app-brand-tile span{position:relative;color:#fff;font:600 14px/1.25 Inter,Arial,sans-serif}
 body.app-brand-open .bottom-nav{z-index:58}
 body.app-brand-open .app-brands-az-index{display:none!important}
+
+/* Order summary sheet (app.js appCartSetSummaryExpanded): the breakdown
+   slides open and shut, and follows the drag handle while dragging.
+   Scrolling the bag down folds the sheet to just Checkout. */
+.app-cart-sticky-checkout{--cart-summary-drag-y:0px!important}
+#app-cart-summary-details,#app-cart-summary-details[hidden]{display:flex!important;overflow:hidden;max-height:0;opacity:0;padding-bottom:0;transition:max-height .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease,padding-bottom .3s cubic-bezier(.2,.8,.2,1)}
+#app-cart-summary-details:not([hidden]){max-height:var(--cart-details-h,140px);opacity:1;padding-bottom:12px}
+.app-cart-sticky-checkout.is-dragging #app-cart-summary-details{transition:none}
+.app-cart-sticky-checkout .app-cart-summary-drag-zone{overflow:hidden;transition:height .3s cubic-bezier(.2,.8,.2,1),min-height .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.app-cart-sticky-checkout .app-cart-sticky-summary-head{overflow:hidden;max-height:40px;transition:max-height .3s cubic-bezier(.2,.8,.2,1),margin .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+body.app-cart-compact .app-cart-sticky-checkout .app-cart-summary-drag-zone{height:12px!important;min-height:12px!important;opacity:0;pointer-events:none}
+body.app-cart-compact .app-cart-sticky-checkout .app-cart-sticky-summary-head{max-height:0!important;min-height:0!important;margin-bottom:0!important;opacity:0}

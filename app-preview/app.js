@@ -2740,7 +2740,7 @@ window.addEventListener('scroll', () => {
     document.body.classList.contains('app-cart-open');
   const currentY = Math.max(0, window.scrollY || 0);
   if (!canHideNavigation) {
-    document.body.classList.remove('app-product-nav-hidden', 'app-cart-nav-hidden');
+    document.body.classList.remove('app-product-nav-hidden', 'app-cart-nav-hidden', 'app-cart-compact');
     appProductLastScrollY = currentY;
     appProductScrollDirection = 0;
     appProductScrollDistance = 0;
@@ -2749,7 +2749,7 @@ window.addEventListener('scroll', () => {
   const movement = currentY - appProductLastScrollY;
   appProductLastScrollY = currentY;
   if (currentY <= 12) {
-    document.body.classList.remove('app-product-nav-hidden', 'app-cart-nav-hidden');
+    document.body.classList.remove('app-product-nav-hidden', 'app-cart-nav-hidden', 'app-cart-compact');
     appProductScrollDirection = 0;
     appProductScrollDistance = 0;
     return;
@@ -2767,6 +2767,8 @@ window.addEventListener('scroll', () => {
     document.body.classList.toggle('app-product-nav-hidden', direction > 0);
     if (document.body.classList.contains('app-cart-open')) {
       document.body.classList.toggle('app-cart-nav-hidden', direction > 0);
+      document.body.classList.toggle('app-cart-compact', direction > 0);
+      if (direction > 0 && appCartSummaryExpanded) appCartSetSummaryExpanded(false);
     } else {
       document.body.classList.remove('app-cart-nav-hidden');
     }
@@ -3617,7 +3619,7 @@ function appCartOpen() {
     appCartReturnTab = selected ? selected.dataset.tab : appActiveTab || 'Home';
   }
   appProductView.hidden = true;
-  document.body.classList.remove('app-product-nav-hidden', 'app-cart-nav-hidden');
+  document.body.classList.remove('app-product-nav-hidden', 'app-cart-nav-hidden', 'app-cart-compact');
   appProductLastScrollY = 0;
   const sticky = document.getElementById('app-product-sticky-bar');
   if (sticky) sticky.hidden = true;
@@ -3659,7 +3661,7 @@ function appCartOpen() {
 function appCartClose(fromHistory) {
   if (!appCartView || appCartView.hidden) return;
   appCartView.hidden = true;
-  document.body.classList.remove('app-cart-open', 'app-cart-empty-state', 'app-cart-nav-hidden');
+  document.body.classList.remove('app-cart-open', 'app-cart-empty-state', 'app-cart-nav-hidden', 'app-cart-compact');
   document.querySelectorAll('.app-tab-content').forEach(function(view) { view.hidden = view.dataset.view !== appCartReturnTab; });
   const header = document.querySelector('.app-header');
   const bottom = document.querySelector('.bottom-nav');
@@ -3914,61 +3916,68 @@ document.addEventListener('change', event => {
   if (typeof scheduleBagSync === 'function') scheduleBagSync();
   appRenderCart();
 });
+// Order summary breakdown: opened and closed by its arrow, by the drag
+// handle (the breakdown follows the finger, then settles open or closed)
+// and closed by scrolling the bag down. The handle never moves the bottom
+// bar; only scrolling does.
+function appCartSetSummaryExpanded(open) {
+  appCartSummaryExpanded = !!open;
+  const details = document.getElementById('app-cart-summary-details');
+  const toggle = document.getElementById('app-cart-summary-toggle');
+  const icon = toggle && toggle.querySelector('i');
+  if (details) {
+    details.style.setProperty('--cart-details-h', details.scrollHeight + 'px');
+    details.hidden = !appCartSummaryExpanded;
+  }
+  if (toggle) {
+    toggle.setAttribute('aria-expanded', String(appCartSummaryExpanded));
+    toggle.setAttribute('aria-label', appCartSummaryExpanded ? 'Collapse order breakdown' : 'Expand order breakdown');
+  }
+  if (icon) icon.className = appCartSummaryExpanded ? 'ph-thin ph-caret-up' : 'ph-thin ph-caret-down';
+}
 const appCartSummaryDragZone = document.getElementById('app-cart-summary-drag-zone');
 if (appCartSummaryDragZone && appCartView) {
-  const appCartSummarySheet = document.getElementById('app-cart-sticky-checkout');
-  let cartSummaryStartY = 0;
-  let cartSummaryCurrentY = 0;
-  let cartSummaryDragging = false;
+  const sheet = document.getElementById('app-cart-sticky-checkout');
+  const details = document.getElementById('app-cart-summary-details');
+  let startY = 0, lastY = 0, lastMoveY = 0, full = 0, startOpen = false, dragging = false, height = 0;
   appCartSummaryDragZone.addEventListener('pointerdown', event => {
-    cartSummaryStartY = event.clientY;
-    cartSummaryCurrentY = cartSummaryStartY;
-    cartSummaryDragging = true;
-    document.body.classList.add('app-cart-summary-dragging');
-    appCartSummarySheet.classList.add('is-dragging');
+    if (!details) return;
+    dragging = true;
+    startY = lastY = lastMoveY = event.clientY;
+    startOpen = appCartSummaryExpanded;
+    full = details.scrollHeight || 80;
+    height = startOpen ? full : 0;
+    sheet.classList.add('is-dragging');
     appCartSummaryDragZone.setPointerCapture(event.pointerId);
   });
   appCartSummaryDragZone.addEventListener('pointermove', event => {
-    if (!cartSummaryDragging) return;
-    cartSummaryCurrentY = event.clientY;
-    const delta = cartSummaryCurrentY - cartSummaryStartY;
-    const dragOffset = Math.max(-70, Math.min(90, delta)) + 'px';
-    appCartSummarySheet.style.setProperty('--cart-summary-drag-y', dragOffset);
-    // Match the cart's scroll behaviour: dragging down hides navigation,
-    // while dragging up restores it, independent of summary expansion.
-    if (delta > 12) {
-      document.body.classList.add('app-cart-nav-hidden');
-    } else if (delta < -12) {
-      document.body.classList.remove('app-cart-nav-hidden');
-    }
-    // Keep the dock's visual movement in sync with the active drag.
-    document.body.style.setProperty('--cart-summary-drag-y', dragOffset);
+    if (!dragging) return;
+    lastMoveY = lastY;
+    lastY = event.clientY;
+    const delta = lastY - startY;
+    height = Math.max(0, Math.min(full, (startOpen ? full : 0) - delta));
+    const share = height / full;
+    details.style.maxHeight = height + 'px';
+    details.style.opacity = String(share);
+    details.style.paddingBottom = (12 * share) + 'px';
   });
-  const finishCartSummaryDrag = () => {
-    if (!cartSummaryDragging) return;
-    cartSummaryDragging = false;
-    document.body.classList.remove('app-cart-summary-dragging');
-    appCartSummarySheet.classList.remove('is-dragging');
-    const delta = cartSummaryCurrentY - cartSummaryStartY;
-    appCartSummarySheet.style.removeProperty('--cart-summary-drag-y');
-    document.body.style.removeProperty('--cart-summary-drag-y');
-    if (delta > 65 && appCartSummaryExpanded) {
-      appCartSummaryExpanded = false;
-    } else if (delta < -55 && !appCartSummaryExpanded) {
-      appCartSummaryExpanded = true;
-    } else return;
-    const details = document.getElementById('app-cart-summary-details');
-    const toggle = document.getElementById('app-cart-summary-toggle');
-    const icon = toggle && toggle.querySelector('i');
-    if (details) details.hidden = !appCartSummaryExpanded;
-    if (toggle) {
-      toggle.setAttribute('aria-expanded', String(appCartSummaryExpanded));
-      toggle.setAttribute('aria-label', appCartSummaryExpanded ? 'Collapse order breakdown' : 'Expand order breakdown');
-    }
-    if (icon) icon.className = appCartSummaryExpanded ? 'ph-thin ph-caret-up' : 'ph-thin ph-caret-down';
+  const finish = () => {
+    if (!dragging) return;
+    dragging = false;
+    const moved = lastY - startY;
+    const flick = lastY - lastMoveY;
+    let open;
+    if (Math.abs(moved) < 4) open = !startOpen;            // a tap on the handle
+    else if (Math.abs(flick) > 3) open = flick < 0;         // follow a quick flick
+    else open = height > full / 2;                          // else settle the nearer way
+    sheet.classList.remove('is-dragging');
+    details.style.removeProperty('max-height');
+    details.style.removeProperty('opacity');
+    details.style.removeProperty('padding-bottom');
+    appCartSetSummaryExpanded(open);
   };
-  appCartSummaryDragZone.addEventListener('pointerup', finishCartSummaryDrag);
-  appCartSummaryDragZone.addEventListener('pointercancel', finishCartSummaryDrag);
+  appCartSummaryDragZone.addEventListener('pointerup', finish);
+  appCartSummaryDragZone.addEventListener('pointercancel', finish);
 }
 if (appCartView) {
   appCartView.addEventListener('click', function(event) {
@@ -3992,13 +4001,7 @@ if (appCartView) {
     }
 
     if (summaryButton) {
-      appCartSummaryExpanded = !appCartSummaryExpanded;
-      const details = document.getElementById('app-cart-summary-details');
-      const icon = summaryButton.querySelector('i');
-      if (details) details.hidden = !appCartSummaryExpanded;
-      summaryButton.setAttribute('aria-expanded', String(appCartSummaryExpanded));
-      summaryButton.setAttribute('aria-label', appCartSummaryExpanded ? 'Collapse order breakdown' : 'Expand order breakdown');
-      if (icon) icon.className = appCartSummaryExpanded ? 'ph-thin ph-caret-up' : 'ph-thin ph-caret-down';
+      appCartSetSummaryExpanded(!appCartSummaryExpanded);
       return;
     }
     if (event.target.closest('#app-cart-checkout')) { window.location.href = '/checkout'; return; }
