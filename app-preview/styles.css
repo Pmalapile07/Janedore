@@ -2740,3 +2740,36 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{
 .app-product-final-sale[hidden]{display:none}
 .app-product-final-sale i{font-size:16px;flex-shrink:0;margin-top:1px}
 .app-product-final-sale strong{font-weight:600}
+
+/* Notifications bell: far right of the Home header, level with the logo;
+   hidden where the header shows a page title instead of the logo. */
+.app-notify-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;margin:0 -8px 0 auto;padding:0;border:0;background:none;color:#111;cursor:pointer}
+.app-notify-bell i{font-size:25px;line-height:1}
+.app-logo[hidden]~.app-notify-bell{display:none}
+.app-notify-count{position:absolute;top:4px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#111;color:#fff;-webkit-text-fill-color:#fff;font:600 10px/16px Inter,Arial,sans-serif;text-align:center;box-sizing:border-box}
+.app-notify-count[hidden]{display:none}
+
+/* Notifications page: covers the page under it; the bottom bar stays. */
+.app-notify-view{position:fixed;inset:0;z-index:60;overflow-y:auto;background:#fff;padding:0 0 calc(90px + env(safe-area-inset-bottom))}
+.app-notify-view[hidden]{display:none}
+body.app-notify-open{overflow:hidden}
+.app-notify-header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:#fff;border-bottom:1px solid #eee}
+.app-notify-header h1{margin:0;font:600 14px/1.2 Inter,Arial,sans-serif;text-transform:uppercase;color:#111}
+.app-notify-back{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border:0;background:none;color:#111}
+.app-notify-back i{font-size:22px}
+.app-notify-list{padding:4px 0}
+.app-notify-item{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px 16px;border:0;border-bottom:1px solid #f1f1f1;background:#fff;text-align:left;color:#111;cursor:pointer}
+.app-notify-item.is-unread{background:#F4F8FF}
+.app-notify-icon,.app-notify-thumb{flex:0 0 44px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#E0EBFF;overflow:hidden}
+.app-notify-thumb{border-radius:4px;background:#f4f4f4}
+.app-notify-thumb img{width:100%;height:100%;object-fit:cover}
+.app-notify-icon i{font-size:21px;color:#111}
+.app-notify-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;padding-right:14px}
+.app-notify-copy strong{font:600 13px/1.3 Inter,Arial,sans-serif}
+.app-notify-copy span{font:400 12px/1.4 Inter,Arial,sans-serif;color:#444}
+.app-notify-copy small{font:400 11px/1.3 Inter,Arial,sans-serif;color:#888}
+.app-notify-dot{position:absolute;top:20px;right:16px;width:8px;height:8px;border-radius:50%;background:#C3143B}
+.app-notify-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:90px 32px;text-align:center;color:#111}
+.app-notify-empty i{font-size:40px}
+.app-notify-empty h2{margin:6px 0 0;font:600 15px/1.3 Inter,Arial,sans-serif}
+.app-notify-empty p{margin:0;max-width:280px;font:400 13px/1.5 Inter,Arial,sans-serif;color:#777}

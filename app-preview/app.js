@@ -94,6 +94,8 @@ function appToggleWishlistProduct(productId) {
   appUpdateWishlistCardIndicators();
   appUpdateProductImageWishlist();
   if (typeof appRenderFavoritesPage === 'function') appRenderFavoritesPage();
+  // Start watching a newly saved product for back in stock and price drops.
+  if (next && typeof appNotifyCheckFavourites === 'function') appNotifyCheckFavourites();
   return next;
 }
 appUpdateWishlistIndicator();
@@ -4947,3 +4949,219 @@ appSearchBody?.addEventListener('keydown',event=>{const card=event.target.closes
 appShopLoadProducts();
 appUpdateCartIndicator();
 if (location.hash.startsWith('#product/')) appOpenProduct(decodeURIComponent(location.hash.slice(9)),false);
+
+// ---------------------------------------------------------------------------
+// Notifications: the bell at the right of the Home header. Two kinds, both
+// worked out on the phone from data the app already reads:
+// - Order updates for a signed-in customer (the same statuses as the
+//   website's account page, account.js accountOrderStatus).
+// - Favourites back in stock or cheaper than when they were saved.
+// Kept in this phone's storage; the newest 40.
+const APP_NOTIFY_KEY = 'janedore_notifications_v1';
+const APP_NOTIFY_ORDERS_KEY = 'janedore_notify_order_status_v1';
+const APP_NOTIFY_FAVS_KEY = 'janedore_notify_favourite_watch_v1';
+function appNotifyRead(key, fallback) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; }
+}
+function appNotifyWrite(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+}
+function appNotifyList() {
+  const list = appNotifyRead(APP_NOTIFY_KEY, []);
+  return Array.isArray(list) ? list : [];
+}
+function appNotifyAdd(entry) {
+  const list = appNotifyList();
+  if (list.some(item => item.id === entry.id)) return;
+  list.unshift(Object.assign({at: Date.now(), read: false}, entry));
+  appNotifyWrite(APP_NOTIFY_KEY, list.slice(0, 40));
+  appNotifyRender();
+}
+function appNotifyUpdateBell() {
+  const unread = appNotifyList().filter(item => !item.read).length;
+  const count = document.getElementById('app-notify-count');
+  const bell = document.getElementById('app-notify-bell');
+  if (count) { count.hidden = !unread; count.textContent = unread > 9 ? '9+' : String(unread); }
+  if (bell) bell.setAttribute('aria-label', unread ? 'Notifications, ' + unread + ' new' : 'Notifications');
+}
+function appNotifyWhen(at) {
+  const minutes = Math.max(0, Math.round((Date.now() - at) / 60000));
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return minutes + ' min ago';
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return hours + (hours === 1 ? ' hour ago' : ' hours ago');
+  const days = Math.round(hours / 24);
+  if (days < 7) return days + (days === 1 ? ' day ago' : ' days ago');
+  return new Date(at).toLocaleDateString('en-ZA', {day:'numeric', month:'short'});
+}
+const APP_NOTIFY_ICONS = {order:'ph-package', shipped:'ph-truck', collect:'ph-storefront', delivered:'ph-check-circle', refund:'ph-arrow-counter-clockwise', stock:'ph-heart-straight', price:'ph-tag'};
+function appNotifyRender() {
+  appNotifyUpdateBell();
+  const root = document.getElementById('app-notify-list');
+  if (!root) return;
+  const list = appNotifyList();
+  if (!list.length) {
+    root.innerHTML = '<div class="app-notify-empty"><i class="ph-thin ph-bell" aria-hidden="true"></i><h2>No notifications yet</h2><p>We’ll let you know here when your order is on its way, and when a favourite is back in stock or cheaper.</p></div>';
+    return;
+  }
+  root.innerHTML = list.map(item =>
+    '<button type="button" class="app-notify-item' + (item.read ? '' : ' is-unread') + '" data-notify-id="' + appProductEscape(item.id) + '">' +
+      (item.image ? '<span class="app-notify-thumb"><img src="' + appProductEscape(item.image) + '" alt=""></span>' : '<span class="app-notify-icon"><i class="ph-thin ' + (APP_NOTIFY_ICONS[item.kind] || 'ph-bell') + '" aria-hidden="true"></i></span>') +
+      '<span class="app-notify-copy"><strong>' + appProductEscape(item.title) + '</strong><span>' + appProductEscape(item.body) + '</span><small>' + appNotifyWhen(item.at) + '</small></span>' +
+      (item.read ? '' : '<span class="app-notify-dot" aria-label="New"></span>') +
+    '</button>'
+  ).join('');
+}
+function appNotifyOpen(pushHistory = true) {
+  const view = document.getElementById('app-notify-view');
+  if (!view) return;
+  view.hidden = false;
+  document.body.classList.add('app-notify-open');
+  if (pushHistory) history.pushState({appNotifications:true}, '', location.pathname + location.search + '#notifications');
+  appNotifyRender();
+  window.scrollTo({top:0, behavior:'instant'});
+  // Opening the list marks everything as seen; the dots stay until it closes.
+  const list = appNotifyList();
+  if (list.some(item => !item.read)) {
+    appNotifyWrite(APP_NOTIFY_KEY, list.map(item => Object.assign({}, item, {read:true})));
+    appNotifyUpdateBell();
+  }
+}
+function appNotifyClose(fromHistory) {
+  const view = document.getElementById('app-notify-view');
+  if (!view || view.hidden) return;
+  view.hidden = true;
+  document.body.classList.remove('app-notify-open');
+  appNotifyRender();
+  if (!fromHistory && location.hash === '#notifications') history.back();
+}
+document.addEventListener('click', event => {
+  if (event.target.closest('#app-notify-bell')) { appNotifyOpen(); return; }
+  if (event.target.closest('#app-notify-back')) { appNotifyClose(false); return; }
+  const row = event.target.closest('[data-notify-id]');
+  if (!row) return;
+  const item = appNotifyList().find(entry => entry.id === row.dataset.notifyId);
+  if (!item) return;
+  if (item.productId) {
+    appNotifyClose(true);
+    history.replaceState(null, '', location.pathname + location.search);
+    appOpenProduct(item.productId);
+  } else if (item.orderId) {
+    window.location.href = '/account';
+  }
+});
+window.addEventListener('popstate', () => {
+  const view = document.getElementById('app-notify-view');
+  if (view && !view.hidden && location.hash !== '#notifications') appNotifyClose(true);
+});
+
+// Order status, the same way as the website's account page.
+function appNotifyOrderStatus(o) {
+  const status = String(o.status || '').toLowerCase();
+  if (o.paymentStatus === 'refund_pending') return {key:'refund_pending', kind:'refund', title:'Refund in progress', body:'We’re refunding order ' + (o.orderNumber || '') + '.'};
+  if (o.paymentStatus === 'refunded' || status === 'refunded') return {key:'refunded', kind:'refund', title:'Refunded', body:'Order ' + (o.orderNumber || '') + ' has been refunded.'};
+  if (status === 'cancelled') return {key:'cancelled', kind:'refund', title:'Order cancelled', body:'Order ' + (o.orderNumber || '') + ' was cancelled.'};
+  if (o.paymentStatus !== 'paid') return null;
+  const vt = o.vendorTracking || {};
+  const vendors = Array.isArray(o.vendorIds) && o.vendorIds.length ? o.vendorIds : [null];
+  const packages = vendors.map(vid => {
+    const entry = vid ? (vt[vid] || {}) : {trackingNumber:o.trackingNumber};
+    const collect = (o.collectFrom || []).includes(vid || 'vendor-janedore');
+    const c = collect ? ((o.collection || {})[vid || 'vendor-janedore'] || {}) : {};
+    return {shipped:!!entry.trackingNumber, collect, ready:!!c.readyAt};
+  });
+  const shipped = packages.filter(pk => pk.shipped).length;
+  const allCollect = packages.every(pk => pk.collect);
+  const number = o.orderNumber || '';
+  if (status === 'delivered') return allCollect
+    ? {key:'collected', kind:'delivered', title:'Collected', body:'You’ve collected order ' + number + '. Enjoy!'}
+    : {key:'delivered', kind:'delivered', title:'Delivered', body:'Order ' + number + ' has been delivered.'};
+  if (allCollect && packages.every(pk => pk.ready)) return {key:'ready', kind:'collect', title:'Ready to collect', body:'Order ' + number + ' is ready to collect.'};
+  if (shipped === packages.length || status === 'shipped') return {key:'shipped', kind:'shipped', title:'Your order is on its way', body:'Order ' + number + ' has shipped.'};
+  if (shipped) return {key:'partly_shipped', kind:'shipped', title:'Part of your order is on its way', body:'Some of order ' + number + ' has shipped.'};
+  if (status === 'packed') return {key:'packed', kind:'order', title:'Your order is packed', body:'Order ' + number + ' is packed and ready for the courier.'};
+  return {key:'placed', kind:'order', title:'Order confirmed', body:'Thank you. We’ve received order ' + number + '.'};
+}
+function appNotifyStamp(value) {
+  if (!value) return 0;
+  if (value.seconds) return value.seconds * 1000;
+  const t = new Date(value).getTime();
+  return Number.isFinite(t) ? t : 0;
+}
+async function appNotifyCheckOrders(user) {
+  if (!user || user.isAnonymous) return;
+  try {
+    const queries = [appProductDb.collection('orders').where('customerId', '==', user.uid).limit(50).get()];
+    if (user.emailVerified && user.email) queries.push(appProductDb.collection('orders').where('customerEmail', '==', user.email.trim().toLowerCase()).limit(50).get());
+    const snaps = await Promise.all(queries.map(q => q.catch(() => null)));
+    const orders = new Map();
+    snaps.forEach(snap => { if (snap) snap.docs.forEach(doc => orders.set(doc.id, Object.assign({id:doc.id}, doc.data()))); });
+    const seen = appNotifyRead(APP_NOTIFY_ORDERS_KEY, {});
+    const recent = Date.now() - 14 * 86400000;
+    orders.forEach(order => {
+      const status = appNotifyOrderStatus(order);
+      if (!status || seen[order.id] === status.key) return;
+      const changedAt = appNotifyStamp(order.updatedAt) || appNotifyStamp(order.createdAt) || Date.now();
+      // A change since the last check, or (first time on this phone) one from the last 2 weeks.
+      if (seen[order.id] || changedAt >= recent) {
+        appNotifyAdd({id:'order:' + order.id + ':' + status.key, kind:status.kind, title:status.title, body:status.body, orderId:order.id, at:Math.min(Date.now(), changedAt)});
+      }
+      seen[order.id] = status.key;
+    });
+    appNotifyWrite(APP_NOTIFY_ORDERS_KEY, seen);
+  } catch (error) {
+    console.warn('[notifications] orders', error);
+  }
+}
+
+// Favourites: compare each saved product with how it was when last seen.
+function appNotifyProductPrice(product) {
+  const price = Number(product.price) || 0;
+  const sale = Number(product.salePrice);
+  return Number.isFinite(sale) && sale > 0 && sale < price ? sale : price;
+}
+function appNotifyProductInStock(product) {
+  const byVariant = product.stockByVariant;
+  if (byVariant && typeof byVariant === 'object') {
+    return Object.values(byVariant).some(map => map && typeof map === 'object' && Object.values(map).some(n => Number(n) > 0));
+  }
+  return (Number(product.stock) || 0) > 0;
+}
+function appNotifyCheckFavourites() {
+  const watch = appNotifyRead(APP_NOTIFY_FAVS_KEY, {});
+  const next = {};
+  appWishlistProductIds.forEach(id => {
+    const product = appProductCache.get(String(id));
+    if (!product) { if (watch[id]) next[id] = watch[id]; return; }
+    const now = {price:appNotifyProductPrice(product), inStock:appNotifyProductInStock(product)};
+    const before = watch[id];
+    const name = product.name || 'A favourite';
+    const image = appProductImages(product)[0] || '';
+    if (before) {
+      if (!before.inStock && now.inStock) {
+        appNotifyAdd({id:'stock:' + id + ':' + Date.now(), kind:'stock', title:'Back in stock', body:name + ' is back in stock.', productId:String(id), image});
+      } else if (now.inStock && now.price > 0 && before.price > 0 && now.price < before.price) {
+        appNotifyAdd({id:'price:' + id + ':' + now.price, kind:'price', title:'Price drop', body:name + ' is now ' + appProductMoney(now.price) + ' (was ' + appProductMoney(before.price) + ').', productId:String(id), image});
+      }
+    }
+    next[id] = now;
+  });
+  appNotifyWrite(APP_NOTIFY_FAVS_KEY, next);
+}
+
+appNotifyRender();
+appAuth.onAuthStateChanged(user => { appNotifyCheckOrders(user); });
+appShopLoadProducts().then(appNotifyCheckFavourites).catch(() => {});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  appNotifyCheckOrders(appAuth.currentUser);
+  appShopLoadProducts().then(appNotifyCheckFavourites).catch(() => {});
+});
+// Any bottom-bar tab closes the notifications page first.
+document.addEventListener('click', event => {
+  if (!event.target.closest('.bottom-nav .nav-item')) return;
+  const view = document.getElementById('app-notify-view');
+  if (!view || view.hidden) return;
+  appNotifyClose(true);
+  if (location.hash === '#notifications') history.replaceState(null, '', location.pathname + location.search);
+}, true);
