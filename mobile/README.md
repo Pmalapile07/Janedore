@@ -40,6 +40,22 @@ declared in `android/app/src/main/AndroidManifest.xml`:
 <uses-permission android:name="android.permission.CAMERA" />
 ```
 
+## Settings in the Android project
+
+The `android/` folder is created on the computer by `npx cap add android`
+and is not in the repository. After creating it, make these two changes
+by hand:
+
+- `android/app/src/main/AndroidManifest.xml`: add the camera permission
+  above `</manifest>`:
+  ```
+  <uses-permission android:name="android.permission.CAMERA" />
+  ```
+- `android/variables.gradle`: the scanner needs Android 8 or newer:
+  ```
+  minSdkVersion = 26
+  ```
+
 ## App icon
 
 The icon artwork is in `assets/` (white Janedore mark on red). To apply it,
