@@ -3045,5 +3045,5 @@ html body #live-chat-bubble{display:none!important}
 
 /* Contact us opens the live chat: a small tag says so */
 .app-account-contact{display:flex!important;align-items:center;justify-content:space-between;gap:10px}
-.app-live-chat-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:#E0EBFF;color:#2E5FC9;font:600 11px/1 Inter,Arial,sans-serif}
+.app-live-chat-tag{display:inline-flex;align-items:center;gap:5px;padding:0;background:none;color:#2E5FC9;font:600 13px/1 Inter,Arial,sans-serif}
 .app-live-chat-tag i{font-size:13px;color:#2E5FC9}
