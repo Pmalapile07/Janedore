@@ -5528,21 +5528,55 @@ function appBrandMenuToggle(open) {
   menu.hidden = !show;
   button.setAttribute('aria-expanded', String(show));
 }
-function appBrandReportClose() {
-  document.getElementById('app-brand-report')?.remove();
+// Pop-up sheet from the bottom, like Refine: backdrop, drag handle (drag
+// down or tap outside to close), title and a scrolling body.
+function appBrandSheetClose() {
+  const sheet = document.getElementById('app-brand-sheet');
+  const backdrop = document.getElementById('app-brand-sheet-backdrop');
+  if (sheet) { sheet.classList.remove('is-open'); setTimeout(() => sheet.remove(), 260); }
+  if (backdrop) { backdrop.classList.remove('is-visible'); setTimeout(() => backdrop.remove(), 260); }
+}
+function appBrandSheetOpen(title, bodyHtml) {
+  document.getElementById('app-brand-sheet')?.remove();
+  document.getElementById('app-brand-sheet-backdrop')?.remove();
+  const backdrop = document.createElement('div');
+  backdrop.id = 'app-brand-sheet-backdrop';
+  backdrop.className = 'app-brand-sheet-backdrop';
+  const sheet = document.createElement('section');
+  sheet.id = 'app-brand-sheet';
+  sheet.className = 'app-brand-sheet';
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-modal', 'true');
+  sheet.setAttribute('aria-labelledby', 'app-brand-sheet-title');
+  sheet.innerHTML = '<div class="app-brand-sheet-drag"><span></span></div>' +
+    '<header class="app-brand-sheet-head"><h2 id="app-brand-sheet-title">' + appProductEscape(title) + '</h2><button type="button" class="app-brand-sheet-close" aria-label="Close"><i class="ph-thin ph-x" aria-hidden="true"></i></button></header>' +
+    '<div class="app-brand-sheet-body">' + bodyHtml + '</div>';
+  document.body.append(backdrop, sheet);
+  sheet.addEventListener('input', () => { const msg = sheet.querySelector('.app-brand-report-msg'); if (msg) msg.textContent = ''; });
+  requestAnimationFrame(() => { sheet.classList.add('is-open'); backdrop.classList.add('is-visible'); });
+  backdrop.addEventListener('click', appBrandSheetClose);
+  sheet.querySelector('.app-brand-sheet-close').addEventListener('click', appBrandSheetClose);
+  const drag = sheet.querySelector('.app-brand-sheet-drag');
+  let startY = 0, currentY = 0, dragging = false;
+  drag.addEventListener('pointerdown', event => { startY = currentY = event.clientY; dragging = true; sheet.classList.add('is-dragging'); drag.setPointerCapture(event.pointerId); });
+  drag.addEventListener('pointermove', event => { if (!dragging) return; currentY = event.clientY; sheet.style.setProperty('--sheet-drag-y', Math.max(0, currentY - startY) + 'px'); });
+  const finish = () => { if (!dragging) return; dragging = false; sheet.classList.remove('is-dragging'); sheet.style.removeProperty('--sheet-drag-y'); if (currentY - startY > 90) appBrandSheetClose(); };
+  drag.addEventListener('pointerup', finish);
+  drag.addEventListener('pointercancel', finish);
+  return sheet;
+}
+function appBrandSheetDone(sheet, heading, text) {
+  const body = sheet.querySelector('.app-brand-sheet-body');
+  body.innerHTML = '<div class="app-brand-report-done"><i class="ph ph-check-circle" aria-hidden="true"></i><p><strong>' + appProductEscape(heading) + '</strong></p><p>' + appProductEscape(text) + '</p><button type="button" class="app-brand-report-submit">Done</button></div>';
+  body.querySelector('button').addEventListener('click', appBrandSheetClose);
 }
 function appBrandReportOpen() {
   const brand = appBrandCurrent;
   if (!brand || !brand.id) return;
-  appBrandReportClose();
   const name = appBrandTitleCase(brand.brand || brand.name || 'this brand');
   const user = appAuth.currentUser;
   const email = user && !user.isAnonymous ? (user.email || '') : '';
-  const wrap = document.createElement('div');
-  wrap.id = 'app-brand-report';
-  wrap.className = 'app-brand-report';
-  wrap.innerHTML = '<div class="app-brand-report-sheet" role="dialog" aria-modal="true" aria-labelledby="app-brand-report-title">' +
-    '<div class="app-brand-report-head"><h2 id="app-brand-report-title">Report a concern</h2><button type="button" class="app-brand-report-close" aria-label="Close"><i class="ph-thin ph-x" aria-hidden="true"></i></button></div>' +
+  const sheet = appBrandSheetOpen('Report a concern',
     '<form id="app-brand-report-form">' +
       '<p class="app-brand-report-intro">Help us uphold the standards of Janedore. Reports about ' + appProductEscape(name) + ' are reviewed by our team and handled in strict confidence.</p>' +
       '<div class="app-brand-report-reasons">' + APP_BRAND_REPORT_REASONS.map((r, i) => '<label class="app-brand-report-reason"><input type="radio" name="reason" value="' + appProductEscape(r) + '"' + (i === 0 ? ' required' : '') + '><span>' + appProductEscape(r) + '</span></label>').join('') + '</div>' +
@@ -5552,10 +5586,8 @@ function appBrandReportOpen() {
       '<input id="app-brand-report-email" name="email" type="email" maxlength="200" autocomplete="email" value="' + appProductEscape(email) + '">' +
       '<div class="app-brand-report-msg" role="status"></div>' +
       '<button type="submit" class="app-brand-report-submit">Submit report</button>' +
-    '</form></div>';
-  document.body.appendChild(wrap);
-  wrap.querySelector('.app-brand-report-close').addEventListener('click', appBrandReportClose);
-  wrap.querySelector('form').addEventListener('submit', async event => {
+    '</form>');
+  sheet.querySelector('form').addEventListener('submit', async event => {
     event.preventDefault();
     const form = event.target;
     const msg = form.querySelector('.app-brand-report-msg');
@@ -5569,16 +5601,57 @@ function appBrandReportOpen() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Could not send your report. Please try again.');
       const sentTo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value.trim()) ? form.email.value.trim() : '';
-      form.innerHTML = '<div class="app-brand-report-done"><i class="ph ph-check-circle" aria-hidden="true"></i><p><strong>Thank you. Your report has been submitted.</strong></p><p>Our team will review it and take appropriate action. All reports are handled in strict confidence.' + (sentTo ? ' A confirmation has been sent to ' + appProductEscape(sentTo) + '.' : '') + '</p><button type="button" class="app-brand-report-submit">Done</button></div>';
-      form.querySelector('button').addEventListener('click', appBrandReportClose);
+      appBrandSheetDone(sheet, 'Thank you. Your report has been submitted.', 'Our team will review it and take appropriate action. All reports are handled in strict confidence.' + (sentTo ? ' A confirmation has been sent to ' + sentTo + '.' : ''));
     } catch (error) {
       msg.textContent = error.message;
       button.disabled = false; button.textContent = 'Submit report';
     }
   });
 }
+// Give feedback about a brand: saved with customer care messages (admin >
+// Messages, topic "Brand feedback") and emailed to the team, who can reply.
+function appBrandFeedbackOpen() {
+  const brand = appBrandCurrent;
+  if (!brand) return;
+  const brandName = appBrandTitleCase(brand.brand || brand.name || 'this brand');
+  const user = appAuth.currentUser;
+  const signedIn = user && !user.isAnonymous;
+  const sheet = appBrandSheetOpen('Give feedback',
+    '<form id="app-brand-feedback-form" novalidate>' +
+      '<p class="app-brand-report-intro">Tell us what you think of ' + appProductEscape(brandName) + ': what you love, or what could be better. Our team reads every message.</p>' +
+      '<label class="app-brand-report-label" for="app-brand-feedback-name">Name</label>' +
+      '<input id="app-brand-feedback-name" name="name" type="text" maxlength="100" autocomplete="name" value="' + appProductEscape(signedIn ? (user.displayName || '') : '') + '">' +
+      '<label class="app-brand-report-label" for="app-brand-feedback-email">Email address <span>(so we can reply)</span></label>' +
+      '<input id="app-brand-feedback-email" name="email" type="email" maxlength="200" autocomplete="email" value="' + appProductEscape(signedIn ? (user.email || '') : '') + '">' +
+      '<label class="app-brand-report-label" for="app-brand-feedback-message">Your feedback</label>' +
+      '<textarea id="app-brand-feedback-message" name="message" rows="5" maxlength="2800" placeholder="Share your thoughts on this brand."></textarea>' +
+      '<div class="app-brand-report-msg" role="status"></div>' +
+      '<button type="submit" class="app-brand-report-submit">Send feedback</button>' +
+    '</form>');
+  sheet.querySelector('form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.target;
+    const msg = form.querySelector('.app-brand-report-msg');
+    const button = form.querySelector('.app-brand-report-submit');
+    const name = form.name.value.trim(), email = form.email.value.trim(), text = form.message.value.trim();
+    if (!name) { msg.textContent = 'Please enter your name.'; form.name.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; form.email.focus(); return; }
+    if (!text) { msg.textContent = 'Please enter your feedback.'; form.message.focus(); return; }
+    button.disabled = true; button.textContent = 'Sending…'; msg.textContent = '';
+    try {
+      const res = await fetch('/api/contact', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, email, topic:'Brand feedback', message:'About ' + brandName + ':\n\n' + text})});
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'We couldn’t send your feedback. Please try again.');
+      appBrandSheetDone(sheet, 'Thank you for your feedback.', 'Our team has received it. A copy has been sent to ' + email + '.');
+    } catch (error) {
+      msg.textContent = error.message;
+      button.disabled = false; button.textContent = 'Send feedback';
+    }
+  });
+}
 document.addEventListener('click', event => {
   if (event.target.closest('#app-brand-more')) { appBrandMenuToggle(); return; }
   if (event.target.closest('#app-brand-report-open')) { appBrandMenuToggle(false); appBrandReportOpen(); return; }
+  if (event.target.closest('#app-brand-feedback-open')) { appBrandMenuToggle(false); appBrandFeedbackOpen(); return; }
   if (!event.target.closest('#app-brand-menu')) appBrandMenuToggle(false);
 });

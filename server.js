@@ -2771,7 +2771,7 @@ function injectCacheBust(html) {
 // customer, so a reply from the inbox goes straight to them. The customer
 // gets a copy. Limited to 5 messages an hour per IP address; the hidden
 // "website" field catches bots.
-const CONTACT_TOPICS = ['An order', 'Delivery', 'Returns and refunds', 'A product', 'Payment', 'My account', 'Something else'];
+const CONTACT_TOPICS = ['An order', 'Delivery', 'Returns and refunds', 'A product', 'Payment', 'My account', 'Something else', 'Brand feedback'];
 const contactHits = new Map();
 app.post('/api/contact', async (req, res) => {
   if (!adminDb) return res.status(503).json({ error: 'Not configured' });
