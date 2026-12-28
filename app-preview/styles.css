@@ -3050,3 +3050,5 @@ html body #live-chat-bubble{display:none!important}
 /* The chat's header clears the phone's status bar (clock, battery), like
    the app's own headers do. */
 html body #chat-window .chat-header{padding-top:calc(16px + env(safe-area-inset-top,0px))!important}
+/* Chat reply pop-up (shown on other tabs): a clearer border */
+html body #chat-preview{border:1px solid #cfcfcf!important}
