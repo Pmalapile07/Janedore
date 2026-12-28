@@ -2651,3 +2651,31 @@ body.app-cart-open.app-cart-nav-hidden .app-cart-sticky-checkout{
 /* Colour and size pickers on each bag item, like the website's. */
 .app-cart-item-pickers{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0 8px}
 .app-cart-item-pickers .app-cart-qty-select select{width:auto;max-width:150px;text-overflow:ellipsis}
+
+/* Bottom navigation: the selected tab's icon is the brand red (#C3143B), on
+   every tab and also while the bag is open, and the bag and favourites
+   counts are black circles with a white number. */
+.bottom-nav .nav-item.selected>.nav-regular-icon,
+.bottom-nav .nav-item.selected>i,
+.bottom-nav .nav-item.selected>svg,
+.bottom-nav .nav-item.selected>.home-mark,
+body.app-cart-open .bottom-nav .nav-item.selected>i,
+body.app-cart-open .bottom-nav .nav-item.selected>svg,
+body.app-cart-open .bottom-nav .nav-item.selected>.home-mark{
+  color:#C3143B!important;
+  -webkit-text-fill-color:#C3143B!important;
+  fill:#C3143B!important;
+  stroke:#C3143B!important;
+}
+.bottom-nav .nav-item.selected>svg *,
+.bottom-nav .nav-item.selected>.home-mark *,
+body.app-cart-open .bottom-nav .nav-item.selected>svg *,
+body.app-cart-open .bottom-nav .nav-item.selected>.home-mark *{
+  fill:#C3143B!important;
+  stroke:#C3143B!important;
+}
+.bottom-nav .nav-cart-count,
+.bottom-nav .nav-wishlist-count{
+  background:#111!important;
+  color:#fff!important;
+}
