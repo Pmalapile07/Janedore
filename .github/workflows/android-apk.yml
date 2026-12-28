@@ -61,6 +61,9 @@ jobs:
           manifest=app/src/main/AndroidManifest.xml
           grep -q 'android.permission.CAMERA' "$manifest" || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' "$manifest"
           sed -i -E 's/minSdkVersion = [0-9]+/minSdkVersion = 26/' variables.gradle
+          # Sign in with Google (@capacitor-firebase/authentication)
+          grep -q rgcfaIncludeGoogle variables.gradle || sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true/' variables.gradle
+          grep -n 'rgcfaIncludeGoogle' variables.gradle
           grep -n 'CAMERA\|android.hardware.camera' "$manifest"
           grep -n 'minSdkVersion' variables.gradle
 
