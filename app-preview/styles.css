@@ -2688,3 +2688,21 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{
 .app-new-in-wishlist.is-wishlisted i.ph-fill{
   font-family:"Phosphor-Fill"!important;
 }
+
+/* Bag: Select all, Move to favorites and Delete above the brands. */
+.app-cart-bulk-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 2px;padding:0 0 12px;border-bottom:1px solid #eee}
+.app-cart-select-all{display:inline-flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:#111;font:500 12px/1.2 Inter,Arial,sans-serif;cursor:pointer}
+.app-cart-bulk-actions{display:flex;align-items:center;gap:16px}
+.app-cart-bulk-action{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:#111;font:400 12px/1.2 Inter,Arial,sans-serif;cursor:pointer}
+.app-cart-bulk-action i{font-size:16px;line-height:1}
+.app-cart-bulk-action:disabled{color:#bdbdbd;cursor:default}
+
+/* Bag item: colour and size sit on the bottom line, level with Quantity and
+   the price, starting at the same left edge as the brand and name. */
+.app-cart-item-info{display:flex;flex-direction:column;min-width:0}
+/* The text column keeps 28px clear for the checkbox at the top right; the
+   bottom line can use it. */
+.app-cart-item-info>.app-cart-item-pickers{flex-wrap:nowrap;gap:0 14px;margin:auto -28px 0 0;padding-top:8px;min-width:0}
+.app-cart-item-info>.app-cart-item-pickers .app-cart-variant-select{min-width:0;flex:0 1 auto}
+.app-cart-item-info>.app-cart-item-pickers .app-cart-variant-select:last-child{flex-shrink:0}
+.app-cart-item-info>.app-cart-item-pickers .app-cart-qty-select select{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
