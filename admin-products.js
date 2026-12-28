@@ -862,7 +862,7 @@
       category:'', price:0, salePrice:null, badge:'', sizes:[], sizeUnit:'XS–XXL', stock:0,
       status:'draft', featured:false, description:'', productFeatures:'',
       compositionCare:'', shippingReturns:'', measurements:'', tags:[], collections:[],
-      shippingWeight:'', internationalShipping:false, onlineStore:true, seoTitle:'', metaDescription:'',
+      shippingWeight:'', internationalShipping:false, noReturns:false, onlineStore:true, seoTitle:'', metaDescription:'',
       variants:[{ color:'', swatch:'#111', images:{ model:[], ghost:[], detail:[] } }]
     };
 
@@ -1064,7 +1064,11 @@
         '</div><div class="pe-note">The box it ships in. Couriers charge on the bigger of the weight and the size, so measure the box, not the item.</div></div>' +
         field('Shipping &amp; returns note', '<input name="shippingReturns" value="' + esc(p.shippingReturns||'') + '" placeholder="e.g. Free shipping over R1000">') +
         field('International shipping', '<select name="internationalShipping" style="width:100%;"><option value="false"'+(p.internationalShipping?'':' selected')+'>No</option><option value="true"'+(p.internationalShipping?' selected':'')+'>Yes</option></select>',
-          'Free delivery is set per brand, in its brand details.')) +
+          'Free delivery is set per brand, in its brand details.') +
+        // A final-sale product can't be returned or exchanged: the bag and
+        // product page say so, and the returns and exchanges forms block it.
+        field('Returns and exchanges', '<select name="noReturns" style="width:100%;"><option value="false"'+(p.noReturns?'':' selected')+'>14-day returns and exchanges</option><option value="true"'+(p.noReturns?' selected':'')+'>No returns or exchanges (final sale)</option></select>',
+          'Use No returns for hygiene items such as swimwear, underwear and pierced earrings.')) +
 
       peSheet('gender', 'Gender', field('Gender', '<select name="gender" style="width:100%;">' + renderProductGenderOptions(p) + '</select>')) +
 
@@ -1521,6 +1525,7 @@
         return dims.lengthCm && dims.widthCm && dims.heightCm ? dims : null;
       })(),
       internationalShipping: form.internationalShipping.value === 'true',
+      noReturns:            !!(form.noReturns && form.noReturns.value === 'true'),
       onlineStore:          form.onlineStore ? form.onlineStore.value === 'true' : true,
       seoTitle:             form.seoTitle ? form.seoTitle.value : '',
       metaDescription:      form.metaDescription ? form.metaDescription.value : '',

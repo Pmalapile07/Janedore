@@ -730,6 +730,7 @@ async function renderProductPage(product) {
           <p class="product-by-brand-name"${productVendor?` onclick="navigateToVendor('${escapeJSString(productVendor.slug||productVendor.id)}')"`:''}>${product.brand||'JANEDORE'}${productVendor?' <i class="ph ph-arrow-right"></i>':''}</p>
         </div>
       </div>
+      ${product.noReturns === true ? `<div class="product-preorder-note"><i class="ph ph-prohibit" aria-hidden="true"></i><span><strong>Final sale</strong> · No returns or exchanges, for hygiene reasons.</span></div>` : ''}
       ${isPreorderProduct(product) ? `<div class="product-preorder-note"><i class="ph ph-calendar-blank" aria-hidden="true"></i><span><strong>Pre-order</strong>${product.preorderShipDate ? ` · Estimated dispatch: ${escapeHTML(preorderShipText(product.preorderShipDate))}` : ''}<br>Payment is taken at checkout. This item is dispatched separately once available.</span></div>` : ''}
       <div class="product-quantity-row" aria-label="Quantity selector">
         <span class="product-quantity-label">Quantity</span>
@@ -760,7 +761,7 @@ async function renderProductPage(product) {
             Shipping &amp; returns
             <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
-          <div class="info-accordion-body">${typeof freeDeliveryText === 'function' && freeDeliveryText(product) ? `<p><strong>${escapeHTML(freeDeliveryText(product))}</strong></p>` : ''}${typeof collectionText === 'function' && collectionText(product) ? `<p><strong>${escapeHTML(collectionText(product))}</strong></p>` : ''}<p>${product.shippingReturns||'Please see our delivery and returns policies for details.'}</p></div>
+          <div class="info-accordion-body">${typeof freeDeliveryText === 'function' && freeDeliveryText(product) ? `<p><strong>${escapeHTML(freeDeliveryText(product))}</strong></p>` : ''}${typeof collectionText === 'function' && collectionText(product) ? `<p><strong>${escapeHTML(collectionText(product))}</strong></p>` : ''}${product.noReturns === true ? '<p><strong>Final sale: no returns or exchanges.</strong> For hygiene reasons, this item can\'t be returned or exchanged unless it arrives faulty.</p>' : ''}<p>${product.shippingReturns||'Please see our delivery and returns policies for details.'}</p></div>
         </div>
         <div class="info-accordion-item" id="info-accordion-reviews">
           <div class="info-accordion-header" onclick="toggleInfoAccordion('reviews')">

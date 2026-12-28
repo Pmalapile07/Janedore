@@ -1221,7 +1221,9 @@ app.post('/api/orders/create', async (req, res) => {
         return Object.assign({}, item, {
           name: String(product.name || item.name || 'Product').slice(0, 200),
           brand: String(product.brand || 'JANEDORE').slice(0, 120),
-          vendorId: product.vendorId || null
+          vendorId: product.vendorId || null,
+          // Final sale at the time of purchase: returns-api.js blocks it.
+          noReturns: product.noReturns === true
         });
       });
       const vendorIds = [...new Set(canonicalItems.map(i => i.vendorId).filter(Boolean))];

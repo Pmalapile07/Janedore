@@ -908,7 +908,7 @@ function renderCartPage() {
         ${itemSize && itemSize !== 'OS' ? `<span class="cart-item-size">Size: <strong>${itemSize}</strong></span>` : ''}
       </div>
       <div class="cart-item-bottom">
-        <span class="cart-item-returns">Exchange or return within 14 days of delivery</span>
+        ${(getCartProduct(item.productId) || {}).noReturns === true ? '<span class="cart-item-returns is-final-sale">Final sale: no returns or exchanges</span>' : '<span class="cart-item-returns">Exchange or return within 14 days of delivery</span>'}
         <span class="cart-item-price${cartItemOnSale(item) ? ' is-sale' : ''}">${formatPrice(getCartItemLineTotal(item))}</span>
       </div>
     </div>`;
