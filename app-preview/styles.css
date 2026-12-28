@@ -2718,3 +2718,11 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{
 .app-cart-delivery-track{background:rgba(255,255,255,.8)}
 .app-cart-brand-group .app-cart-item-badge-slot{left:30px}
 .app-cart-item-info>.app-cart-return-note{white-space:nowrap}
+
+/* Bag photo: the box takes the photo's own shape (no grey bars), between
+   square and 2:3 so very wide or tall photos still fit; the label sits on
+   the photo's bottom edge. */
+.app-cart-item-image{position:relative;aspect-ratio:auto;height:auto;background:none}
+.app-cart-item-image img{width:100%;height:auto;max-height:165px;min-height:110px;object-fit:cover}
+.app-cart-item-image:not(:has(img)){aspect-ratio:3/4;background:#f4f4f4}
+.app-cart-brand-group .app-cart-item-image .app-cart-item-badge-slot,.app-cart-item-image .app-cart-item-badge-slot{position:absolute;left:0;bottom:0;top:auto;z-index:2}
