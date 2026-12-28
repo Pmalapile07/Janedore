@@ -2579,14 +2579,18 @@ function appCartToggleSelectAll() {
   }
 }
 // Move to favorites or delete every selected item.
-function appCartBulkAction(action) {
+// With an index, acts on that one item (its own icons, no confirmation);
+// without, on every selected item.
+function appCartBulkAction(action, onlyIndex) {
   const items = appProductCartItems();
   const state = appCartGetSelectionState(items);
-  const chosen = items.filter(function(item) { return state.selected.has(appCartSelectionLineKey(item)); });
+  const single = typeof onlyIndex === 'number';
+  const isChosen = function(item, index) { return single ? index === onlyIndex : state.selected.has(appCartSelectionLineKey(item)); };
+  const chosen = items.filter(isChosen);
   if (!chosen.length) return;
   const count = chosen.reduce(function(total, item) { return total + Math.max(1, Number(item.qty) || 1); }, 0);
   const label = count + (count === 1 ? ' item' : ' items');
-  if (action === 'delete' && !window.confirm('Remove ' + label + ' from your bag?')) return;
+  if (action === 'delete' && !single && !window.confirm('Remove ' + label + ' from your bag?')) return;
   if (action === 'favorites') {
     chosen.forEach(function(item) { if (item.productId) appWishlistProductIds.add(String(item.productId)); });
     try { localStorage.setItem(appWishlistStorageKey, JSON.stringify([...appWishlistProductIds])); } catch (error) {}
@@ -2596,7 +2600,7 @@ function appCartBulkAction(action) {
     appUpdateProductImageWishlist();
     if (typeof appRenderFavoritesPage === 'function') appRenderFavoritesPage();
   }
-  const remaining = items.filter(function(item) { return !state.selected.has(appCartSelectionLineKey(item)); });
+  const remaining = items.filter(function(item, index) { return !isChosen(item, index); });
   localStorage.setItem('janedore_cart', JSON.stringify(remaining));
   if (typeof scheduleBagSync === 'function') scheduleBagSync();
   appCartSelectionFeedback = '';
@@ -3807,10 +3811,13 @@ function appRenderCart(skipHydration) {
         '<div class="app-cart-item-info"><span class="app-cart-item-badge-slot">' + (badge ? '<span class="app-new-in-badge app-cart-item-badge' + (badge === 'Sale' ? ' is-sale' : '') + '">' + appProductEscape(badge) + '</span>' : '') + '</span>' +
         '<p class="app-cart-item-brand">' + appProductEscape(appFormatBrandName(item.brand || '')) + '</p>' +
         '<h2>' + appProductEscape(item.name || 'Product') + '</h2>' + (product ? '' : '<p class="app-cart-item-variant">' + appProductEscape((variant + size).replace(/^ · /, '')) + '</p>') +
-        '<div class="app-cart-item-quantity-wrap"><p class="app-cart-return-note" aria-label="Return or exchange within 14 days. Terms and conditions apply"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i><span>Return or exchange within 14 days. T&amp;Cs apply.</span></p></div>' +
+        '<p class="app-cart-return-note">14-day returns and exchanges</p>' +
         // Colour and size sit on the bottom line, level with Quantity and the price.
         (product ? appCartVariantPickersHtml(product, item, index) : '') + '</div>' +
         '<button type="button" class="app-cart-select-item' + (isSelected ? ' is-selected' : '') + '" data-cart-select-item="' + index + '" aria-pressed="' + String(isSelected) + '" aria-label="' + (isSelected ? 'Deselect ' : 'Select ') + appProductEscape(item.name || 'product') + '"><i class="ph ' + (isSelected ? 'ph-check' : '') + '" aria-hidden="true"></i></button>' +
+        // Under the tick box: remove this item, or move it to favorites.
+        '<button type="button" class="app-cart-item-icon is-delete" data-cart-item-delete="' + index + '" aria-label="Remove ' + appProductEscape(item.name || 'product') + ' from your bag"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>' +
+        (item.productId ? '<button type="button" class="app-cart-item-icon is-favorite" data-cart-item-favorite="' + index + '" aria-label="Move ' + appProductEscape(item.name || 'product') + ' to favorites"><i class="ph-thin ph-heart-straight" aria-hidden="true"></i></button>' : '') +
         '<div class="app-cart-item-price' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? ' is-sale' : '') + '">' + (Number(item.salePrice) > 0 && Number(item.salePrice) < Number(item.price) ? '<s>' + appCartFormat(Number(item.price) * quantity) + '</s><strong>' + appCartFormat(Number(item.salePrice) * quantity) + '</strong>' : appCartFormat(appCartUnitPrice(item) * quantity)) + '</div></article>';
     }).join('');
     return '<section class="app-cart-brand-group" data-brand-key="' + appProductEscape(encodeURIComponent(group.key)) + '">' + groupHeader + '<div class="app-cart-items">' + groupCards + '</div></section>';
@@ -3928,6 +3935,10 @@ if (appCartView) {
     if (event.target.closest('[data-cart-select-all]')) { appCartToggleSelectAll(); return; }
     const bulkButton = event.target.closest('[data-cart-bulk]');
     if (bulkButton) { if (!bulkButton.disabled) appCartBulkAction(bulkButton.dataset.cartBulk); return; }
+    const itemDelete = event.target.closest('[data-cart-item-delete]');
+    if (itemDelete) { appCartBulkAction('delete', Number(itemDelete.dataset.cartItemDelete)); return; }
+    const itemFavorite = event.target.closest('[data-cart-item-favorite]');
+    if (itemFavorite) { appCartBulkAction('favorites', Number(itemFavorite.dataset.cartItemFavorite)); return; }
     const itemSelectButton = event.target.closest('[data-cart-select-item]');
     if (itemSelectButton) {
       appCartToggleItemSelection(Number(itemSelectButton.dataset.cartSelectItem), itemSelectButton.getAttribute('aria-pressed') !== 'true');

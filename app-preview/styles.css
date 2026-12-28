@@ -2706,3 +2706,11 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{
 .app-cart-item-info>.app-cart-item-pickers .app-cart-variant-select{min-width:0;flex:0 1 auto}
 .app-cart-item-info>.app-cart-item-pickers .app-cart-variant-select:last-child{flex-shrink:0}
 .app-cart-item-info>.app-cart-item-pickers .app-cart-qty-select select{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Bag item: delete and favorite icons stacked under the tick box. */
+.app-cart-item-icon{position:absolute;right:0;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border:0;background:none;color:#111;cursor:pointer}
+.app-cart-item-icon i{font-size:19px;line-height:1}
+.app-cart-item-icon.is-delete{top:52px}
+.app-cart-item-icon.is-favorite{top:84px}
+/* One short line under the name instead of the two-line note. */
+.app-cart-item-info>.app-cart-return-note{display:block;margin:4px 0 0;color:#777;font:400 11px/1.3 Inter,Arial,sans-serif}
