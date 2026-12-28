@@ -5995,20 +5995,23 @@ function appNewsletterOpen() {
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-labelledby', 'app-newsletter-title');
   modal.innerHTML =
-    '<div class="app-newsletter-card">' +
+    '<div class="app-newsletter-wrap">' +
       '<button type="button" class="app-newsletter-close" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>' +
-      (image ? '<div class="app-newsletter-image"><img src="' + appProductEscape(image) + '" alt=""></div>' : '') +
-      '<div class="app-newsletter-body">' +
-        '<h2 id="app-newsletter-title">' + appProductEscape(heading) + '</h2>' +
-        '<p class="app-newsletter-sub">' + appProductEscape(subtext) + '</p>' +
-        '<form id="app-newsletter-form" novalidate>' +
-          '<input id="app-newsletter-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" placeholder="Email address" aria-label="Email address" value="' + appProductEscape(email) + '">' +
+      '<div class="app-env-back" aria-hidden="true"></div>' +
+      '<div class="app-env-flap" aria-hidden="true"></div>' +
+      '<div class="app-env-paper-clip"><div class="app-env-paper">' +
+        '<div class="app-env-image">' + (image ? '<img src="' + appProductEscape(image) + '" alt="">' : '') + '<h2 id="app-newsletter-title">' + appProductEscape(heading) + '</h2></div>' +
+        '<form id="app-newsletter-form" class="app-env-form" novalidate>' +
+          '<input id="app-newsletter-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" placeholder="Email address" aria-label="Email address" aria-describedby="app-newsletter-sub" value="' + appProductEscape(email) + '">' +
           '<div class="app-newsletter-msg" role="status"></div>' +
           '<button type="submit" class="app-newsletter-submit">Subscribe</button>' +
         '</form>' +
-        '<p class="app-newsletter-disclaimer">' + appProductEscape(disclaimer) + '</p>' +
-      '</div>' +
-    '</div>';
+      '</div></div>' +
+      '<div class="app-env-fold-left" aria-hidden="true"></div>' +
+      '<div class="app-env-fold-right" aria-hidden="true"></div>' +
+      '<div class="app-env-front" aria-hidden="true"></div>' +
+    '</div>' +
+    '<p class="app-newsletter-disclaimer" id="app-newsletter-sub">' + appProductEscape(subtext) + ' ' + appProductEscape(disclaimer) + '</p>';
   document.body.appendChild(modal);
   requestAnimationFrame(() => modal.classList.add('is-open'));
   modal.addEventListener('click', event => {
@@ -6027,10 +6030,12 @@ function appNewsletterOpen() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'We couldn’t sign you up. Please try again.');
       appNewsletterMark('subscribed');
-      modal.querySelector('.app-newsletter-body').innerHTML =
-        '<h2 id="app-newsletter-title">' + (data.already ? 'You’re already on the list' : 'You’re on the list') + '</h2>' +
-        '<p class="app-newsletter-sub">We’ll email ' + appProductEscape(value) + ' about new arrivals, brand launches and offers.</p>' +
-        '<button type="button" class="app-newsletter-submit" data-newsletter-done>Continue shopping</button>';
+      form.outerHTML =
+        '<div class="app-env-form app-env-done">' +
+          '<p>' + (data.already ? 'You’re already on the list' : 'You’re on the list') + '</p>' +
+          '<span>We’ll email ' + appProductEscape(value) + '</span>' +
+          '<button type="button" class="app-newsletter-submit" data-newsletter-done>Continue shopping</button>' +
+        '</div>';
     } catch (error) {
       msg.textContent = error.message;
       button.disabled = false; button.textContent = 'Subscribe';
