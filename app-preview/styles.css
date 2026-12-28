@@ -3042,3 +3042,8 @@ body.app-cart-open.app-cart-empty-state,body.app-cart-open.app-cart-empty-state 
 html body #live-chat-bubble{display:none!important}
 #chat-window{z-index:200!important}
 .app-account-notify + .app-account-notify{margin-top:0;border-top:0}
+
+/* Contact us opens the live chat: a small tag says so */
+.app-account-contact{display:flex!important;align-items:center;justify-content:space-between;gap:10px}
+.app-live-chat-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:#E0EBFF;color:#2E5FC9;font:600 11px/1 Inter,Arial,sans-serif}
+.app-live-chat-tag i{font-size:13px;color:#2E5FC9}
