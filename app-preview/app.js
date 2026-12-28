@@ -4376,7 +4376,22 @@ async function appQRStartCamera() {
     video.muted = true;
     video.playsInline = true;
     video.srcObject = stream;
-    await video.play();
+    // Android's in-app browser can refuse play() once the tap that opened
+    // the scanner has passed (the permission prompt sits in between). The
+    // camera itself is open, and ZXing starts the video again below, so a
+    // refused play() must not be reported as a blocked camera.
+    let videoPlaying = true;
+    try { await video.play(); } catch (playError) {
+      videoPlaying = false;
+      console.warn('[APP SCAN] Video play refused:', playError && playError.name);
+    }
+    if (!videoPlaying) {
+      // A tap always counts as permission to play video.
+      status.textContent = 'Tap here to start the camera.';
+      await new Promise(resolve => frame.addEventListener('click', resolve, { once: true }));
+      if (requestId !== appQRCameraRequest || document.getElementById('app-qr-scan-view')?.hidden) return;
+      try { await video.play(); } catch (playError) { console.warn('[APP SCAN] Video play refused after tap:', playError && playError.name); }
+    }
     appQRReader = appQRReader || new window.ZXingBrowser.BrowserMultiFormatReader();
     appQRScanActive = true;
     status.textContent = 'Point your camera at a brand QR code or product barcode.';
@@ -4406,20 +4421,21 @@ async function appQRStartCamera() {
     video.srcObject = null;
     frame.classList.add('has-error');
     console.warn('[APP SCAN] Camera start failed:', error && error.name, error && error.message);
+    const errorCode = error && error.name ? ' (' + error.name + ')' : '';
     if (error && (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError' || error.name === 'SecurityError')) {
       // Inside the Android or iPhone app the phone's own settings decide;
       // in a browser it is that site's camera setting.
-      status.textContent = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()
+      status.textContent = (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()
         ? 'Janedore needs your camera to scan codes. Open your phone’s Settings, go to Apps, then Janedore, then Permissions, set Camera to Allow, and try again.'
-        : 'Your browser blocked camera access. Allow the camera for Janedore in your browser’s site settings, then reload this page and try again.';
+        : 'Your browser blocked camera access. Allow the camera for Janedore in your browser’s site settings, then reload this page and try again.') + errorCode;
     } else if (error && error.name === 'NotFoundError') {
-      status.textContent = 'No camera was found on this device.';
+      status.textContent = 'No camera was found on this device.' + errorCode;
     } else if (error && (error.name === 'NotReadableError' || error.name === 'AbortError')) {
-      status.textContent = 'The camera could not be opened. Close other apps using the camera, then try again.';
+      status.textContent = 'The camera could not be opened. Close other apps using the camera, then try again.' + errorCode;
     } else if (error && error.name === 'OverconstrainedError') {
-      status.textContent = 'The rear camera could not be selected. Check your camera settings and try again.';
+      status.textContent = 'The rear camera could not be selected. Check your camera settings and try again.' + errorCode;
     } else {
-      status.textContent = 'The camera could not be started. Check that Janedore is allowed to use the camera, then try again.';
+      status.textContent = 'The camera could not be started. Check that Janedore is allowed to use the camera, then try again.' + errorCode;
     }
   }
 }
