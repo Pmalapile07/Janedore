@@ -5747,3 +5747,44 @@ async function appPushStart() {
   }
 }
 appAuth.onAuthStateChanged(user => { if (user && !user.isAnonymous) { appPushStart(); appPushSaveToken(user); } });
+
+// "Send a test notification" (Notifications page): shown in the Android app
+// only. Makes sure notifications are allowed and this phone is saved on the
+// account, then asks the server (server.js /api/push/test) to send one.
+APP_NOTIFY_ICONS.test = 'ph-bell-ringing';
+(function appPushTestInit() {
+  const box = document.getElementById('app-push-test');
+  const btn = document.getElementById('app-push-test-btn');
+  const msg = document.getElementById('app-push-test-msg');
+  if (!box || !btn || !msg) return;
+  if (appPushPlugin()) box.hidden = false;
+  const say = text => { msg.textContent = text; };
+  btn.addEventListener('click', async () => {
+    const Push = appPushPlugin();
+    if (!Push) { say('Test notifications work in the Janedore app for Android.'); return; }
+    const user = appAuth.currentUser;
+    if (!user || user.isAnonymous) { say('Sign in first, then try again.'); return; }
+    btn.disabled = true; say('Checking this phone…');
+    try {
+      let permission = await Push.checkPermissions();
+      if (permission.receive !== 'granted') permission = await Push.requestPermissions();
+      if (permission.receive !== 'granted') { say('Notifications are off for Janedore. Turn them on in Settings > Apps > Janedore > Notifications, then try again.'); return; }
+      await appPushStart();
+      await Push.register();
+      let token = localStorage.getItem(APP_PUSH_TOKEN_KEY);
+      for (let i = 0; !token && i < 20; i++) { await new Promise(r => setTimeout(r, 250)); token = localStorage.getItem(APP_PUSH_TOKEN_KEY); }
+      if (!token) { say('This phone couldn’t connect to notifications. Check your internet connection and try again.'); return; }
+      await appProductDb.collection('customers').doc(user.uid).set({pushTokens:firebase.firestore.FieldValue.arrayUnion(token), pushUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+      const res = await fetch('/api/push/test', {method:'POST', headers:{'Authorization':'Bearer ' + await user.getIdToken()}});
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { say(data.error || 'Could not send the test. Try again.'); return; }
+      if (!data.ok) { say('This phone isn’t saved on your account yet. Try again in a moment.'); return; }
+      say('Sent. Close the app now: the test arrives in about 10 seconds.');
+    } catch (error) {
+      say('Could not send the test. Try again.');
+      console.warn('[push] test', error && error.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();

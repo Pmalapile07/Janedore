@@ -2494,6 +2494,32 @@ async function sendPushToCustomer(uid, message) {
   if (dead.length) await ref.update({ pushTokens: admin.firestore.FieldValue.arrayRemove(...dead) }).catch(() => {});
   return { sent: result.successCount, failed: result.failureCount };
 }
+// The app's "Send a test notification" button (Notifications page). Sent
+// after a short wait so the customer can close the app first: while the
+// app is open, Android hands it to the app's bell instead of the phone.
+app.post('/api/push/test', async (req, res) => {
+  if (!adminDb) return res.status(503).json({ error: 'Not configured' });
+  if (rateLimited(req, 'push-test', 5, 10 * 60 * 1000)) return res.status(429).json({ error: 'Please wait a few minutes before sending another test.' });
+  const match = (req.headers.authorization || '').match(/^Bearer (.+)$/);
+  if (!match) return res.status(401).json({ error: 'Sign in first.' });
+  let uid;
+  try { uid = (await admin.auth().verifyIdToken(match[1])).uid; }
+  catch (e) { return res.status(401).json({ error: 'Sign in again, then try once more.' }); }
+  try {
+    const doc = await adminDb.collection('customers').doc(uid).get();
+    const phones = doc.exists && Array.isArray(doc.data().pushTokens) ? doc.data().pushTokens.filter(Boolean).length : 0;
+    if (!phones) return res.json({ ok: false, phones: 0 });
+    setTimeout(() => {
+      sendPushToCustomer(uid, { title: 'Notifications are on', body: 'This is a test from Janedore. Order updates will arrive like this.', data: { kind: 'test' } })
+        .then((r) => console.log('[PUSH] Test for', uid, JSON.stringify(r)))
+        .catch((e) => console.warn('[PUSH] Test for', uid, e.message));
+    }, 8000);
+    res.json({ ok: true, phones });
+  } catch (e) {
+    console.error('[PUSH] Test', e.message);
+    res.status(500).json({ error: 'Could not send the test.' });
+  }
+});
 async function pushOrderUpdate(orderId) {
   try {
     if (!adminDb || !orderId) return;

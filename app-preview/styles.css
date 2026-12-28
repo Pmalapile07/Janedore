@@ -2996,3 +2996,12 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{
   color:#fff!important;
   -webkit-text-fill-color:#fff!important;
 }
+
+/* Test notification button (Notifications page, Android app only) */
+.app-push-test{padding:24px 16px 8px;text-align:center}
+.app-push-test[hidden]{display:none}
+.app-push-test-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:340px;height:46px;border:1px solid #111;border-radius:0;background:#fff;color:#111;font:600 13px/1 Inter,Arial,sans-serif;cursor:pointer}
+.app-push-test-btn i{font-size:18px}
+.app-push-test-btn:disabled{opacity:.5}
+.app-push-test-msg{margin:12px auto 0;max-width:340px;font:400 13px/1.45 Inter,Arial,sans-serif;color:#444}
+.app-push-test-msg:empty{display:none}
