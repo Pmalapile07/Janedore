@@ -94,7 +94,46 @@ function renderHero(hero) {
     btnEl.classList.remove('skeleton-text');
     btnEl.onclick = function () { goToSiteLink(hero.buttonLink || { type: 'products' }); };
   }
-  loadBackgroundImage(document.getElementById('hero-bg'), hero.imageUrl, 1600);
+  const bg = document.getElementById('hero-bg');
+  loadBackgroundImage(bg, hero.imageUrl, 1600);
+  setHeroVideo(bg, hero.videoUrl);
+}
+
+// Optional hero video (Admin > Homepage > Hero > Video): plays silently on
+// a loop over the hero image, which stays as the fallback while it loads
+// or if the video can't play.
+function heroVideoURL(url) {
+  url = String(url || '').trim();
+  if (!/^https:\/\//i.test(url)) return '';
+  // Cloudinary: let it pick the right quality for the device.
+  return url.replace('/video/upload/v', '/video/upload/q_auto/v');
+}
+function setHeroVideo(bg, url) {
+  if (!bg) return;
+  const src = heroVideoURL(url);
+  let video = bg.querySelector('video.hero-video');
+  if (!src) { if (video) video.remove(); return; }
+  if (video && video.dataset.src === src) return;
+  if (!video) {
+    video = document.createElement('video');
+    video.className = 'hero-video';
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('aria-hidden', 'true');
+    video.preload = 'auto';
+    video.addEventListener('playing', () => video.classList.add('is-playing'));
+    video.addEventListener('error', () => video.remove());
+    bg.appendChild(video);
+  }
+  video.dataset.src = src;
+  video.src = src;
+  const play = video.play();
+  if (play && play.catch) play.catch(() => {});
 }
 
 // Homepage section headings sit on one line, exactly as typed in admin.

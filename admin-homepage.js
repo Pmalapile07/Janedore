@@ -126,6 +126,35 @@
     wrap.innerHTML = valueControlHtml(prefix, sel.value, '');
   };
 
+  // Hero video: the same Cloudinary upload as images (admin.js
+  // _cloudinaryUpload), sent as a video.
+  window._uploadHeroVideoTo = function (btn) {
+    var target = btn.previousElementSibling;
+    if (!target) return;
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'video/mp4,video/quicktime,video/webm';
+    input.style.display = 'none';
+    document.body.appendChild(input);
+    input.onchange = function () {
+      var file = input.files && input.files[0];
+      if (input.parentNode) input.parentNode.removeChild(input);
+      if (!file) return;
+      if (!/^video\//.test(file.type)) { showToast(file.name + ' is not a video', 'error'); return; }
+      if (file.size > 100000000) { showToast(file.name + ' is too large (max 100MB)', 'error'); return; }
+      var label = btn.innerHTML;
+      btn.disabled = true; btn.textContent = 'Uploading…';
+      window._cloudinaryUpload(file, 'video').then(function (result) {
+        target.value = result.secure_url;
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        showToast('Video uploaded. Save to put it live.');
+      }).catch(function (err) {
+        showToast('Upload failed: ' + err.message, 'error');
+      }).then(function () { btn.disabled = false; btn.innerHTML = label; });
+    };
+    input.click();
+  };
+
   function imageFieldHtml(name, url, label) {
     return (
       '<div class="form-group" style="padding:0;">' +
@@ -277,6 +306,15 @@
       accordionSectionHtml('ph-image', 'Hero',
         thumbHtml(hero.imageUrl) + '<span>' + esc(hero.heading || 'Heading') + '</span>',
         imageFieldHtml('heroImage', hero.imageUrl, 'Image') +
+        '<div class="form-group" style="padding:0;">' +
+          '<label>Video <span style="font-weight:400;color:#888;">(optional)</span></label>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<input name="heroVideo" value="' + esc(hero.videoUrl || '') + '" placeholder="https://..." style="flex:1;">' +
+            '<button type="button" class="btn btn-sm btn-ghost" onclick="window._uploadHeroVideoTo(this)"><i class="ph-light ph-film-strip"></i> Upload</button>' +
+          '</div>' +
+          (hero.videoUrl ? '<video src="' + esc(hero.videoUrl) + '" muted playsinline loop autoplay style="max-width:160px;max-height:200px;object-fit:cover;border-radius:6px;margin-top:6px;display:block;"></video>' : '') +
+          '<p class="account-muted" style="font-size:11px;margin:6px 0 0;">Plays silently on a loop in place of the image, on the website and in the app. The image still shows while the video loads. MP4, up to 100MB; under 20 seconds and portrait works best on phones. Clear the URL to go back to the image.</p>' +
+        '</div>' +
         '<div class="form-group" style="padding:0;"><label>Heading</label><input name="heroHeading" value="' + esc(hero.heading || '') + '" placeholder="Heading"></div>' +
         '<div class="form-group" style="padding:0;"><label>Button Text</label><input name="heroButtonText" value="' + esc(hero.buttonText || '') + '" placeholder="Button"></div>' +
         linkFieldHtml('heroButtonLink', hero.buttonLink, 'Button Link'),
@@ -500,6 +538,7 @@
       logoUrl: form.logoImage.value.trim(),
       hero: {
         imageUrl: form.heroImage.value.trim(),
+        videoUrl: form.heroVideo.value.trim(),
         heading: form.heroHeading.value.trim(),
         buttonText: form.heroButtonText.value.trim(),
         buttonLink: readLink('heroButtonLink')
