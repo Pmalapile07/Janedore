@@ -3047,3 +3047,6 @@ html body #live-chat-bubble{display:none!important}
 .app-account-contact{display:flex!important;align-items:center;justify-content:space-between;gap:10px}
 .app-live-chat-tag{display:inline-flex;align-items:center;gap:5px;padding:0;background:none;color:#2E5FC9;font:600 13px/1 Inter,Arial,sans-serif}
 .app-live-chat-tag i{font-size:13px;color:#2E5FC9}
+/* The chat's header clears the phone's status bar (clock, battery), like
+   the app's own headers do. */
+html body #chat-window .chat-header{padding-top:calc(16px + env(safe-area-inset-top,0px))!important}
