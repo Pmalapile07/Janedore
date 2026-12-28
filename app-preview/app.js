@@ -5001,7 +5001,7 @@ function appNotifyRender() {
   if (!root) return;
   const list = appNotifyList();
   if (!list.length) {
-    root.innerHTML = '<div class="app-notify-empty"><i class="ph-thin ph-bell" aria-hidden="true"></i><h2>No notifications yet</h2><p>We’ll let you know here when your order is on its way, and when a favourite is back in stock or cheaper.</p></div>';
+    root.innerHTML = '<div class="app-notify-empty"><i class="ph-thin ph-bell" aria-hidden="true"></i><h2>No notifications yet</h2><p>We’ll let you know here when your order is on its way, when a favourite is back in stock or cheaper, and when a brand you follow has something new.</p></div>';
     return;
   }
   root.innerHTML = list.map(item =>
@@ -5165,3 +5165,68 @@ document.addEventListener('click', event => {
   appNotifyClose(true);
   if (location.hash === '#notifications') history.replaceState(null, '', location.pathname + location.search);
 }, true);
+
+// New products from followed brands (Follow on the brand page; kept on the
+// phone and on the account as customers/{uid}.followedBrands). Each brand's
+// products are remembered from when it was first followed, so only ones
+// added after that count as new.
+const APP_NOTIFY_BRANDS_KEY = 'janedore_notify_brand_seen_v1';
+const APP_FOLLOW_KEY = 'janedore_followed_brands_v1';
+function appFollowKey(brand) { return String((brand && (brand.id || brand.name)) || '').trim().toLowerCase(); }
+function appFollowedBrands() {
+  const list = appNotifyRead(APP_FOLLOW_KEY, []);
+  return Array.isArray(list) ? list.filter(b => b && (b.id || b.name)) : [];
+}
+async function appFollowSyncFromAccount(user) {
+  if (!user || user.isAnonymous) return;
+  try {
+    const doc = await appProductDb.collection('customers').doc(user.uid).get();
+    const saved = doc.exists && Array.isArray(doc.data().followedBrands) ? doc.data().followedBrands : [];
+    const merged = saved.slice();
+    appFollowedBrands().forEach(b => { if (!merged.some(m => appFollowKey(m) === appFollowKey(b))) merged.push(b); });
+    appNotifyWrite(APP_FOLLOW_KEY, merged);
+  } catch (error) {
+    console.warn('[notifications] followed brands', error);
+  }
+}
+function appNotifyBrandMatches(brand, product) {
+  if (brand.id && product.vendorId === brand.id) return true;
+  const a = String(brand.name || '').trim().toLowerCase(), b = String(product.brand || '').trim().toLowerCase();
+  return !!a && a === b;
+}
+function appNotifyCheckBrands() {
+  const followed = appFollowedBrands();
+  const seen = appNotifyRead(APP_NOTIFY_BRANDS_KEY, {});
+  const next = {};
+  followed.forEach(brand => {
+    const key = appFollowKey(brand);
+    const products = appShopProducts.filter(product => appNotifyBrandMatches(brand, product));
+    const ids = products.map(product => String(product.id));
+    if (!Array.isArray(seen[key])) { next[key] = ids; return; }
+    const known = new Set(seen[key]);
+    const fresh = products.filter(product => !known.has(String(product.id)));
+    next[key] = Array.from(new Set(seen[key].concat(ids)));
+    if (!fresh.length) return;
+    const name = appFormatBrandName(brand.name || fresh[0].brand || 'A brand you follow');
+    if (fresh.length === 1) {
+      const product = fresh[0];
+      appNotifyAdd({id:'brand:' + key + ':' + product.id, kind:'brand', title:name + ' has something new', body:product.name || 'A new product', productId:String(product.id), image:appProductImages(product)[0] || ''});
+    } else {
+      appNotifyAdd({id:'brand:' + key + ':' + fresh.map(p => p.id).sort().join(','), kind:'brand', title:name + ' has ' + fresh.length + ' new products', body:fresh.slice(0, 2).map(p => p.name).filter(Boolean).join(', ') + (fresh.length > 2 ? ' and more' : ''), brandSlug:String(brand.slug || brand.id || ''), image:appProductImages(fresh[0])[0] || ''});
+    }
+  });
+  appNotifyWrite(APP_NOTIFY_BRANDS_KEY, next);
+}
+APP_NOTIFY_ICONS.brand = 'ph-sparkle';
+appAuth.onAuthStateChanged(user => { appFollowSyncFromAccount(user).then(() => appShopLoadProducts()).then(appNotifyCheckBrands).catch(() => {}); });
+appShopLoadProducts().then(appNotifyCheckBrands).catch(() => {});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') appShopLoadProducts().then(appNotifyCheckBrands).catch(() => {});
+});
+// A notification for several new products opens the brand's page.
+document.addEventListener('click', event => {
+  const row = event.target.closest('[data-notify-id]');
+  if (!row) return;
+  const item = appNotifyList().find(entry => entry.id === row.dataset.notifyId);
+  if (item && item.brandSlug && !item.productId) window.location.href = '/brands/' + encodeURIComponent(item.brandSlug);
+});
