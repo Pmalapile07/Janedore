@@ -5956,12 +5956,13 @@ function appSetHeroVideo(url) {
 }
 
 // ---------------------------------------------------------------------------
-// Newsletter pop-up: once per phone, 20 seconds into browsing, never over a
+// Newsletter pop-up: APP_NEWSLETTER_DELAY_SECONDS into browsing, never over a
 // product, the bag, a sheet, the chat or the welcome screen (it waits until
 // they're closed). The words come from Admin > Homepage > Newsletter, like
 // the website's; sign-ups go to Admin > Newsletter (server.js
 // /api/newsletter-subscribe). Closing it counts as seen.
 const APP_NEWSLETTER_KEY = 'janedore_app_newsletter_v1';
+const APP_NEWSLETTER_DELAY_SECONDS = 10;
 // For now (while it's being tested) it shows once per app launch: the mark
 // lives in sessionStorage, which a fresh launch starts empty. Set
 // APP_NEWSLETTER_ONCE_EVER to true to go back to once per phone.
@@ -6014,6 +6015,22 @@ function appNewsletterOpen() {
     '<p class="app-newsletter-disclaimer" id="app-newsletter-sub">' + appProductEscape(subtext) + ' ' + appProductEscape(disclaimer) + '</p>';
   document.body.appendChild(modal);
   requestAnimationFrame(() => modal.classList.add('is-open'));
+  // Once the paper has risen (.28s delay + .55s in styles.css), the heading
+  // types itself out. The full heading stays readable to screen readers.
+  const title = modal.querySelector('#app-newsletter-title');
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (title && !reduceMotion) {
+    title.setAttribute('aria-label', heading);
+    title.innerHTML = '<span class="app-env-typed" aria-hidden="true"></span><span class="app-env-caret" aria-hidden="true"></span>';
+    const typed = title.querySelector('.app-env-typed');
+    let i = 0;
+    setTimeout(function typeNext() {
+      if (!document.body.contains(title)) return;
+      typed.textContent = heading.slice(0, ++i);
+      if (i < heading.length) setTimeout(typeNext, 70);
+      else setTimeout(() => title.classList.add('is-typed'), 900);
+    }, 900);
+  }
   modal.addEventListener('click', event => {
     if (event.target === modal || event.target.closest('.app-newsletter-close') || event.target.closest('[data-newsletter-done]')) appNewsletterClose();
   });
@@ -6048,7 +6065,7 @@ function appNewsletterOpen() {
   const timer = setInterval(() => {
     if (document.visibilityState !== 'visible') return;
     browsed += 1;
-    if (browsed < 20 || appNewsletterBusy()) return;
+    if (browsed < APP_NEWSLETTER_DELAY_SECONDS || appNewsletterBusy()) return;
     clearInterval(timer);
     if (!appNewsletterSeen()) appNewsletterOpen();
   }, 1000);

@@ -3079,7 +3079,7 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
    the paper. The envelope pops in, then the paper rises out of it.
    Everything is laid out on a 320px-wide envelope (267px tall, its top
    152px down the wrap) and scaled down on narrower phones. */
-.app-newsletter{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;background:rgba(0,0,0,.55);opacity:0;transition:opacity .2s ease}
+.app-newsletter{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:24px 20px calc(64px + env(safe-area-inset-bottom,0px) + 16px);background:rgba(0,0,0,.55);opacity:0;transition:opacity .2s ease}
 .app-newsletter.is-open{opacity:1}
 .app-newsletter-wrap{position:relative;flex:0 0 auto;width:320px;height:419px;filter:drop-shadow(0 22px 30px rgba(0,0,0,.35));transform:scale(.86);opacity:0;transition:transform .32s cubic-bezier(.2,1.3,.4,1),opacity .2s ease}
 .app-newsletter.is-open .app-newsletter-wrap{transform:scale(1);opacity:1}
@@ -3112,3 +3112,9 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 @media(max-width:359px){.app-newsletter.is-open .app-newsletter-wrap{transform:scale(.88)}}
 @media(max-height:620px){.app-newsletter.is-open .app-newsletter-wrap{transform:scale(.82)}.app-newsletter-disclaimer{margin-top:0}}
 @media(prefers-reduced-motion:reduce){.app-newsletter-wrap,.app-env-paper{transition:none}}
+/* Newsletter: sits just above the bottom menu (64px + phone's gesture bar,
+   then 16px); the heading types itself with a blinking caret. */
+.app-env-image h2{min-height:32px}
+.app-env-caret{display:inline-block;width:2px;height:.9em;margin-left:3px;vertical-align:-.08em;background:#fff;animation:app-env-caret .8s steps(1) infinite}
+.app-env-image h2.is-typed .app-env-caret{display:none}
+@keyframes app-env-caret{50%{opacity:0}}
