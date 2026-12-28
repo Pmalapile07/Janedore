@@ -37,6 +37,20 @@
   // Cached so we only hit Firestore once per session.
   var _adminProfileCache = null;
 
+  // After a reply, the customer's phone gets a notification if they use the
+  // app signed in (server.js /api/chat/notify-reply). Never blocks the send.
+  function notifyCustomerPhone(sessionId, text) {
+    var user = window._currentUser || (firebase.auth && firebase.auth().currentUser);
+    if (!user || !user.getIdToken) return;
+    user.getIdToken().then(function (token) {
+      return fetch('/api/chat/notify-reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ sessionId: sessionId, text: String(text || '').slice(0, 300) })
+      });
+    }).catch(function () {});
+  }
+
   function getAdminId() {
     try {
       var user = firebase.auth().currentUser;
@@ -679,7 +693,10 @@
       updates[INBOX_ROOT + '/' + sessionId + '/lastMessage']                       = text;
       updates[INBOX_ROOT + '/' + sessionId + '/lastMessageAt']                     = ts;
       updates[INBOX_ROOT + '/' + sessionId + '/unreadCount']                       = 0;
-      return rtdb.ref('/').update(updates);
+      return rtdb.ref('/').update(updates).then(function (result) {
+        notifyCustomerPhone(sessionId, text);
+        return result;
+      });
     },
 
     // Writes a system message visible to both admin and customer.
