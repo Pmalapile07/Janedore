@@ -85,6 +85,7 @@ module.exports = function registerReturns(app, deps) {
       if (order.paymentStatus !== 'paid') blocked = 'This order can’t be ' + (kind === 'exchange' ? 'exchanged.' : 'returned.');
       else if (!delivered) blocked = 'Not delivered yet';
       else if (deadline < new Date()) blocked = noun + ' window closed on ' + deadline.toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
+      else if (item.noReturns === true) blocked = 'Final sale: no returns or exchanges';
       else if (!remaining) blocked = 'Already returned or exchanged';
       return {
         index, productId: item.productId || '', variantIndex: item.variantIndex || 0, name: item.name || '', brand: item.brand || 'JANEDORE',

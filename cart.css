@@ -261,6 +261,7 @@ body:has(#page-checkout.active) #main-nav .search-bar-row {
   margin-top: 12px;
 }
 .cart-item-returns { font-size: 11px; color: #888; }
+.cart-item-returns.is-final-sale { color: #111; }
 .cart-item-price { font-size: 15px; font-weight: 600; white-space: nowrap; }
 
 /* Collapsed promo-code row; toggle aligns with the cart item remove control. */
