@@ -3819,7 +3819,7 @@ app.get('/api/app-homepage', async (req, res) => {
       heroImageUrl: adminImageURL(hero.imageUrl, 1600),
       heroVideoUrl: /^https:\/\//i.test(String(hero.videoUrl || '').trim()) ? String(hero.videoUrl).trim().replace('/video/upload/v', '/video/upload/q_auto/v') : '',
       heroHeading: String(hero.heading || ''),
-      newsletter: { heading: String((homepage.newsletter || {}).heading || ''), subtext: String((homepage.newsletter || {}).subtext || ''), disclaimer: String((homepage.newsletter || {}).disclaimer || '') },
+      newsletter: { imageUrl: adminImageURL((homepage.newsletter || {}).imageUrl || hero.imageUrl, 900), heading: String((homepage.newsletter || {}).heading || ''), subtext: String((homepage.newsletter || {}).subtext || ''), disclaimer: String((homepage.newsletter || {}).disclaimer || '') },
       heroButtonText: String(hero.buttonText || ''),
       heroButtonLink: hero.buttonLink || { type: 'products' },
       categories

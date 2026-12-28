@@ -5966,38 +5966,66 @@ function appNewsletterSeen() { try { return !!localStorage.getItem(APP_NEWSLETTE
 function appNewsletterMark(value) { try { localStorage.setItem(APP_NEWSLETTER_KEY, value || 'seen'); } catch (e) {} }
 function appNewsletterBusy() {
   const b = document.body.classList;
-  if (b.contains('app-launch-welcome') || b.contains('chat-is-open') || document.getElementById('app-brand-sheet')) return true;
+  if (b.contains('app-launch-welcome') || b.contains('chat-is-open') || document.getElementById('app-brand-sheet') || document.getElementById('app-signin-sheet')) return true;
   return ['app-product-open','app-cart-open','app-notify-open','app-product-image-viewer-open','app-qr-scan-open','app-refine-open','app-search-open','app-sort-open'].some(c => b.contains(c));
+}
+function appNewsletterClose() {
+  const modal = document.getElementById('app-newsletter');
+  if (!modal) return;
+  modal.classList.remove('is-open');
+  setTimeout(() => modal.remove(), 220);
 }
 function appNewsletterOpen() {
   const copy = window.appNewsletterCopy || {};
   const heading = copy.heading || 'Join the Janedore list';
   const subtext = copy.subtext || 'Be the first to hear about new arrivals, brand launches and offers.';
   const disclaimer = copy.disclaimer || 'By subscribing, you agree to receive emails from Janedore. You can unsubscribe at any time.';
+  const image = /^https:\/\//i.test(copy.imageUrl || '') ? copy.imageUrl : '';
+  const email = (appAuth.currentUser && !appAuth.currentUser.isAnonymous && appAuth.currentUser.email) || '';
   appNewsletterMark('seen');
-  const sheet = appBrandSheetOpen(heading,
-    '<form id="app-newsletter-form" novalidate>' +
-      '<p class="app-brand-report-intro">' + appProductEscape(subtext) + '</p>' +
-      '<label class="app-brand-report-label" for="app-newsletter-email">Email address</label>' +
-      '<input id="app-newsletter-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" value="' + appProductEscape((appAuth.currentUser && !appAuth.currentUser.isAnonymous && appAuth.currentUser.email) || '') + '">' +
-      '<div class="app-brand-report-msg" role="status"></div>' +
-      '<button type="submit" class="app-brand-report-submit">Subscribe</button>' +
-      '<p class="app-newsletter-disclaimer">' + appProductEscape(disclaimer) + '</p>' +
-    '</form>');
-  sheet.querySelector('form').addEventListener('submit', async event => {
+  const modal = document.createElement('div');
+  modal.id = 'app-newsletter';
+  modal.className = 'app-newsletter';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'app-newsletter-title');
+  modal.innerHTML =
+    '<div class="app-newsletter-card">' +
+      '<button type="button" class="app-newsletter-close" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>' +
+      (image ? '<div class="app-newsletter-image"><img src="' + appProductEscape(image) + '" alt=""></div>' : '') +
+      '<div class="app-newsletter-body">' +
+        '<h2 id="app-newsletter-title">' + appProductEscape(heading) + '</h2>' +
+        '<p class="app-newsletter-sub">' + appProductEscape(subtext) + '</p>' +
+        '<form id="app-newsletter-form" novalidate>' +
+          '<input id="app-newsletter-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" placeholder="Email address" aria-label="Email address" value="' + appProductEscape(email) + '">' +
+          '<div class="app-newsletter-msg" role="status"></div>' +
+          '<button type="submit" class="app-newsletter-submit">Subscribe</button>' +
+        '</form>' +
+        '<p class="app-newsletter-disclaimer">' + appProductEscape(disclaimer) + '</p>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(modal);
+  requestAnimationFrame(() => modal.classList.add('is-open'));
+  modal.addEventListener('click', event => {
+    if (event.target === modal || event.target.closest('.app-newsletter-close') || event.target.closest('[data-newsletter-done]')) appNewsletterClose();
+  });
+  modal.querySelector('form').addEventListener('submit', async event => {
     event.preventDefault();
     const form = event.target;
-    const msg = form.querySelector('.app-brand-report-msg');
-    const button = form.querySelector('.app-brand-report-submit');
-    const email = form.email.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; form.email.focus(); return; }
+    const msg = form.querySelector('.app-newsletter-msg');
+    const button = form.querySelector('.app-newsletter-submit');
+    const value = form.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) { msg.textContent = 'Please enter a valid email address.'; form.email.focus(); return; }
     button.disabled = true; button.textContent = 'Subscribing…'; msg.textContent = '';
     try {
-      const res = await fetch('/api/newsletter-subscribe', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email})});
+      const res = await fetch('/api/newsletter-subscribe', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:value})});
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'We couldn’t sign you up. Please try again.');
       appNewsletterMark('subscribed');
-      appBrandSheetDone(sheet, data.already ? 'You’re already on the list.' : 'You’re on the list.', 'We’ll email ' + email + ' about new arrivals, brand launches and offers.');
+      modal.querySelector('.app-newsletter-body').innerHTML =
+        '<h2 id="app-newsletter-title">' + (data.already ? 'You’re already on the list' : 'You’re on the list') + '</h2>' +
+        '<p class="app-newsletter-sub">We’ll email ' + appProductEscape(value) + ' about new arrivals, brand launches and offers.</p>' +
+        '<button type="button" class="app-newsletter-submit" data-newsletter-done>Continue shopping</button>';
     } catch (error) {
       msg.textContent = error.message;
       button.disabled = false; button.textContent = 'Subscribe';
