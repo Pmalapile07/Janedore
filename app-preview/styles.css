@@ -3118,3 +3118,24 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 .app-env-caret{display:inline-block;width:2px;height:.9em;margin-left:3px;vertical-align:-.08em;background:#fff;animation:app-env-caret .8s steps(1) infinite}
 .app-env-image h2.is-typed .app-env-caret{display:none}
 @keyframes app-env-caret{50%{opacity:0}}
+
+/* Account tab: Profile and Help and support sections, each a heading one
+   step bigger and bolder than the rows, then rows in the app's existing
+   row style (.app-account-help) stacked without double lines. */
+.app-account-section-title{width:calc(100% - 40px);max-width:360px;margin:32px auto 6px;color:#111;font:600 18px/1.3 Inter,Arial,sans-serif;text-align:left}
+.app-account-list .app-account-row{margin-top:0;border-top:0}
+.app-account-list .app-account-row:first-child{border-top:1px solid #eee}
+.app-account-row{box-sizing:border-box;background:none;border-left:0;border-right:0;padding:0;font:400 14px/1.4 Inter,Arial,sans-serif;color:#111;text-align:left;cursor:pointer}
+.app-account-row span{display:inline-flex;align-items:center;gap:10px}
+.app-account-row>span>i{font-size:20px;color:#111}
+.app-account-row.is-soon{cursor:default;color:#999}
+.app-account-row.is-soon>span>i{color:#bbb}
+.app-account-soon{color:#999;font:500 11px/1 Inter,Arial,sans-serif}
+.app-account-logout-list{margin-top:32px}
+.app-account-logout{width:calc(100% - 40px)}
+.app-account-version{margin-top:14px}
+.app-account-list{width:100%;align-self:stretch}
+.app-account-list .app-account-row{width:calc(100% - 40px);max-width:360px;margin-left:auto;margin-right:auto}
+.app-account-section-title{align-self:stretch;box-sizing:border-box}
+.app-account-row .app-live-chat-tag{white-space:nowrap}
+.app-account-row>span{white-space:nowrap}

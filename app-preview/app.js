@@ -6070,3 +6070,40 @@ function appNewsletterOpen() {
     if (!appNewsletterSeen()) appNewsletterOpen();
   }, 1000);
 })();
+
+// ---------------------------------------------------------------------------
+// Account tab: website pages (policies, orders, profile details) open in an
+// in-app browser (Chrome Custom Tabs via @capacitor/browser) over the app,
+// instead of reloading the app. Until the APK with that plugin is installed,
+// and in a normal browser, they open in a new tab.
+function appOpenWebPage(url) {
+  const cap = window.Capacitor;
+  const Browser = cap && cap.Plugins && cap.Plugins.Browser;
+  if (Browser && typeof Browser.open === 'function' && cap.isNativePlatform && cap.isNativePlatform()) {
+    Browser.open({ url, toolbarColor: '#ffffff', presentationStyle: 'popover' }).catch(() => window.open(url, '_blank', 'noopener'));
+    return;
+  }
+  window.open(url, '_blank', 'noopener');
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[data-web-open]');
+  if (link) { event.preventDefault(); appOpenWebPage(link.href); return; }
+  const out = event.target.closest('[data-sign-out]');
+  if (out) {
+    event.preventDefault();
+    out.disabled = true;
+    Promise.resolve(appAuth.signOut()).catch(() => {}).finally(() => { out.disabled = false; });
+  }
+});
+// The real app version and build from the installed APK (@capacitor/app).
+(function appShowVersion() {
+  const cap = window.Capacitor;
+  const App = cap && cap.Plugins && cap.Plugins.App;
+  if (!App || typeof App.getInfo !== 'function' || !(cap.isNativePlatform && cap.isNativePlatform())) return;
+  App.getInfo().then(info => {
+    if (!info || !info.version) return;
+    document.querySelectorAll('[data-app-version]').forEach(el => {
+      el.innerHTML = 'App version ' + appProductEscape(info.version) + (info.build ? ' <span>(Build ' + appProductEscape(String(info.build)) + ')</span>' : '');
+    });
+  }).catch(() => {});
+})();
