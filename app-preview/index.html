@@ -60,7 +60,15 @@
     </header>
     <section class="app-brand-view" id="app-brand-view" aria-label="Brand" hidden>
       <header class="app-shop-header app-brand-header">
-        <div class="app-brand-title-row"><h1 class="app-brand-page-title">Brand page</h1></div>
+        <div class="app-brand-title-row"><h1 class="app-brand-page-title">Brand page</h1>
+          <div class="app-brand-menu-wrap">
+            <button type="button" class="app-brand-more" id="app-brand-more" aria-label="More" aria-haspopup="true" aria-expanded="false"><i class="ph ph-dots-three" aria-hidden="true"></i></button>
+            <div class="app-brand-menu" id="app-brand-menu" role="menu" hidden>
+              <a role="menuitem" href="/pages/customer-care">Give feedback</a>
+              <button type="button" role="menuitem" id="app-brand-report-open">Report a problem</button>
+            </div>
+          </div>
+        </div>
         <div class="app-search-row app-shop-search-row">
           <button class="app-shop-collection-back" id="app-brand-back" type="button" aria-label="Back"><i class="ph-thin ph-caret-left" aria-hidden="true"></i></button>
           <label class="app-search-field app-brand-search-field">

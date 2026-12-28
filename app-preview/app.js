@@ -5516,3 +5516,69 @@ document.getElementById('app-brand-search-clear')?.addEventListener('click', eve
   input.dispatchEvent(new Event('input'));
   input.focus();
 });
+
+// Brand page "···" menu: Give feedback, and Report a problem (the website's
+// report form, collection.js openBrandReport; sent to /api/report-brand).
+const APP_BRAND_REPORT_REASONS = ['Counterfeit or replica item', 'Item not as described', 'Order or delivery issue', 'Misleading or inappropriate content', 'Something else'];
+function appBrandMenuToggle(open) {
+  const menu = document.getElementById('app-brand-menu');
+  const button = document.getElementById('app-brand-more');
+  if (!menu || !button) return;
+  const show = open === undefined ? menu.hidden : open;
+  menu.hidden = !show;
+  button.setAttribute('aria-expanded', String(show));
+}
+function appBrandReportClose() {
+  document.getElementById('app-brand-report')?.remove();
+}
+function appBrandReportOpen() {
+  const brand = appBrandCurrent;
+  if (!brand || !brand.id) return;
+  appBrandReportClose();
+  const name = appBrandTitleCase(brand.brand || brand.name || 'this brand');
+  const user = appAuth.currentUser;
+  const email = user && !user.isAnonymous ? (user.email || '') : '';
+  const wrap = document.createElement('div');
+  wrap.id = 'app-brand-report';
+  wrap.className = 'app-brand-report';
+  wrap.innerHTML = '<div class="app-brand-report-sheet" role="dialog" aria-modal="true" aria-labelledby="app-brand-report-title">' +
+    '<div class="app-brand-report-head"><h2 id="app-brand-report-title">Report a concern</h2><button type="button" class="app-brand-report-close" aria-label="Close"><i class="ph-thin ph-x" aria-hidden="true"></i></button></div>' +
+    '<form id="app-brand-report-form">' +
+      '<p class="app-brand-report-intro">Help us uphold the standards of Janedore. Reports about ' + appProductEscape(name) + ' are reviewed by our team and handled in strict confidence.</p>' +
+      '<div class="app-brand-report-reasons">' + APP_BRAND_REPORT_REASONS.map((r, i) => '<label class="app-brand-report-reason"><input type="radio" name="reason" value="' + appProductEscape(r) + '"' + (i === 0 ? ' required' : '') + '><span>' + appProductEscape(r) + '</span></label>').join('') + '</div>' +
+      '<label class="app-brand-report-label" for="app-brand-report-details">Details <span>(optional)</span></label>' +
+      '<textarea id="app-brand-report-details" name="details" rows="4" maxlength="2000" placeholder="Describe the issue, including your order number where applicable."></textarea>' +
+      '<label class="app-brand-report-label" for="app-brand-report-email">Email address <span>(optional, for updates on your report)</span></label>' +
+      '<input id="app-brand-report-email" name="email" type="email" maxlength="200" autocomplete="email" value="' + appProductEscape(email) + '">' +
+      '<div class="app-brand-report-msg" role="status"></div>' +
+      '<button type="submit" class="app-brand-report-submit">Submit report</button>' +
+    '</form></div>';
+  document.body.appendChild(wrap);
+  wrap.querySelector('.app-brand-report-close').addEventListener('click', appBrandReportClose);
+  wrap.querySelector('form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.target;
+    const msg = form.querySelector('.app-brand-report-msg');
+    const button = form.querySelector('.app-brand-report-submit');
+    const reason = (form.querySelector('input[name="reason"]:checked') || {}).value || '';
+    const details = form.details.value.trim();
+    if (reason === 'Something else' && !details) { msg.textContent = 'Please describe the issue.'; form.details.focus(); return; }
+    button.disabled = true; button.textContent = 'Submitting…'; msg.textContent = '';
+    try {
+      const res = await fetch('/api/report-brand', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({vendorId:brand.id, reason, details, email:form.email.value.trim()})});
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not send your report. Please try again.');
+      const sentTo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value.trim()) ? form.email.value.trim() : '';
+      form.innerHTML = '<div class="app-brand-report-done"><i class="ph ph-check-circle" aria-hidden="true"></i><p><strong>Thank you. Your report has been submitted.</strong></p><p>Our team will review it and take appropriate action. All reports are handled in strict confidence.' + (sentTo ? ' A confirmation has been sent to ' + appProductEscape(sentTo) + '.' : '') + '</p><button type="button" class="app-brand-report-submit">Done</button></div>';
+      form.querySelector('button').addEventListener('click', appBrandReportClose);
+    } catch (error) {
+      msg.textContent = error.message;
+      button.disabled = false; button.textContent = 'Submit report';
+    }
+  });
+}
+document.addEventListener('click', event => {
+  if (event.target.closest('#app-brand-more')) { appBrandMenuToggle(); return; }
+  if (event.target.closest('#app-brand-report-open')) { appBrandMenuToggle(false); appBrandReportOpen(); return; }
+  if (!event.target.closest('#app-brand-menu')) appBrandMenuToggle(false);
+});

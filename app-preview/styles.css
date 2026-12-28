@@ -2849,3 +2849,34 @@ body.app-cart-compact .app-cart-sticky-checkout .app-cart-sticky-summary-head{ma
 /* A brand's own logo fills its circle as it is: no black backing or padding. */
 .app-brand-logo.has-image{background:none}
 .app-brand-logo.has-image img{width:100%;height:100%;object-fit:cover}
+
+/* Brand page header: white under the search as on Shop, and the "···"
+   menu (Give feedback, Report a problem) at the right of the title. */
+#app-brand-view .app-brand-header .app-search-row{padding-bottom:8px}
+.app-brand-title-row{justify-content:space-between}
+.app-brand-menu-wrap{position:relative}
+.app-brand-more{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin-right:-8px;border:0;background:none;color:#111;font-size:22px;padding:0;cursor:pointer}
+.app-brand-menu{position:absolute;right:0;top:40px;z-index:5;min-width:190px;padding:6px 0;background:#fff;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.14)}
+.app-brand-menu[hidden]{display:none}
+.app-brand-menu a,.app-brand-menu button{display:block;width:100%;padding:12px 16px;border:0;background:none;color:#111;text-align:left;text-decoration:none;font:400 14px/1.2 Inter,Arial,sans-serif;cursor:pointer}
+.app-brand-report{position:fixed;inset:0;z-index:2000;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.app-brand-report-sheet{max-width:520px;margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom));box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+.app-brand-report-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 0 12px;background:#fff;border-bottom:1px solid #eee}
+.app-brand-report-head h2{margin:0;font:600 17px/1.3 Inter,Arial,sans-serif;color:#111}
+.app-brand-report-close{border:0;background:none;padding:4px;font-size:22px;color:#111;line-height:1}
+.app-brand-report-intro{margin:16px 0;font-size:13px;line-height:1.5;color:#555}
+.app-brand-report-reasons{display:flex;flex-direction:column;border-top:1px solid #eee}
+.app-brand-report-reason{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #eee;font-size:14px;color:#111}
+.app-brand-report-reason input{width:18px;height:18px;margin:0;accent-color:#111;flex:0 0 auto}
+.app-brand-report-label{display:block;margin:18px 0 6px;font-size:13px;font-weight:600;color:#111}
+.app-brand-report-label span{font-weight:400;color:#888}
+.app-brand-report-sheet textarea,.app-brand-report-sheet input[type="email"]{width:100%;box-sizing:border-box;border:1px solid #ccc;border-radius:0;padding:12px;font:400 16px/1.5 Inter,Arial,sans-serif;color:#111;background:#fff}
+.app-brand-report-sheet textarea{resize:vertical;min-height:96px}
+.app-brand-report-msg{min-height:18px;margin-top:10px;font-size:13px;color:#c0392b}
+.app-brand-report-submit{width:100%;height:48px;margin-top:6px;border:0;border-radius:999px;background:#111;color:#fff;font:600 14px/1 Inter,Arial,sans-serif}
+.app-brand-report-submit:disabled{opacity:.6}
+.app-brand-report-done{padding:12px 0 4px;text-align:center;font-size:14px;line-height:1.5;color:#555}
+.app-brand-report-done i{font-size:36px;color:#111}
+.app-brand-report-done p{margin:6px 0}
+.app-brand-report-done strong{color:#111}
+.app-brand-report-done .app-brand-report-submit{margin-top:16px}
