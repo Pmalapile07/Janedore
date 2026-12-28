@@ -1776,6 +1776,7 @@ function renderVendorPage(vendor) {
     <div class="brand-bar" id="brand-bar">
       <button type="button" class="brand-bar-logo" aria-label="${escapeHTML(brandName)} home" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">${logoUrl ? `<img src="${escapeHTML(logoUrl)}" alt="">` : escapeHTML(initials)}</button>
       <div class="brand-bar-text"><h1 class="brand-bar-name">${escapeHTML(brandName)}</h1>${barLine ? `<div class="brand-bar-line">${escapeHTML(barLine)}</div>` : ''}</div>
+      <button type="button" class="brand-follow-btn" id="brand-follow-btn" data-brand-id="${escapeHTML(String(vendor?.id || ''))}" data-brand-name="${escapeHTML(brandName)}" data-brand-slug="${escapeHTML(String(vendor?.slug || vendor?.id || ''))}" aria-pressed="false" onclick="toggleBrandFollow(this)">Follow</button>
       <div class="brand-bar-menu">
         <button type="button" class="brand-bar-more" aria-label="More" aria-expanded="false" onclick="toggleBrandMenu(event)"><i class="ph ph-dots-three"></i></button>
         <div class="collection-sort-options" id="brand-menu" role="menu">
@@ -1831,6 +1832,7 @@ function renderVendorPage(vendor) {
     if (url && typeof loadBackgroundImage === 'function') loadBackgroundImage(el, url, 600);
   });
   initSliderLeadingTracking('vendor-new-grid');
+  updateBrandFollowButton();
 
   // Brand pages have no sort/filter bar: a brand's range is small enough
   // to browse as is.
@@ -2077,3 +2079,62 @@ function bindRailProgress(bar) {
   update();
 }
 document.querySelectorAll('.rail-progress[data-rail]').forEach(bindRailProgress);
+
+
+// Follow a brand (brand page bar). Kept on this device and, when signed in,
+// on the account (customers/{uid}.followedBrands), so the app's
+// notifications can say when a followed brand has something new.
+const BRAND_FOLLOW_KEY = 'janedore_followed_brands_v1';
+function readFollowedBrands() {
+  try {
+    const list = JSON.parse(localStorage.getItem(BRAND_FOLLOW_KEY) || '[]');
+    return Array.isArray(list) ? list.filter(b => b && (b.id || b.name)) : [];
+  } catch (e) { return []; }
+}
+function writeFollowedBrands(list) {
+  try { localStorage.setItem(BRAND_FOLLOW_KEY, JSON.stringify(list)); } catch (e) {}
+  try {
+    const user = firebase.auth().currentUser;
+    if (user && !user.isAnonymous && typeof db !== 'undefined' && db) {
+      db.collection('customers').doc(user.uid).set({ followedBrands: list, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+        .catch(e => console.warn('[FOLLOW] Could not save to account:', e.message));
+    }
+  } catch (e) {}
+}
+function brandFollowKey(b) { return String((b && (b.id || b.name)) || '').trim().toLowerCase(); }
+function isBrandFollowed(button) {
+  const key = brandFollowKey({ id: button.dataset.brandId, name: button.dataset.brandName });
+  return readFollowedBrands().some(b => brandFollowKey(b) === key);
+}
+function updateBrandFollowButton() {
+  const button = document.getElementById('brand-follow-btn');
+  if (!button) return;
+  const on = isBrandFollowed(button);
+  button.classList.toggle('is-following', on);
+  button.setAttribute('aria-pressed', String(on));
+  button.textContent = on ? 'Following' : 'Follow';
+  button.setAttribute('aria-label', (on ? 'Unfollow ' : 'Follow ') + (button.dataset.brandName || 'this brand'));
+}
+function toggleBrandFollow(button) {
+  const entry = { id: button.dataset.brandId || '', name: button.dataset.brandName || '', slug: button.dataset.brandSlug || '' };
+  const key = brandFollowKey(entry);
+  const list = readFollowedBrands();
+  const next = list.some(b => brandFollowKey(b) === key) ? list.filter(b => brandFollowKey(b) !== key) : list.concat([entry]);
+  writeFollowedBrands(next);
+  updateBrandFollowButton();
+}
+// On sign-in, combine this device's follows with the account's.
+try {
+  firebase.auth().onAuthStateChanged(async user => {
+    if (!user || user.isAnonymous || typeof db === 'undefined' || !db) return;
+    try {
+      const doc = await db.collection('customers').doc(user.uid).get();
+      const saved = (doc.exists && Array.isArray(doc.data().followedBrands)) ? doc.data().followedBrands : [];
+      const merged = saved.slice();
+      readFollowedBrands().forEach(b => { if (!merged.some(m => brandFollowKey(m) === brandFollowKey(b))) merged.push(b); });
+      try { localStorage.setItem(BRAND_FOLLOW_KEY, JSON.stringify(merged)); } catch (e) {}
+      if (merged.length !== saved.length) writeFollowedBrands(merged);
+      updateBrandFollowButton();
+    } catch (e) {}
+  });
+} catch (e) {}
