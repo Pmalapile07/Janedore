@@ -5362,7 +5362,7 @@ function appBrandRender() {
   appBrandTiles = tiles;
   root.innerHTML =
     '<div class="app-brand-bar">' +
-      '<span class="app-brand-logo">' + (logo ? '<img src="' + appProductEscape(logo) + '" alt="">' : appProductEscape(initials)) + '</span>' +
+      '<span class="app-brand-logo' + (logo ? ' has-image' : '') + '">' + (logo ? '<img src="' + appProductEscape(logo) + '" alt="">' : appProductEscape(initials)) + '</span>' +
       '<div class="app-brand-bar-text"><h2>' + appProductEscape(name) + '</h2>' + (line ? '<p>' + appProductEscape(line) + '</p>' : '') + '</div>' +
       '<button type="button" class="app-brand-follow' + (following ? ' is-following' : '') + '" id="app-brand-follow" aria-pressed="' + following + '">' + (following ? 'Following' : 'Follow') + '</button>' +
     '</div>' +
