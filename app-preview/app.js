@@ -5906,3 +5906,19 @@ document.addEventListener('click', event => {
   event.stopPropagation();
   appSignInOpen('signin');
 }, true);
+
+// Opening the app clears Janedore's notifications from the phone's
+// notification shade, which also clears the badge count on the app icon
+// (Samsung and other launchers count unread notifications). They stay in
+// the app's bell.
+function appPushClearDelivered() {
+  const Push = appPushPlugin();
+  if (Push && typeof Push.removeAllDeliveredNotifications === 'function') Push.removeAllDeliveredNotifications().catch(() => {});
+}
+appPushClearDelivered();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') appPushClearDelivered(); });
+(function () {
+  const cap = window.Capacitor;
+  const App = cap && cap.Plugins && cap.Plugins.App;
+  if (App && typeof App.addListener === 'function') App.addListener('appStateChange', state => { if (state && state.isActive) appPushClearDelivered(); });
+})();
