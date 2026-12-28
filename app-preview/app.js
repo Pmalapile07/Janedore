@@ -5676,8 +5676,8 @@ function appFavoriteChoiceOpen(productId) {
   const product = appProductCache.get(String(productId)) || appShopProducts.find(item => String(item.id) === String(productId)) || {};
   const sheet = appBrandSheetOpen(appDisplayProductCardName(product) || 'This item',
     '<div class="app-favorite-choice">' +
-      '<button type="button" class="app-brand-report-submit" data-favorite-choice="bag"><i class="ph-thin ph-handbag" aria-hidden="true"></i>Add to bag</button>' +
-      '<button type="button" class="app-favorite-choice-remove" data-favorite-choice="remove"><i class="ph-thin ph-heart-break" aria-hidden="true"></i>Remove from favorites</button>' +
+      '<button type="button" class="app-brand-report-submit" data-favorite-choice="bag"><i class="ph ph-bag-simple" aria-hidden="true"></i>Add to bag</button>' +
+      '<button type="button" class="app-favorite-choice-remove" data-favorite-choice="remove"><i class="ph ph-heart-break" aria-hidden="true"></i>Remove from favorites</button>' +
     '</div>');
   sheet.classList.add('is-compact');
   sheet.addEventListener('click', event => {
