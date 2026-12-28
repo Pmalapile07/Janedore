@@ -370,7 +370,8 @@
       ) +
 
       accordionSectionHtml('ph-envelope-simple', 'Newsletter',
-        '<span>' + esc(news.heading || 'Heading') + '</span>',
+        thumbHtml(news.imageUrl) + '<span>' + esc(news.heading || 'Heading') + '</span>',
+        imageFieldHtml('newsletterImage', news.imageUrl, 'Image (app pop-up)') +
         '<div class="form-group" style="padding:0;"><label>Heading</label><input name="newsletterHeading" value="' + esc(news.heading || '') + '" placeholder="Heading"></div>' +
         '<div class="form-group" style="padding:0;"><label>Subtext</label><input name="newsletterSubtext" value="' + esc(news.subtext || '') + '" placeholder=""></div>' +
         '<div class="form-group" style="padding:0;"><label>Disclaimer</label><input name="newsletterDisclaimer" value="' + esc(news.disclaimer || '') + '" placeholder=""></div>',
@@ -572,6 +573,7 @@
         heading: form.brandHeading.value.trim()
       },
       newsletter: {
+        imageUrl: form.newsletterImage.value.trim(),
         heading: form.newsletterHeading.value.trim(),
         subtext: form.newsletterSubtext.value.trim(),
         disclaimer: form.newsletterDisclaimer.value.trim()
