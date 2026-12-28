@@ -398,6 +398,9 @@
         <button type="button" class="app-account-help app-account-notify" data-notify-open aria-label="Notifications">
           <span><i class="ph-thin ph-bell" aria-hidden="true"></i> Notifications</span><span class="app-account-notify-end"><span class="app-account-notify-count" hidden></span><i class="ph-thin ph-caret-right" aria-hidden="true"></i></span>
         </button>
+        <button type="button" class="app-account-help app-account-notify app-account-chat" data-chat-open aria-label="Chat with us">
+          <span><i class="ph-thin ph-chat-circle" aria-hidden="true"></i> Chat with us</span><span class="app-account-notify-end"><i class="ph-thin ph-caret-right" aria-hidden="true"></i></span>
+        </button>
         <details class="app-account-accordion">
           <summary class="app-account-help app-account-accordion-trigger">
             <span><i class="ph-thin ph-question" aria-hidden="true"></i> Help Center</span><i class="ph-thin ph-caret-down app-account-accordion-chevron" aria-hidden="true"></i>
@@ -430,6 +433,9 @@
         <a class="app-account-open" href="/account">My account</a>
         <button type="button" class="app-account-help app-account-notify" data-notify-open aria-label="Notifications">
           <span><i class="ph-thin ph-bell" aria-hidden="true"></i> Notifications</span><span class="app-account-notify-end"><span class="app-account-notify-count" hidden></span><i class="ph-thin ph-caret-right" aria-hidden="true"></i></span>
+        </button>
+        <button type="button" class="app-account-help app-account-notify app-account-chat" data-chat-open aria-label="Chat with us">
+          <span><i class="ph-thin ph-chat-circle" aria-hidden="true"></i> Chat with us</span><span class="app-account-notify-end"><i class="ph-thin ph-caret-right" aria-hidden="true"></i></span>
         </button>
         <details class="app-account-accordion">
           <summary class="app-account-help app-account-accordion-trigger">
@@ -568,8 +574,35 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
   <script src="../taxonomy.js?v=20261206-subcategories-1"></script>
   <script src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
   <script src="app.js?v=20261208-product-page-refinement"></script>
+  <div id="chat-container"></div>
+  <script src="app-chat.js"></script>
+  <script type="module">
+  // AI replies in the chat, as on the website (index.html's AI bridge):
+  // Firebase AI Logic, template "customer-support-chat", App Check.
+  import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
+  import { initializeAppCheck, ReCaptchaV3Provider } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app-check.js';
+  import { getAI, getTemplateGenerativeModel, GoogleAIBackend } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-ai.js';
+  try {
+    const config = window._firebaseConfig;
+    const aiApp = getApps().find(a => a.name === 'ai-logic') || initializeApp(config, 'ai-logic');
+    try { initializeAppCheck(aiApp, { provider: new ReCaptchaV3Provider('6Lcws70tAAAAAHkOHW258mogHkJ0RvHXqslHzAL6'), isTokenAutoRefreshEnabled: true }); } catch (e) {}
+    const model = getTemplateGenerativeModel(getAI(aiApp, { backend: new GoogleAIBackend() }));
+    window._aiBridge = {
+      async getReply(templateId, variables) {
+        const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('AI reply timed out')), 15000));
+        const result = await Promise.race([model.generateContent(templateId || 'customer-support-chat', variables || {}), timeout]);
+        const response = result && result.response;
+        if (!response) return null;
+        const text = typeof response.text === 'function' ? response.text() : response.text;
+        return text || null;
+      }
+    };
+  } catch (e) { console.warn('[app chat] AI bridge', e && e.message); }
+  </script>
 </body>
 </html>

@@ -3035,3 +3035,10 @@ body.app-cart-open.app-cart-empty-state,body.app-cart-open.app-cart-empty-state 
 .app-home-hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s ease;pointer-events:none}
 .app-home-hero-video.is-playing{opacity:1}
 .app-home-hero-copy{z-index:1}
+
+/* Customer chat in the app (app-chat.js): opened from Account > Chat with
+   us, so the website's floating bubble is hidden; the chat window sits
+   above the bottom nav. */
+#live-chat-bubble{display:none!important}
+#chat-window{z-index:200!important}
+.app-account-notify + .app-account-notify{margin-top:0;border-top:0}
