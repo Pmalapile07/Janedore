@@ -4,7 +4,8 @@ The app in `app-preview/` wrapped with [Capacitor](https://capacitorjs.com),
 so Android Studio can build it into an installable Android app.
 
 For now the Android app loads the live app from
-https://janedore-2.onrender.com/app-preview/, so every change merged to the
+https://app.janedore.co.za/app-preview/ (the Janedore-2 service on Render, under
+its own address), so every change merged to the
 app shows up in the Android app straight away, with no rebuild.
 
 ## First time, on your computer
@@ -39,6 +40,12 @@ declared in `android/app/src/main/AndroidManifest.xml`:
 ```
 <uses-permission android:name="android.permission.CAMERA" />
 ```
+
+## Building the APK without a computer
+
+On GitHub: Actions > Build Android app > Run workflow. When the run is
+finished, download janedore-android-apk from the bottom of its page. It
+does the two settings below by itself.
 
 ## Settings in the Android project
 
