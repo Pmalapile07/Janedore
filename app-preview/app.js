@@ -5962,8 +5962,13 @@ function appSetHeroVideo(url) {
 // the website's; sign-ups go to Admin > Newsletter (server.js
 // /api/newsletter-subscribe). Closing it counts as seen.
 const APP_NEWSLETTER_KEY = 'janedore_app_newsletter_v1';
-function appNewsletterSeen() { try { return !!localStorage.getItem(APP_NEWSLETTER_KEY); } catch (e) { return true; } }
-function appNewsletterMark(value) { try { localStorage.setItem(APP_NEWSLETTER_KEY, value || 'seen'); } catch (e) {} }
+// For now (while it's being tested) it shows once per app launch: the mark
+// lives in sessionStorage, which a fresh launch starts empty. Set
+// APP_NEWSLETTER_ONCE_EVER to true to go back to once per phone.
+const APP_NEWSLETTER_ONCE_EVER = false;
+function appNewsletterStore() { return APP_NEWSLETTER_ONCE_EVER ? localStorage : sessionStorage; }
+function appNewsletterSeen() { try { return !!appNewsletterStore().getItem(APP_NEWSLETTER_KEY); } catch (e) { return true; } }
+function appNewsletterMark(value) { try { appNewsletterStore().setItem(APP_NEWSLETTER_KEY, value || 'seen'); } catch (e) {} }
 function appNewsletterBusy() {
   const b = document.body.classList;
   if (b.contains('app-launch-welcome') || b.contains('chat-is-open') || document.getElementById('app-brand-sheet') || document.getElementById('app-signin-sheet')) return true;
