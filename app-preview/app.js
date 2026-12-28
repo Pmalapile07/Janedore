@@ -4928,7 +4928,7 @@ function appCloseSearch(fromHistory=false) {
 }
 function appSearchRememberTyped() {const value=appSearchInput&&appSearchInput.value.trim();if(value&&value.length>=2)appSearchRecentSave({type:'query',label:value});}
 document.addEventListener('click',event=>{
-  if(event.target.closest('.app-search-field')||event.target.closest('.app-shop-search-hint')){if(event.target.closest('.app-search-qr-trigger'))return;event.preventDefault();appOpenSearch();return;}
+  if((event.target.closest('.app-search-field')&&!event.target.closest('.app-brand-search-field'))||event.target.closest('.app-shop-search-hint')){if(event.target.closest('.app-search-qr-trigger'))return;event.preventDefault();appOpenSearch();return;}
   if(event.target.closest('#app-search-view-back')){appCloseSearch();return;}
   if(event.target.closest('#app-search-view-clear')){appSearchInput.value='';appSearchLastQuery='';appSearchInput.focus();appSearchRenderRecent();event.preventDefault();return;}
   if(event.target.closest('#app-search-clear-recent')){try{localStorage.removeItem(appSearchRecentKey);}catch(error){}appSearchRenderRecent();return;}
@@ -5311,6 +5311,18 @@ function appBrandRenderGrid() {
   let products = appBrandNewestFirst(appBrandProducts(appBrandCurrent));
   if (appBrandFilter.sale) products = products.filter(appBrandOnSale);
   if (appBrandFilter.cats) products = products.filter(p => appBrandFilter.cats.includes(p.category));
+  const query = String(document.getElementById('app-brand-search')?.value || '').trim().toLowerCase();
+  if (query) {
+    const words = query.split(/\s+/);
+    products = appBrandNewestFirst(appBrandProducts(appBrandCurrent)).filter(p => {
+      const text = [p.name, p.category, window.JDTaxonomy ? JDTaxonomy.label(p.category) : '', p.description, (p.tags || []).join(' '), (p.variants || []).map(v => v && v.color).join(' ')].join(' ').toLowerCase();
+      return words.every(w => text.includes(w));
+    });
+    if (heading) heading.textContent = products.length ? products.length + (products.length === 1 ? ' result' : ' results') : 'No results';
+    grid.innerHTML = products.length ? products.map(p => appHomepageProductCardHTML(p)).join('') : '<p class="app-new-in-empty">Nothing from this brand matches “' + appProductEscape(query) + '”.</p>';
+    appUpdateWishlistCardIndicators(grid);
+    return;
+  }
   if (heading) heading.textContent = appBrandFilter.sale ? 'Sale' : appBrandFilter.title;
   grid.innerHTML = products.length
     ? products.map(p => appHomepageProductCardHTML(p)).join('')
@@ -5321,13 +5333,20 @@ function appBrandRenderGrid() {
   });
   appUpdateWishlistCardIndicators(grid);
 }
+// Brand names as written in normal letters: "JANE DOE STUDIO" → "Jane Doe Studio".
+function appBrandTitleCase(value) {
+  return String(value || '').trim().toLocaleLowerCase().replace(/(^|[\s\-/&(])(\S)/g, (m, a, c) => a + c.toLocaleUpperCase());
+}
 function appBrandRender() {
   const brand = appBrandCurrent;
   const root = document.getElementById('app-brand-content');
   if (!brand || !root) return;
-  const name = appFormatBrandName(brand.brand || brand.name || brand.brandName || 'Brand');
-  const title = document.getElementById('app-brand-title');
-  if (title) title.textContent = name;
+  const name = appBrandTitleCase(brand.brand || brand.name || brand.brandName || 'Brand');
+  const search = document.getElementById('app-brand-search');
+  if (search) { search.value = ''; search.placeholder = 'Search ' + name; }
+  const clear = document.getElementById('app-brand-search-clear');
+  if (clear) clear.hidden = true;
+  document.getElementById('app-brand-view')?.classList.remove('is-searching');
   const products = appBrandProducts(brand);
   const T = window.JDTaxonomy;
   const depts = {};
@@ -5347,17 +5366,17 @@ function appBrandRender() {
       '<div class="app-brand-bar-text"><h2>' + appProductEscape(name) + '</h2>' + (line ? '<p>' + appProductEscape(line) + '</p>' : '') + '</div>' +
       '<button type="button" class="app-brand-follow' + (following ? ' is-following' : '') + '" id="app-brand-follow" aria-pressed="' + following + '">' + (following ? 'Following' : 'Follow') + '</button>' +
     '</div>' +
-    (hero || about ? '<section class="app-brand-hero' + (hero ? '' : ' is-plain') + '"' + (hero ? ' style="background-image:url(\'' + hero.replace(/['"\\()]/g, '') + '\')"' : '') + '>' + (about ? '<p>' + appProductEscape(about) + '</p>' : '') + '</section>' : '') +
+    (hero || about ? '<section class="app-brand-hero' + (hero ? '' : ' is-plain') + '">' + (hero ? '<img src="' + appProductEscape(hero) + '" alt="">' : '') + (about ? '<p>' + appProductEscape(about) + '</p>' : '') + '</section>' : '') +
     '<div class="app-brand-pills" role="tablist">' +
       '<button type="button" class="app-brand-pill is-active" data-brand-pill="shop">Shop</button>' +
       '<button type="button" class="app-brand-pill" data-brand-pill="collections">Collections</button>' +
       '<button type="button" class="app-brand-pill" data-brand-pill="sale">Sale</button>' +
     '</div>' +
-    (newest.length ? '<section class="app-brand-section"><div class="app-new-in-heading"><h2>New in</h2></div><div class="app-new-in-track">' + newest.map(p => appHomepageProductCardHTML(p)).join('') + '</div></section>' : '') +
-    (tiles.length ? '<section class="app-brand-section" id="app-brand-collections"><div class="app-new-in-heading"><h2>Collections</h2></div><div class="app-brand-tiles">' +
+    (newest.length ? '<section class="app-brand-section"><div class="app-new-in-heading app-brand-heading"><h2>New in</h2></div><div class="app-new-in-track">' + newest.map(p => appHomepageProductCardHTML(p)).join('') + '</div></section>' : '') +
+    (tiles.length ? '<section class="app-brand-section" id="app-brand-collections"><div class="app-new-in-heading app-brand-heading"><h2>Collections</h2></div><div class="app-brand-tiles">' +
       tiles.map((tile, i) => '<button type="button" class="app-brand-tile" data-brand-tile="' + i + '"' + (tile.image ? ' style="background-image:url(\'' + tile.image.replace(/['"\\()]/g, '') + '\')"' : '') + '><span>' + appProductEscape(tile.name) + '</span></button>').join('') +
     '</div></section>' : '') +
-    '<section class="app-brand-section" id="app-brand-all"><div class="app-new-in-heading"><h2 id="app-brand-all-heading">All products</h2></div><div class="app-shop-grid" id="app-brand-grid"></div></section>';
+    '<section class="app-brand-section" id="app-brand-all"><div class="app-new-in-heading app-brand-heading"><h2 id="app-brand-all-heading">All products</h2></div><div class="app-shop-grid" id="app-brand-grid"></div></section>';
   appBrandRenderGrid();
   appUpdateWishlistCardIndicators(root);
 }
@@ -5476,3 +5495,24 @@ document.addEventListener('click', event => {
     appProductReturnToBrand = false;
   }
 }, true);
+
+document.getElementById('app-brand-search')?.addEventListener('input', event => {
+  const view = document.getElementById('app-brand-view');
+  const has = !!event.target.value.trim();
+  view?.classList.toggle('is-searching', has);
+  const clear = document.getElementById('app-brand-search-clear');
+  if (clear) clear.hidden = !event.target.value;
+  appBrandRenderGrid();
+  if (has && view) view.scrollTop = 0;
+});
+document.getElementById('app-brand-search')?.addEventListener('keydown', event => {
+  if (event.key === 'Enter') event.target.blur();
+});
+document.getElementById('app-brand-search-clear')?.addEventListener('click', event => {
+  event.preventDefault();
+  const input = document.getElementById('app-brand-search');
+  if (!input) return;
+  input.value = '';
+  input.dispatchEvent(new Event('input'));
+  input.focus();
+});
