@@ -56,6 +56,21 @@ function appUpdateWishlistIndicator() {
   const button = navItems.find(item => item.dataset.tab === 'Wishlist');
   if (button) button.setAttribute('aria-label', count ? 'Favorites, ' + count + (count === 1 ? ' saved item' : ' saved items') : 'Favorites');
 }
+// A saved product shows a filled heart everywhere except on the Favorites
+// page, where the button becomes a plus that adds the product to the bag.
+function appWishlistButtonOnFavoritesPage(button) {
+  return !!(button && button.closest('#app-favorite-products'));
+}
+function appSetWishlistButtonState(button, active) {
+  if (!button) return;
+  const onFavorites = appWishlistButtonOnFavoritesPage(button);
+  button.setAttribute('aria-pressed', String(active));
+  button.setAttribute('aria-label', onFavorites && active ? 'Add to bag' : (active ? 'Remove from favorites' : 'Add to favorites'));
+  const icon = button.querySelector('i');
+  if (icon) icon.className = active ? (onFavorites ? 'ph ph-plus' : 'ph-fill ph-heart-straight') : 'ph-thin ph-heart-straight';
+  button.classList.toggle('is-wishlisted', active);
+  button.classList.toggle('is-favorites-add', onFavorites && active);
+}
 function appUpdateWishlistCardIndicators(root = document) {
   const cards = [];
   if (root.matches && root.matches('.app-new-in-card[data-product-id]')) cards.push(root);
@@ -63,12 +78,7 @@ function appUpdateWishlistCardIndicators(root = document) {
   cards.forEach(card => {
     const button = card.querySelector('.app-new-in-wishlist');
     if (!button) return;
-    const active = appWishlistProductIds.has(String(card.dataset.productId || ''));
-    button.setAttribute('aria-pressed', String(active));
-    button.setAttribute('aria-label', active ? 'Remove from favorites' : 'Add to favorites');
-    const icon = button.querySelector('i');
-    if (icon) icon.className = active ? 'ph ph-plus' : 'ph-thin ph-heart-straight';
-    button.classList.toggle('is-wishlisted', active);
+    appSetWishlistButtonState(button, appWishlistProductIds.has(String(card.dataset.productId || '')));
   });
 }
 
@@ -674,12 +684,13 @@ document.addEventListener('click', event => {
   const card = button.closest('[data-product-id]');
   const productId = card && card.dataset.productId;
   if (!productId) return;
+  // On the Favorites page the plus adds the saved product to the bag.
+  if (appWishlistButtonOnFavoritesPage(button) && appWishlistProductIds.has(String(productId))) {
+    appAddFavoriteToBag(productId);
+    return;
+  }
   const active = appToggleWishlistProduct(productId);
-  button.setAttribute('aria-pressed', String(active));
-  button.setAttribute('aria-label', active ? 'Remove from favorites' : 'Add to favorites');
-  const icon = button.querySelector('i');
-  if (icon) icon.className = active ? 'ph ph-plus' : 'ph-thin ph-heart-straight';
-  button.classList.toggle('is-wishlisted', active);
+  appSetWishlistButtonState(button, active);
   appShowAddedToast(active ? 'Added to favorites' : 'Removed from favorites', active ? 'ph-heart' : 'ph-heart-break', 'wishlist');
 });
 
@@ -3123,7 +3134,7 @@ function appUpdateProductImageWishlist() {
   button.setAttribute('aria-pressed', String(active));
   button.setAttribute('aria-label', active ? 'Remove from favorites' : 'Add to favorites');
   const icon = button.querySelector('i');
-  if (icon) icon.className = active ? 'ph ph-plus' : 'ph-thin ph-heart-straight';
+  if (icon) icon.className = active ? 'ph-fill ph-heart-straight' : 'ph-thin ph-heart-straight';
 }
 
 
@@ -3937,6 +3948,61 @@ function appBuyNowCurrentProduct() {
   appAddCurrentProductToBag();
   appCartOpen();
 }
+function appAddProductLineToBag(product, variantIndex, size, qty, thumbnail) {
+  const items = appProductCartItems();
+  const existing = items.find(item => item.productId === product.id && item.size === size && Number(item.variantIndex || 0) === variantIndex);
+  if (existing) existing.qty = (Number(existing.qty) || 0) + qty;
+  else {
+    const variant = (product.variants || [])[variantIndex] || {};
+    items.push({
+      productId:product.id,
+      vendorId:product.vendorId || 'vendor-janedore',
+      variantIndex,
+      size,
+      qty,
+      name:product.name || product.title || '',
+      brand:product.brand || '',
+      price:product.price,
+      salePrice:product.salePrice,
+      color:variant.color || variant.colour || 'Default',
+      thumbnail:thumbnail || product.imageUrl || ''
+    });
+  }
+  localStorage.setItem('janedore_cart',JSON.stringify(items));
+  // New products join an already-selected brand automatically. A fourth
+  // brand stays in the bag but remains unselected until a slot is available.
+  const cartSelection = appCartGetSelectionState(items);
+  const added = existing || items.find(item =>
+    item.productId === product.id &&
+    item.size === size &&
+    Number(item.variantIndex || 0) === variantIndex
+  );
+  const addedLineKey = appCartSelectionLineKey(added);
+  const addedBrandKey = appCartBrandKey(added);
+  if (cartSelection.selectedBrands.has(addedBrandKey) || cartSelection.selectedBrands.size < appCartBrandSelectionLimit) {
+    cartSelection.selected.add(addedLineKey);
+    try { localStorage.setItem(appCartSelectionStorageKey, JSON.stringify(Array.from(cartSelection.selected))); } catch (_) {}
+  }
+  appCartNeedsRender = true;
+  appUpdateCartIndicator();
+  appShowAddedToast('Added to bag', 'ph-check-circle', 'cart');
+}
+// The plus on a saved product: a one-size, one-colour product in stock goes
+// straight into the bag; anything with a size or colour to choose opens its
+// product page to choose it there.
+function appAddFavoriteToBag(productId) {
+  const id = String(productId || '');
+  const product = appProductCache.get(id) || appShopProducts.find(item => String(item.id) === id);
+  if (!product) { appOpenProduct(id); return; }
+  const variants = Array.isArray(product.variants) ? product.variants : [];
+  if (appProductHasSizes(product) || variants.length > 1 || appProductSizeStock(product, 0, 'OS') <= 0) {
+    appOpenProduct(id);
+    return;
+  }
+  const images = variants[0] && variants[0].images;
+  const thumbnail = (images && ((images.model && images.model[0]) || (images.flat && images.flat[0]))) || product.imageUrl || '';
+  appAddProductLineToBag(product, 0, 'OS', 1, thumbnail);
+}
 function appAddCurrentProductToBag() {
 
   if (!appCurrentProduct) return;
@@ -3946,46 +4012,13 @@ function appAddCurrentProductToBag() {
     appUpdateProductStickyState();
     return;
   }
-  const items = appProductCartItems();
-  const existing = items.find(item => item.productId === appCurrentProduct.id && item.size === resolvedSize && Number(item.variantIndex || 0) === appSelectedVariant);
-  if (existing) existing.qty = (Number(existing.qty) || 0) + appProductQuantity;
-  else {
-    const variant = (appCurrentProduct.variants || [])[appSelectedVariant] || {};
-    items.push({
-      productId:appCurrentProduct.id,
-      vendorId:appCurrentProduct.vendorId || 'vendor-janedore',
-      variantIndex:appSelectedVariant,
-      size:resolvedSize,
-      qty:appProductQuantity,
-      name:appCurrentProduct.name || appCurrentProduct.title || '',
-      brand:appCurrentProduct.brand || '',
-      price:appCurrentProduct.price,
-      salePrice:appCurrentProduct.salePrice,
-      color:variant.color || variant.colour || 'Default',
-      thumbnail:appGalleryImages.find((url,index) => appGalleryOwners[index] === appSelectedVariant) || appGalleryImages[0] || appCurrentProduct.imageUrl || ''
-    });
-  }
-  localStorage.setItem('janedore_cart',JSON.stringify(items));
-  // New products join an already-selected brand automatically. A fourth
-  // brand stays in the bag but remains unselected until a slot is available.
-  const cartSelection = appCartGetSelectionState(items);
-  const addedLineKey = appCartSelectionLineKey(existing || items.find(item =>
-    item.productId === appCurrentProduct.id &&
-    item.size === resolvedSize &&
-    Number(item.variantIndex || 0) === appSelectedVariant
-  ));
-  const addedBrandKey = appCartBrandKey(existing || items.find(item =>
-    item.productId === appCurrentProduct.id &&
-    item.size === resolvedSize &&
-    Number(item.variantIndex || 0) === appSelectedVariant
-  ));
-  if (cartSelection.selectedBrands.has(addedBrandKey) || cartSelection.selectedBrands.size < appCartBrandSelectionLimit) {
-    cartSelection.selected.add(addedLineKey);
-    try { localStorage.setItem(appCartSelectionStorageKey, JSON.stringify(Array.from(cartSelection.selected))); } catch (_) {}
-  }
-  appCartNeedsRender = true;
-  appUpdateCartIndicator();
-  appShowAddedToast('Added to bag', 'ph-check-circle', 'cart');
+  appAddProductLineToBag(
+    appCurrentProduct,
+    appSelectedVariant,
+    resolvedSize,
+    appProductQuantity,
+    appGalleryImages.find((url,index) => appGalleryOwners[index] === appSelectedVariant) || appGalleryImages[0] || appCurrentProduct.imageUrl || ''
+  );
   
   const button = document.getElementById('app-product-sticky-add');
   const label = button && button.querySelector('.app-product-sticky-label');

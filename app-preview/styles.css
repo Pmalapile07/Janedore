@@ -2682,3 +2682,9 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{
   color:#fff!important;
   -webkit-text-fill-color:#fff!important;
 }
+
+/* Saved products show a filled heart on every page except Favorites, where
+   the plus (add to bag) keeps the regular icon font. */
+.app-new-in-wishlist.is-wishlisted i.ph-fill{
+  font-family:"Phosphor-Fill"!important;
+}
