@@ -22,6 +22,18 @@ Android Studio opens the project. Wait for it to finish "Gradle sync" (bottom
 bar), pick an emulator or a phone plugged in by USB, and press Run (the green
 triangle).
 
+## App icon
+
+The icon artwork is in `assets/` (white Janedore mark on red). To apply it,
+or after changing it:
+
+```
+npm install
+npm run icons
+```
+
+Then press Run in Android Studio again.
+
 ## After changing these settings
 
 If you change `capacitor.config.json`, run `npx cap sync` and run the app

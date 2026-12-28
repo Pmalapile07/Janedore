@@ -5,13 +5,15 @@
   "description": "Janedore app for Android (and later iOS), wrapped with Capacitor.",
   "scripts": {
     "android": "cap open android",
-    "sync": "cap sync"
+    "sync": "cap sync",
+    "icons": "capacitor-assets generate --android"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
     "@capacitor/core": "^7.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/assets": "^3.0.5"
   }
 }
