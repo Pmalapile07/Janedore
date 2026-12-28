@@ -6029,12 +6029,12 @@ function appNewsletterOpen() {
       '<div class="app-env-front" aria-hidden="true"></div>' +
     '</div>' +
     '<p class="app-newsletter-disclaimer" id="app-newsletter-sub">' + appProductEscape(subtext) + ' ' + appProductEscape(disclaimer) + '</p>';
-  // Size the envelope to the screen: it runs edge to edge, and the paper
-  // (12px in from each side) is then exactly as wide as the home hero image.
+  // Size the envelope to the screen: it's as wide as the home hero image
+  // (12px in from each side of the screen), with the paper 12px inside it.
   // The envelope keeps the coming-soon page's 480:400 shape; the paper shows
   // above the envelope's folds (58% down) with room for the image, the email
   // field and the button.
-  const envWidth = Math.min(window.innerWidth || 390, 430);
+  const envWidth = Math.min((window.innerWidth || 390) - 24, 406);
   const envHeight = envWidth * 400 / 480;
   const imageHeight = Math.round((envWidth - 48) * 0.5);
   const contentHeight = 12 + imageHeight + 12 + 44 + 8 + 49 + 12;
