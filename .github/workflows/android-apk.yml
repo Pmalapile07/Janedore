@@ -1,0 +1,91 @@
+# Builds the Janedore Android app (an APK to install on Android phones)
+# without a computer: Actions > Build Android app > Run workflow, then
+# download "janedore-android-apk" from the finished run.
+#
+# The app's code lives on the app-design-prototype branch (mobile/). The
+# Android project is created fresh on every build, with the two settings
+# that used to be made by hand on the laptop: the camera permission and
+# Android 8 (minSdk 26) as the minimum, which the scanner needs.
+#
+# Every build is signed with the same key (.github/android), so a new APK
+# installs over the last one. The laptop-built app used a different key:
+# uninstall it once before installing the first APK from here.
+name: Build Android app
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - claude/new-session-kxcts5
+    paths:
+      - .github/workflows/android-apk.yml
+      - .github/android/**
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out this workflow's signing key
+        uses: actions/checkout@v4
+        with:
+          path: ci
+
+      - name: Check out the app
+        uses: actions/checkout@v4
+        with:
+          ref: app-design-prototype
+          path: app
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Capacitor
+        working-directory: app/mobile
+        run: npm install --no-audit --no-fund
+
+      - name: Create the Android project
+        working-directory: app/mobile
+        run: npx cap add android
+
+      - name: Camera permission and Android 8 minimum
+        working-directory: app/mobile/android
+        run: |
+          manifest=app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.CAMERA' "$manifest" || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' "$manifest"
+          sed -i -E 's/minSdkVersion = [0-9]+/minSdkVersion = 26/' variables.gradle
+          grep -n 'CAMERA\|android.hardware.camera' "$manifest"
+          grep -n 'minSdkVersion' variables.gradle
+
+      - name: App icon
+        working-directory: app/mobile
+        run: npx capacitor-assets generate --android
+
+      - name: Copy the app settings into the Android project
+        working-directory: app/mobile
+        run: npx cap sync android
+
+      - name: Build the APK
+        working-directory: app/mobile/android
+        run: |
+          mkdir -p ~/.android
+          cp "$GITHUB_WORKSPACE/ci/.github/android/janedore-debug.keystore" ~/.android/debug.keystore
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/janedore.apk"
+          grep -o '"url": *"[^"]*"' ../capacitor.config.json
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: janedore-android-apk
+          path: janedore.apk
+          if-no-files-found: error
+          retention-days: 30
