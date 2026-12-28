@@ -1,0 +1,35 @@
+# Janedore app for Android
+
+The app in `app-preview/` wrapped with [Capacitor](https://capacitorjs.com),
+so Android Studio can build it into an installable Android app.
+
+For now the Android app loads the live app from
+https://janedore-2.onrender.com/app-preview/, so every change merged to the
+app shows up in the Android app straight away, with no rebuild.
+
+## First time, on your computer
+
+You need Node.js (https://nodejs.org, the LTS version) and Android Studio.
+
+```
+cd mobile
+npm install
+npx cap add android
+npx cap open android
+```
+
+Android Studio opens the project. Wait for it to finish "Gradle sync" (bottom
+bar), pick an emulator or a phone plugged in by USB, and press Run (the green
+triangle).
+
+## After changing these settings
+
+If you change `capacitor.config.json`, run `npx cap sync` and run the app
+again from Android Studio.
+
+## Good to know
+
+- Renaming the app or changing its ID (`za.co.janedore.app`) is easiest now,
+  before it's ever published.
+- The app address is a free Render service, which sleeps when nobody uses it,
+  so the first open after a quiet spell can take up to a minute.

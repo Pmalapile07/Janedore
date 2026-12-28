@@ -1,0 +1,13 @@
+{
+  "appId": "za.co.janedore.app",
+  "appName": "Janedore",
+  "webDir": "www",
+  "server": {
+    "url": "https://janedore-2.onrender.com/app-preview/",
+    "cleartext": false,
+    "allowNavigation": ["janedore-2.onrender.com", "janedore.co.za", "*.janedore.co.za"]
+  },
+  "android": {
+    "backgroundColor": "#ffffff"
+  }
+}
