@@ -6002,7 +6002,8 @@ function appNewsletterOpen() {
         '<h2 id="app-newsletter-title">' + appProductEscape(heading) + '</h2>' +
         '<p class="app-newsletter-sub">' + appProductEscape(subtext) + '</p>' +
         '<form id="app-newsletter-form" novalidate>' +
-          '<input id="app-newsletter-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" placeholder="Email address" aria-label="Email address" value="' + appProductEscape(email) + '">' +
+          '<label class="app-brand-report-label" for="app-newsletter-email">Email address</label>' +
+          '<input id="app-newsletter-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" value="' + appProductEscape(email) + '">' +
           '<div class="app-newsletter-msg" role="status"></div>' +
           '<button type="submit" class="app-newsletter-submit">Subscribe</button>' +
         '</form>' +
