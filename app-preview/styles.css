@@ -2973,3 +2973,26 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{
   -webkit-text-fill-color:#111!important;
   box-shadow:none!important;
 }
+
+/* Bottom navigation, revised: the selected tab keeps its outline icon and
+   turns brand red (#C3143B); bag and favourites counts are black circles
+   with a white number. */
+.bottom-nav .nav-item.selected > .nav-regular-icon{font-family:"Phosphor"!important}
+.bottom-nav .nav-item.selected>.nav-regular-icon,
+.bottom-nav .nav-item.selected>i,
+body.app-cart-open .bottom-nav .nav-item.selected>i{
+  color:#C3143B!important;
+  -webkit-text-fill-color:#C3143B!important;
+}
+.bottom-nav .nav-cart-count,
+.bottom-nav .nav-wishlist-count,
+body.app-cart-open .bottom-nav .nav-cart-count,
+body.app-cart-open .bottom-nav .nav-wishlist-count{
+  width:14px!important;
+  min-width:14px!important;
+  height:14px!important;
+  border:0!important;
+  background:#111!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
