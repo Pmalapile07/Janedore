@@ -2177,7 +2177,7 @@ document.getElementById('app-product-wishlist')?.addEventListener('click', event
   if (productId) appToggleWishlistProduct(productId);
 });
 
-document.getElementById('app-product-search-back')?.addEventListener('click', appProductClose);
+document.getElementById('app-product-search-back')?.addEventListener('click', () => appProductClose());
 
 function appSetProductActionsTrigger() {}
 function appSyncProductActionsTrigger() {}
@@ -4433,7 +4433,7 @@ async function appQRHandleDetectedLink(value) {
       }
       const brandSlug = String(brand.slug || brand.id || slug);
       appCloseQRScan(false);
-      window.location.assign('/brands/' + encodeURIComponent(brandSlug));
+      appOpenBrand(brandSlug);
       return;
     } catch (error) {
       appQRShowLinkError('We couldn’t load this brand right now. Please try again.');
@@ -5228,5 +5228,248 @@ document.addEventListener('click', event => {
   const row = event.target.closest('[data-notify-id]');
   if (!row) return;
   const item = appNotifyList().find(entry => entry.id === row.dataset.notifyId);
-  if (item && item.brandSlug && !item.productId) window.location.href = '/brands/' + encodeURIComponent(item.brandSlug);
+  if (item && item.brandSlug && !item.productId) { appNotifyClose(); appOpenBrand(item.brandSlug); }
 });
+
+// ---------------------------------------------------------------------------
+// Brand page inside the app (in place of the website's /brands/<slug>):
+// the same parts as the website's brand page (brand bar with Follow, hero
+// with the brand's description, Shop / Collections / Sale, New in,
+// collections, all products), under the app's own header.
+let appBrandCurrent = null;
+let appBrandFilter = {sale:false, cats:null, title:'All products'};
+let appProductReturnToBrand = false;
+let appBrandScrollTop = 0;
+function appBrandProducts(brand) {
+  const name = String(brand.brand || brand.name || brand.brandName || '').trim().toLowerCase();
+  return appShopProducts.filter(product =>
+    String(product.status || 'active').toLowerCase() === 'active' &&
+    ((brand.id && product.vendorId === brand.id) || (name && String(product.brand || '').trim().toLowerCase() === name)));
+}
+function appBrandNewestFirst(products) {
+  const stamp = value => value && value.seconds ? value.seconds * 1000 : (new Date(value || 0).getTime() || 0);
+  return products.slice().sort((a, b) => stamp(b.createdAt) - stamp(a.createdAt));
+}
+function appBrandOnSale(product) {
+  const price = Number(product.price) || 0, sale = Number(product.salePrice);
+  return Number.isFinite(sale) && sale > 0 && sale < price;
+}
+function appBrandCollectionTiles(products) {
+  const T = window.JDTaxonomy;
+  if (!T) return [];
+  const group = (keyOf, catsOf) => {
+    const map = new Map();
+    appBrandNewestFirst(products).forEach(product => {
+      const key = keyOf(product);
+      if (!key) return;
+      if (!map.has(key)) map.set(key, {key, name:T.label(key), cats:catsOf(key), count:0, image:''});
+      const tile = map.get(key);
+      tile.count++;
+      if (!tile.image) tile.image = appProductImages(product)[0] || '';
+    });
+    return [...map.values()].sort((a, b) => b.count - a.count || T.order(a.key) - T.order(b.key));
+  };
+  const depts = group(p => T.departmentOf(p.category), d => T.categoriesIn(d));
+  if (depts.length !== 1) return depts;
+  const cats = group(p => p.category, c => [c]);
+  return cats.length > 1 ? cats : depts;
+}
+function appBrandIsFollowed(brand) {
+  const key = appFollowKey({id:brand.id, name:brand.brand || brand.name});
+  return appFollowedBrands().some(b => appFollowKey(b) === key);
+}
+function appBrandToggleFollow() {
+  const brand = appBrandCurrent;
+  if (!brand) return;
+  const entry = {id:brand.id || '', name:brand.brand || brand.name || '', slug:String(brand.slug || brand.id || '')};
+  const key = appFollowKey(entry);
+  const list = appFollowedBrands();
+  const next = list.some(b => appFollowKey(b) === key) ? list.filter(b => appFollowKey(b) !== key) : list.concat([entry]);
+  appNotifyWrite(APP_FOLLOW_KEY, next);
+  const user = appAuth.currentUser;
+  if (user && !user.isAnonymous) {
+    appProductDb.collection('customers').doc(user.uid).set({followedBrands:next, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true})
+      .catch(error => console.warn('[FOLLOW] Could not save to account:', error.message));
+  }
+  // Remember the brand's range now, so only later products count as new.
+  appNotifyCheckBrands();
+  const button = document.getElementById('app-brand-follow');
+  const on = appBrandIsFollowed(brand);
+  if (button) {
+    button.classList.toggle('is-following', on);
+    button.setAttribute('aria-pressed', String(on));
+    button.textContent = on ? 'Following' : 'Follow';
+  }
+}
+function appBrandRenderGrid() {
+  const grid = document.getElementById('app-brand-grid');
+  const heading = document.getElementById('app-brand-all-heading');
+  if (!grid || !appBrandCurrent) return;
+  let products = appBrandNewestFirst(appBrandProducts(appBrandCurrent));
+  if (appBrandFilter.sale) products = products.filter(appBrandOnSale);
+  if (appBrandFilter.cats) products = products.filter(p => appBrandFilter.cats.includes(p.category));
+  if (heading) heading.textContent = appBrandFilter.sale ? 'Sale' : appBrandFilter.title;
+  grid.innerHTML = products.length
+    ? products.map(p => appHomepageProductCardHTML(p)).join('')
+    : '<p class="app-new-in-empty">' + (appBrandFilter.sale ? 'Nothing from this brand is on sale right now.' : 'No products here yet.') + '</p>';
+  document.querySelectorAll('#app-brand-view [data-brand-pill]').forEach(pill => {
+    const active = pill.dataset.brandPill === 'sale' ? appBrandFilter.sale : (pill.dataset.brandPill === 'shop' && !appBrandFilter.sale);
+    pill.classList.toggle('is-active', active);
+  });
+  appUpdateWishlistCardIndicators(grid);
+}
+function appBrandRender() {
+  const brand = appBrandCurrent;
+  const root = document.getElementById('app-brand-content');
+  if (!brand || !root) return;
+  const name = appFormatBrandName(brand.brand || brand.name || brand.brandName || 'Brand');
+  const title = document.getElementById('app-brand-title');
+  if (title) title.textContent = name;
+  const products = appBrandProducts(brand);
+  const T = window.JDTaxonomy;
+  const depts = {};
+  if (T) products.forEach(p => { const d = T.departmentOf(p.category); if (d) depts[d] = (depts[d] || 0) + 1; });
+  const line = T ? Object.keys(depts).sort((x, y) => depts[y] - depts[x]).slice(0, 2).map(d => T.label(d)).join(' & ') : '';
+  const logo = /^https:\/\//i.test(String(brand.logoUrl || '').trim()) ? String(brand.logoUrl).trim() : '';
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const hero = /^https:\/\//i.test(String(brand.heroImageUrl || '').trim()) ? String(brand.heroImageUrl).trim() : '';
+  const about = String(brand.description || brand.slogan || '').trim();
+  const following = appBrandIsFollowed(brand);
+  const newest = appBrandNewestFirst(products).slice(0, 8);
+  const tiles = appBrandCollectionTiles(products);
+  appBrandTiles = tiles;
+  root.innerHTML =
+    '<div class="app-brand-bar">' +
+      '<span class="app-brand-logo">' + (logo ? '<img src="' + appProductEscape(logo) + '" alt="">' : appProductEscape(initials)) + '</span>' +
+      '<div class="app-brand-bar-text"><h2>' + appProductEscape(name) + '</h2>' + (line ? '<p>' + appProductEscape(line) + '</p>' : '') + '</div>' +
+      '<button type="button" class="app-brand-follow' + (following ? ' is-following' : '') + '" id="app-brand-follow" aria-pressed="' + following + '">' + (following ? 'Following' : 'Follow') + '</button>' +
+    '</div>' +
+    (hero || about ? '<section class="app-brand-hero' + (hero ? '' : ' is-plain') + '"' + (hero ? ' style="background-image:url(\'' + hero.replace(/['"\\()]/g, '') + '\')"' : '') + '>' + (about ? '<p>' + appProductEscape(about) + '</p>' : '') + '</section>' : '') +
+    '<div class="app-brand-pills" role="tablist">' +
+      '<button type="button" class="app-brand-pill is-active" data-brand-pill="shop">Shop</button>' +
+      '<button type="button" class="app-brand-pill" data-brand-pill="collections">Collections</button>' +
+      '<button type="button" class="app-brand-pill" data-brand-pill="sale">Sale</button>' +
+    '</div>' +
+    (newest.length ? '<section class="app-brand-section"><div class="app-new-in-heading"><h2>New in</h2></div><div class="app-new-in-track">' + newest.map(p => appHomepageProductCardHTML(p)).join('') + '</div></section>' : '') +
+    (tiles.length ? '<section class="app-brand-section" id="app-brand-collections"><div class="app-new-in-heading"><h2>Collections</h2></div><div class="app-brand-tiles">' +
+      tiles.map((tile, i) => '<button type="button" class="app-brand-tile" data-brand-tile="' + i + '"' + (tile.image ? ' style="background-image:url(\'' + tile.image.replace(/['"\\()]/g, '') + '\')"' : '') + '><span>' + appProductEscape(tile.name) + '</span></button>').join('') +
+    '</div></section>' : '') +
+    '<section class="app-brand-section" id="app-brand-all"><div class="app-new-in-heading"><h2 id="app-brand-all-heading">All products</h2></div><div class="app-shop-grid" id="app-brand-grid"></div></section>';
+  appBrandRenderGrid();
+  appUpdateWishlistCardIndicators(root);
+}
+let appBrandTiles = [];
+async function appOpenBrand(slugOrId, pushHistory = true) {
+  const key = String(slugOrId || '').toLowerCase();
+  if (!key) return;
+  const view = document.getElementById('app-brand-view');
+  if (!view) return;
+  await Promise.all([appPreloadBrandDirectory().catch(() => []), appShopLoadProducts().catch(() => {})]);
+  const brand = (appBrandDirectoryData || []).find(b => String(b.slug || '').toLowerCase() === key || String(b.id || '').toLowerCase() === key) ||
+    (appDiscoverBrands || []).find(b => String(b.slug || '').toLowerCase() === key || String(b.id || '').toLowerCase() === key);
+  if (!brand) { window.location.assign('/brands/' + encodeURIComponent(slugOrId)); return; }
+  appBrandCurrent = brand;
+  appBrandFilter = {sale:false, cats:null, title:'All products'};
+  appBrandRender();
+  view.hidden = false;
+  view.scrollTop = 0;
+  document.body.classList.add('app-brand-open');
+  if (pushHistory) history.pushState({appBrand:String(brand.slug || brand.id)}, '', location.pathname + location.search + '#brand/' + encodeURIComponent(String(brand.slug || brand.id)));
+}
+function appCloseBrand(fromHistory) {
+  const view = document.getElementById('app-brand-view');
+  if (!view || view.hidden) return;
+  view.hidden = true;
+  document.body.classList.remove('app-brand-open');
+  appProductReturnToBrand = false;
+  if (!fromHistory && location.hash.startsWith('#brand/')) history.back();
+}
+document.addEventListener('click', event => {
+  // Brand links anywhere in the app open the in-app brand page.
+  const link = event.target.closest('a[data-brand-link], a[href^="/brands/"]');
+  if (link && !event.defaultPrevented && !event.target.closest('[data-brand-favorite]')) {
+    const slug = (link.closest('[data-brand-slug]') || link).dataset.brandSlug || decodeURIComponent((link.getAttribute('href') || '').split('/brands/')[1] || '').split(/[/?#]/)[0];
+    if (slug) {
+      event.preventDefault();
+      if (document.getElementById('app-search-view') && !document.getElementById('app-search-view').hidden && typeof appCloseSearch === 'function') appCloseSearch(false);
+      appOpenBrand(slug);
+      return;
+    }
+  }
+  const view = document.getElementById('app-brand-view');
+  if (!view || view.hidden || !view.contains(event.target)) return;
+  if (event.target.closest('#app-brand-back')) { appCloseBrand(false); return; }
+  if (event.target.closest('#app-brand-follow')) { appBrandToggleFollow(); return; }
+  const pill = event.target.closest('[data-brand-pill]');
+  if (pill) {
+    const which = pill.dataset.brandPill;
+    if (which === 'collections') {
+      const target = document.getElementById('app-brand-collections') || document.getElementById('app-brand-all');
+      if (target) view.scrollTo({top:target.offsetTop - 60, behavior:'smooth'});
+      return;
+    }
+    appBrandFilter = {sale:which === 'sale', cats:null, title:'All products'};
+    appBrandRenderGrid();
+    const all = document.getElementById('app-brand-all');
+    if (all) view.scrollTo({top:all.offsetTop - 60, behavior:'smooth'});
+    return;
+  }
+  const tile = event.target.closest('[data-brand-tile]');
+  if (tile) {
+    const picked = appBrandTiles[Number(tile.dataset.brandTile)];
+    if (!picked) return;
+    appBrandFilter = {sale:false, cats:picked.cats, title:picked.name};
+    appBrandRenderGrid();
+    const all = document.getElementById('app-brand-all');
+    if (all) view.scrollTo({top:all.offsetTop - 60, behavior:'smooth'});
+    return;
+  }
+  const card = event.target.closest('.app-new-in-card[data-product-id]');
+  if (card && !event.target.closest('.app-new-in-wishlist')) {
+    event.preventDefault();
+    event.stopPropagation();
+    appBrandScrollTop = view.scrollTop;
+    view.hidden = true;
+    appProductReturnToBrand = true;
+    appOpenProduct(card.dataset.productId);
+  }
+}, true);
+// Back from a product opened on the brand page returns to the brand page.
+const appProductCloseBeforeBrand = appProductClose;
+appProductClose = function() {
+  if (appProductReturnToBrand && appProductView && !appProductView.hidden) {
+    appProductReturnToBrand = false;
+    appProductView.hidden = true;
+    const stickyBar = document.getElementById('app-product-sticky-bar');
+    if (stickyBar) stickyBar.hidden = true;
+    document.body.classList.remove('app-product-open', 'app-product-nav-hidden');
+    const bottomNav = document.querySelector('.bottom-nav');
+    if (bottomNav) bottomNav.hidden = false;
+    const view = document.getElementById('app-brand-view');
+    if (view) { view.hidden = false; view.scrollTop = appBrandScrollTop; }
+    if (location.hash.startsWith('#product/') && appBrandCurrent) history.replaceState({appBrand:String(appBrandCurrent.slug || appBrandCurrent.id)}, '', location.pathname + location.search + '#brand/' + encodeURIComponent(String(appBrandCurrent.slug || appBrandCurrent.id)));
+    return;
+  }
+  return appProductCloseBeforeBrand.apply(this, arguments);
+};
+window.addEventListener('popstate', () => {
+  const view = document.getElementById('app-brand-view');
+  if (!view) return;
+  if (location.hash.startsWith('#product/') && !view.hidden) {
+    appBrandScrollTop = view.scrollTop;
+    view.hidden = true;
+    appProductReturnToBrand = true;
+    return;
+  }
+  if (!location.hash.startsWith('#brand/') && !location.hash.startsWith('#product/') && !view.hidden) appCloseBrand(true);
+});
+// Any bottom-bar tab closes the brand page.
+document.addEventListener('click', event => {
+  if (!event.target.closest('.bottom-nav .nav-item')) return;
+  const view = document.getElementById('app-brand-view');
+  if (view && (!view.hidden || appProductReturnToBrand)) {
+    view.hidden = true;
+    document.body.classList.remove('app-brand-open');
+    appProductReturnToBrand = false;
+  }
+}, true);
