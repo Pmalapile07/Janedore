@@ -5982,7 +5982,7 @@ function appNewsletterClose() {
 }
 function appNewsletterOpen() {
   const copy = window.appNewsletterCopy || {};
-  const heading = copy.heading || 'Join the Janedore list';
+  const heading = copy.heading || 'Join the list';
   const subtext = copy.subtext || 'Be the first to hear about new arrivals, brand launches and offers.';
   const disclaimer = copy.disclaimer || 'By subscribing, you agree to receive emails from Janedore. You can unsubscribe at any time.';
   const image = /^https:\/\//i.test(copy.imageUrl || '') ? copy.imageUrl : '';
