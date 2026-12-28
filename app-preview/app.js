@@ -2610,6 +2610,21 @@ function appCartBulkAction(action, onlyIndex) {
   if (action === 'favorites') appShowAddedToast(label + ' moved to favorites', 'ph-heart', 'wishlist');
   else appShowAddedToast(label + ' removed from your bag', 'ph-trash', 'cart');
 }
+// Products marked No returns or exchanges in admin (final sale).
+function appProductIsFinalSale(product) { return !!(product && product.noReturns === true); }
+function appRenderProductReturns(product) {
+  const finalSale = appProductIsFinalSale(product);
+  const note = document.getElementById('app-product-final-sale');
+  if (note) note.hidden = !finalSale;
+  const shipping = document.getElementById('app-product-shipping');
+  if (!shipping) return;
+  shipping.textContent = product.shippingReturns || 'Please see the delivery and returns information at checkout.';
+  if (finalSale) {
+    const line = document.createElement('p');
+    line.innerHTML = '<strong>Final sale: no returns or exchanges.</strong> For hygiene reasons, this item can’t be returned or exchanged unless it arrives faulty.';
+    shipping.prepend(line);
+  }
+}
 const APP_ADDED_TOAST_MS = 3000;
 let appAddedToastTimer = null;
 function appShowAddedToast(message, icon, destination) {
@@ -2909,7 +2924,7 @@ async function appOpenProduct(productId, pushHistory = true) {
     const stickyPrice = document.getElementById('app-product-sticky-price');
     if (stickyPrice) stickyPrice.innerHTML = document.getElementById('app-product-price').innerHTML;
     document.getElementById('app-product-description').innerHTML = appProductFormatMultiline(product.description || 'No description available.');
-    document.getElementById('app-product-shipping').textContent = product.shippingReturns || 'Please see the delivery and returns information at checkout.';
+    appRenderProductReturns(product);
     appRenderProductOptions(product, 0);
     appUpdateQuantityControls();
     appRenderProductStickyBar(product, previewPrice, previewSale);
@@ -2993,7 +3008,7 @@ async function appOpenProduct(productId, pushHistory = true) {
   document.getElementById('app-product-description').innerHTML = appProductFormatMultiline(product.description || 'No description available.') +
     (product.compositionCare ? '<p><strong>Composition &amp; care</strong><br>' + appProductFormatMultiline(product.compositionCare) + '</p>' : '') +
     (product.measurements ? '<p><strong>Measurements</strong><br>' + appProductFormatMultiline(product.measurements) + '</p>' : '');
-  document.getElementById('app-product-shipping').textContent = product.shippingReturns || 'Please see the delivery and returns information at checkout.';
+  appRenderProductReturns(product);
   appRenderProductStickyBar(product, regular, sale);
 
   // Load the complete active catalogue before choosing suggestions. The
@@ -3813,7 +3828,9 @@ function appRenderCart(skipHydration) {
         '<h2>' + appProductEscape(item.name || 'Product') + '</h2>' + (product ? '' : '<p class="app-cart-item-variant">' + appProductEscape((variant + size).replace(/^ · /, '')) + '</p>') +
         (product ? appCartVariantPickersHtml(product, item, index) : '') +
         // Sits level with the bottom of the photo.
-        '<p class="app-cart-return-note"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>14-day returns and exchanges</p></div>' +
+        (appProductIsFinalSale(product)
+          ? '<p class="app-cart-return-note is-final-sale"><i class="ph ph-prohibit" aria-hidden="true"></i>Final sale: no returns</p></div>'
+          : '<p class="app-cart-return-note"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>14-day returns and exchanges</p></div>') +
         '<button type="button" class="app-cart-select-item' + (isSelected ? ' is-selected' : '') + '" data-cart-select-item="' + index + '" aria-pressed="' + String(isSelected) + '" aria-label="' + (isSelected ? 'Deselect ' : 'Select ') + appProductEscape(item.name || 'product') + '"><i class="ph ' + (isSelected ? 'ph-check' : '') + '" aria-hidden="true"></i></button>' +
         // Under the tick box: remove this item, or move it to favorites.
         '<button type="button" class="app-cart-item-icon is-delete" data-cart-item-delete="' + index + '" aria-label="Remove ' + appProductEscape(item.name || 'product') + ' from your bag"><i class="ph-thin ph-trash" aria-hidden="true"></i></button>' +
