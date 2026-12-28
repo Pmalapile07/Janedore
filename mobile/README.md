@@ -22,6 +22,13 @@ Android Studio opens the project. Wait for it to finish "Gradle sync" (bottom
 bar), pick an emulator or a phone plugged in by USB, and press Run (the green
 triangle).
 
+## Back button
+
+`@capacitor/app` makes Android's back button and back swipe go back one
+step inside the app (closing the bag, search, or the page you opened), and
+only leave the app from the first screen. After pulling a change that adds
+or updates a plugin, run `npm install` and `npx cap sync`.
+
 ## App icon
 
 The icon artwork is in `assets/` (white Janedore mark on red). To apply it,
