@@ -5228,7 +5228,7 @@ document.addEventListener('click', event => {
   const row = event.target.closest('[data-notify-id]');
   if (!row) return;
   const item = appNotifyList().find(entry => entry.id === row.dataset.notifyId);
-  if (item && item.brandSlug && !item.productId) { appNotifyClose(); appOpenBrand(item.brandSlug); }
+  if (item && item.brandSlug && !item.productId) { appNotifyClose(true); appOpenBrand(item.brandSlug, 'replace'); }
 });
 
 // ---------------------------------------------------------------------------
@@ -5374,7 +5374,7 @@ async function appOpenBrand(slugOrId, pushHistory = true) {
   view.hidden = false;
   view.scrollTop = 0;
   document.body.classList.add('app-brand-open');
-  if (pushHistory) history.pushState({appBrand:String(brand.slug || brand.id)}, '', location.pathname + location.search + '#brand/' + encodeURIComponent(String(brand.slug || brand.id)));
+  if (pushHistory) history[pushHistory === 'replace' ? 'replaceState' : 'pushState']({appBrand:String(brand.slug || brand.id)}, '', location.pathname + location.search + '#brand/' + encodeURIComponent(String(brand.slug || brand.id)));
 }
 function appCloseBrand(fromHistory) {
   const view = document.getElementById('app-brand-view');
