@@ -269,7 +269,7 @@ function appUpdateHeaderTitle(tabName) {
   const header = document.querySelector('.app-header-top');
   const logo = header?.querySelector('.app-logo');
   const pageTitle = header?.querySelector('.app-page-title');
-  const backButton = header?.querySelector('.app-shop-brands-header-back');
+  const backButton = document.getElementById('app-shop-brands-back');
   const searchLabel = document.getElementById('app-search-label');
   if (!logo || !pageTitle) return;
   const brandDirectoryOpen = document.body.classList.contains('app-shop-brands-open');
@@ -286,7 +286,15 @@ function appUpdateHeaderTitle(tabName) {
   const isPageTitle = Object.prototype.hasOwnProperty.call(pageTitles, tabName);
   logo.hidden = isPageTitle;
   pageTitle.hidden = !isPageTitle;
-  if (backButton) backButton.hidden = !directoryOpen;
+  if (backButton) {
+    backButton.hidden = !directoryOpen;
+    // As on the brand page: the back arrow sits on the search line, and the
+    // page title stays at the top left.
+    const searchRow = document.querySelector('.app-header .app-search-row');
+    if (directoryOpen && searchRow && backButton.parentElement !== searchRow) searchRow.prepend(backButton);
+    else if (!directoryOpen && backButton.parentElement !== header) header.insertBefore(backButton, pageTitle);
+    if (searchRow) searchRow.classList.toggle('has-back', directoryOpen);
+  }
   pageTitle.textContent = isPageTitle ? pageTitles[tabName] : '';
   header.setAttribute('aria-label', isPageTitle ? pageTitles[tabName] : 'JANEDORE');
 }
