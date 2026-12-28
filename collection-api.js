@@ -30,7 +30,7 @@ const COURIER_DONE = ['delivered', 'finalised'];
 
 module.exports = function registerCollection(app, deps) {
   const { adminDb, admin, orderShipments, collectionKey, allPackagesDone, authorizeShipmentRequest,
-    sendOrderStatusEmail, sendResendEmail, buildOrderEmailContext, orderEmails, alertEmail, houseVendorId } = deps;
+    sendOrderStatusEmail, sendResendEmail, buildOrderEmailContext, orderEmails, alertEmail, houseVendorId, pushOrderUpdate } = deps;
 
   const timeline = (text) => admin.firestore.FieldValue.arrayUnion({ text, at: new Date().toISOString() });
   const codeRef = (orderId, key) => adminDb.collection('collectionCodes').doc(orderId + '__' + key);
@@ -152,6 +152,7 @@ module.exports = function registerCollection(app, deps) {
           timeline: timeline(state.readyAt ? label + ': a new collection code was sent.' : label + ' marked ready for collection.')
         });
         shipment.collection = collection[key];
+        if (pushOrderUpdate) pushOrderUpdate(doc.id);
         let result;
         try { result = await emailCustomer(order, shipment, code, false); }
         catch (e) { result = { skipped: e.message }; }

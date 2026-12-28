@@ -822,6 +822,7 @@ async function assignOrderNumber(orderRef) {
 }
 
 async function sendPaidOrderEmails(orderId, order) {
+  pushOrderUpdate(orderId);
   const ctx = await buildOrderEmailContext(order);
   const sent = { customer: false, janedore: false, brands: [] };
   const send = (to, email, from) => sendResendEmail({
@@ -2409,6 +2410,7 @@ app.post('/api/orders/:id/notify-shipped', async (req, res) => {
     const refs = orderShipments(order).map((s) => String(s.tracking.trackingNumber || '').trim().toUpperCase()).filter(Boolean);
     if (refs.length) orderRef.update({ trackingRefs: admin.firestore.FieldValue.arrayUnion(...refs) }).catch((e) => console.warn('[NOTIFY_SHIPPED] trackingRefs:', e.message));
 
+    pushOrderUpdate(req.params.id);
     // Customer gets "on its way"; the Janedore team gets a copy saying
     // which brand shipped. The brand itself is not emailed.
     const ctx = await buildOrderEmailContext(order);
@@ -2453,6 +2455,78 @@ app.post('/api/orders/:id/notify-shipped', async (req, res) => {
   }
 });
 
+// ==================== PHONE NOTIFICATIONS ====================
+// The Android app (mobile/, Capacitor push) saves each phone's Firebase
+// Cloud Messaging token on the customer's account (customers/{uid}
+// .pushTokens). When an order moves on, the customer's phones get one
+// notification per stage, worded like the app's bell (app-preview/app.js
+// appNotifyOrderStatus). order.pushSent[stage] makes sure a stage is only
+// ever sent once, wherever it was triggered from.
+function pushOrderStatus(o) {
+  const status = String(o.status || '').toLowerCase();
+  const number = o.orderNumber || '';
+  if (o.paymentStatus === 'refund_pending') return { key: 'refund_pending', title: 'Refund in progress', body: 'We’re refunding order ' + number + '.' };
+  if (o.paymentStatus === 'refunded' || status === 'refunded') return { key: 'refunded', title: 'Refunded', body: 'Order ' + number + ' has been refunded.' };
+  if (status === 'cancelled') return { key: 'cancelled', title: 'Order cancelled', body: 'Order ' + number + ' was cancelled.' };
+  if (o.paymentStatus !== 'paid') return null;
+  const vt = o.vendorTracking || {};
+  const vendors = Array.isArray(o.vendorIds) && o.vendorIds.length ? o.vendorIds : [null];
+  const packages = vendors.map((vid) => {
+    const entry = vid ? (vt[vid] || {}) : { trackingNumber: o.trackingNumber };
+    const collect = (o.collectFrom || []).includes(vid || 'vendor-janedore');
+    const c = collect ? ((o.collection || {})[vid || 'vendor-janedore'] || {}) : {};
+    return { shipped: !!entry.trackingNumber, collect, ready: !!c.readyAt };
+  });
+  const shipped = packages.filter((pk) => pk.shipped).length;
+  const allCollect = packages.every((pk) => pk.collect);
+  if (status === 'delivered') return allCollect
+    ? { key: 'collected', title: 'Collected', body: 'You’ve collected order ' + number + '. Enjoy!' }
+    : { key: 'delivered', title: 'Delivered', body: 'Order ' + number + ' has been delivered.' };
+  if (allCollect && packages.every((pk) => pk.ready)) return { key: 'ready', title: 'Ready to collect', body: 'Order ' + number + ' is ready to collect.' };
+  if (shipped === packages.length || status === 'shipped') return { key: 'shipped', title: 'Your order is on its way', body: 'Order ' + number + ' has shipped.' };
+  if (shipped) return { key: 'partly_shipped', title: 'Part of your order is on its way', body: 'Some of order ' + number + ' has shipped.' };
+  if (status === 'packed') return { key: 'packed', title: 'Your order is packed', body: 'Order ' + number + ' is packed and ready for the courier.' };
+  return { key: 'placed', title: 'Order confirmed', body: 'Thank you. We’ve received order ' + number + '.' };
+}
+async function sendPushToCustomer(uid, message) {
+  if (!adminDb || !uid) return { skipped: 'No customer' };
+  const ref = adminDb.collection('customers').doc(uid);
+  const doc = await ref.get();
+  const tokens = doc.exists && Array.isArray(doc.data().pushTokens) ? doc.data().pushTokens.filter(Boolean).slice(-10) : [];
+  if (!tokens.length) return { skipped: 'No phones' };
+  const result = await admin.messaging().sendEachForMulticast({
+    tokens,
+    notification: { title: message.title, body: message.body },
+    data: Object.assign({}, message.data || {}),
+    android: { priority: 'high', notification: { color: '#111111', sound: 'default' } }
+  });
+  // Forget phones that uninstalled the app or turned the token over.
+  const dead = [];
+  result.responses.forEach((r, i) => {
+    const code = r.error && r.error.code;
+    if (code === 'messaging/registration-token-not-registered' || code === 'messaging/invalid-registration-token' || code === 'messaging/invalid-argument') dead.push(tokens[i]);
+  });
+  if (dead.length) await ref.update({ pushTokens: admin.firestore.FieldValue.arrayRemove(...dead) }).catch(() => {});
+  return { sent: result.successCount, failed: result.failureCount };
+}
+async function pushOrderUpdate(orderId) {
+  try {
+    if (!adminDb || !orderId) return;
+    const orderRef = adminDb.collection('orders').doc(String(orderId));
+    const doc = await orderRef.get();
+    if (!doc.exists) return;
+    const order = doc.data();
+    const n = pushOrderStatus(order);
+    if (!n || !order.customerId) return;
+    if (order.pushSent && order.pushSent[n.key]) return;
+    await orderRef.update({ ['pushSent.' + n.key]: admin.firestore.FieldValue.serverTimestamp() });
+    const r = await sendPushToCustomer(order.customerId, { title: n.title, body: n.body, data: { kind: 'order', url: '/account', orderId: String(orderId) } });
+    if (r.sent) console.log('[PUSH] Order', orderId, n.key, 'sent to', r.sent, 'phone(s)');
+  } catch (e) {
+    console.warn('[PUSH] Order', orderId, e.message);
+  }
+}
+
 // ==================== ORDER STATUS EMAIL ====================
 // admin-orders.js calls this after staff change an order's status. The
 // customer gets one email per stage (Processing, Packed, Shipped,
@@ -2464,6 +2538,7 @@ const STATUS_EMAIL_STAGES = ['processing', 'packed', 'shipped', 'delivered'];
 // and by Bob Go's tracking updates (bobgo-api.js). Returns
 // { sentTo } or { skipped, at }; throws if the send fails.
 async function sendOrderStatusEmail(orderRef, order) {
+  pushOrderUpdate(orderRef.id);
   const status = String(order.status || '').toLowerCase();
   if (!STATUS_EMAIL_STAGES.includes(status)) return { skipped: 'No email for this status' };
   if (order.paymentStatus !== 'paid') return { skipped: 'Order is not paid' };
@@ -2516,6 +2591,7 @@ app.post('/api/orders/:id/notify-refunded', async (req, res) => {
     const doc = await orderRef.get();
     if (!doc.exists) return res.status(404).json({ error: 'Order not found' });
     const order = doc.data();
+    pushOrderUpdate(req.params.id);
     const done = order.paymentStatus === 'refunded';
     if (!done && order.paymentStatus !== 'refund_pending') return res.status(400).json({ error: 'Order has no refund in progress' });
     const sentField = done ? 'refundEmailSentAt' : 'refundStartedEmailSentAt';
@@ -3621,7 +3697,7 @@ require('./bobgo-api')(app, { adminDb, admin, orderShipments, allPackagesDone, s
 require('./bobgo-booking-api')(app, { adminDb, admin, orderShipments, authorizeShipmentRequest, rateLimited, sendResendEmail });
 // Customers collecting from a brand: ready, code, collected (collection-api.js).
 const collectionApi = require('./collection-api')(app, {
-  adminDb, admin, orderShipments, collectionKey, allPackagesDone, authorizeShipmentRequest, sendOrderStatusEmail,
+  adminDb, admin, orderShipments, collectionKey, allPackagesDone, authorizeShipmentRequest, sendOrderStatusEmail, pushOrderUpdate,
   sendResendEmail, buildOrderEmailContext, orderEmails, alertEmail: ORDER_ALERT_EMAIL, houseVendorId: HOUSE_VENDOR_ID
 });
 // Customers deleting their own account: /api/account/delete (account-api.js).
