@@ -4997,10 +4997,9 @@ function appNotifyAdd(entry) {
 }
 function appNotifyUpdateBell() {
   const unread = appNotifyList().filter(item => !item.read).length;
-  const count = document.getElementById('app-notify-count');
-  const bell = document.getElementById('app-notify-bell');
-  if (count) { count.hidden = !unread; count.textContent = unread > 9 ? '9+' : String(unread); }
-  if (bell) bell.setAttribute('aria-label', unread ? 'Notifications, ' + unread + ' new' : 'Notifications');
+  // The Notifications row on the Account tab (it replaced the header bell).
+  document.querySelectorAll('.app-account-notify-count').forEach(count => { count.hidden = !unread; count.textContent = unread > 9 ? '9+' : String(unread); });
+  document.querySelectorAll('[data-notify-open]').forEach(row => row.setAttribute('aria-label', unread ? 'Notifications, ' + unread + ' new' : 'Notifications'));
 }
 function appNotifyWhen(at) {
   const minutes = Math.max(0, Math.round((Date.now() - at) / 60000));
@@ -5054,7 +5053,7 @@ function appNotifyClose(fromHistory) {
   if (!fromHistory && location.hash === '#notifications') history.back();
 }
 document.addEventListener('click', event => {
-  if (event.target.closest('#app-notify-bell')) { appNotifyOpen(); return; }
+  if (event.target.closest('[data-notify-open]')) { appNotifyOpen(); return; }
   if (event.target.closest('#app-notify-back')) { appNotifyClose(false); return; }
   const row = event.target.closest('[data-notify-id]');
   if (!row) return;
