@@ -2937,3 +2937,39 @@ body.app-cart-open .app-cart-header{background:#fff}
 .app-cart-view .app-cart-select-item{left:14px}
 .app-cart-view .app-cart-item-icon{left:14px}
 .app-cart-view .app-cart-delivery-slot{margin-bottom:8px}
+
+/* Bottom navigation: the selected tab's icon is filled black (not red), and
+   the bag and favourites counts are white circles with a black border and a
+   black number. */
+.bottom-nav .nav-item.selected>.nav-regular-icon,
+.bottom-nav .nav-item.selected>i,
+.bottom-nav .nav-item.selected>svg,
+.bottom-nav .nav-item.selected>.home-mark,
+body.app-cart-open .bottom-nav .nav-item.selected>i,
+body.app-cart-open .bottom-nav .nav-item.selected>svg,
+body.app-cart-open .bottom-nav .nav-item.selected>.home-mark{
+  color:#111!important;
+  -webkit-text-fill-color:#111!important;
+  fill:#111!important;
+  stroke:#111!important;
+}
+.bottom-nav .nav-item.selected>svg *,
+.bottom-nav .nav-item.selected>.home-mark *,
+body.app-cart-open .bottom-nav .nav-item.selected>svg *,
+body.app-cart-open .bottom-nav .nav-item.selected>.home-mark *{
+  fill:#111!important;
+  stroke:#111!important;
+}
+.bottom-nav .nav-cart-count,
+.bottom-nav .nav-wishlist-count,
+body.app-cart-open .bottom-nav .nav-cart-count,
+body.app-cart-open .bottom-nav .nav-wishlist-count{
+  width:15px!important;
+  min-width:15px!important;
+  height:15px!important;
+  border:1px solid #111!important;
+  background:#fff!important;
+  color:#111!important;
+  -webkit-text-fill-color:#111!important;
+  box-shadow:none!important;
+}
