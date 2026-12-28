@@ -12,13 +12,19 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "assets/ios-icon-final-centered.png?v=20261213-final-icon",
-      "sizes": "1024x1024",
+      "src": "assets/app-icon-red-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/ios-icon-final-centered.png?v=20261213-final-icon",
+      "src": "assets/app-icon-red-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/app-icon-red-1024.png",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "maskable"
