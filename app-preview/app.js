@@ -1893,9 +1893,36 @@ function appClearWishlistOnLogout() {
   appRenderFavoriteProducts();
 }
 
+// Account tab: the guest screen (sign in / create account) or the signed-in
+// one. Removed with the old launch screen on 9 Dec while the Account tab
+// still called it, so opening Account threw and stopped the rest of the tab
+// switch (signed-in customers saw the guest screen).
+function appRenderAccountPage() {
+  const guest = document.getElementById('app-account-guest');
+  const signedIn = document.getElementById('app-account-signed-in');
+  if (!guest || !signedIn) return;
+  const user = appAuth.currentUser;
+  const isSignedIn = !!(user && !user.isAnonymous);
+  guest.hidden = isSignedIn;
+  signedIn.hidden = !isSignedIn;
+  const name = user && (user.displayName || user.email || '');
+  const label = document.getElementById('app-account-signed-in-label');
+  if (label) label.textContent = name ? 'Signed in as ' + name : 'Your JANEDORE account';
+  ['app-account-cover', 'app-account-cover-signed-in'].forEach(id => {
+    const cover = document.getElementById(id);
+    if (!cover || cover.dataset.imageApplied) return;
+    try {
+      const image = localStorage.getItem('janedore_app_welcome_image');
+      if (image && /^https:\/\//i.test(image)) cover.style.backgroundImage = 'url("' + image.replace(/["\\]/g, '') + '")';
+    } catch (_) {}
+    cover.dataset.imageApplied = 'true';
+  });
+}
+
 appAuth.onAuthStateChanged(user => {
   if (user && !user.isAnonymous) appSyncWishlistOnLogin(user.uid);
   else appClearWishlistOnLogout();
+  appRenderAccountPage();
 });
 
 // Load the shared active product catalogue so each discovered brand can show its own products.
