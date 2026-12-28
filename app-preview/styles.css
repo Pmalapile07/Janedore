@@ -3051,4 +3051,4 @@ html body #live-chat-bubble{display:none!important}
    the app's own headers do. */
 html body #chat-window .chat-header{padding-top:calc(16px + env(safe-area-inset-top,0px))!important}
 /* Chat reply pop-up (shown on other tabs): rounded corners */
-html body #chat-preview{border-radius:14px!important;overflow:hidden!important}
+html body #chat-preview{border-radius:14px!important;overflow:hidden!important;border:0!important}
