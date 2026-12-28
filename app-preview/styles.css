@@ -2837,3 +2837,12 @@ body.app-cart-compact .app-cart-sticky-checkout .app-cart-sticky-summary-head{ma
 #app-brand-view.is-searching .app-brand-hero,
 #app-brand-view.is-searching .app-brand-pills,
 #app-brand-view.is-searching .app-brand-section:not(#app-brand-all){display:none}
+
+/* Brand page: a page title like Shop, My bag and Favorites, and the brand's
+   photo exactly as uploaded: full width, its own shape, no tint or frame. */
+#app-brand-view .app-brand-header{height:auto!important;min-height:0!important;flex-direction:column;align-items:stretch}
+.app-brand-title-row{display:flex;align-items:center;height:56px;padding:0 16px;box-sizing:border-box}
+.app-brand-page-title{margin:0;color:#111;font:600 14px/16.8px Inter,Arial,sans-serif;letter-spacing:normal;text-transform:uppercase}
+#app-brand-view .app-brand-hero:not(.is-plain){margin:0;width:100%;background:none!important}
+#app-brand-view .app-brand-hero:not(.is-plain):before{display:none}
+#app-brand-view .app-brand-hero:not(.is-plain) p{text-shadow:0 1px 3px rgba(0,0,0,.45),0 0 18px rgba(0,0,0,.35)}
