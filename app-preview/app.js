@@ -6029,6 +6029,21 @@ function appNewsletterOpen() {
       '<div class="app-env-front" aria-hidden="true"></div>' +
     '</div>' +
     '<p class="app-newsletter-disclaimer" id="app-newsletter-sub">' + appProductEscape(subtext) + ' ' + appProductEscape(disclaimer) + '</p>';
+  // Size the envelope to the screen: it runs edge to edge, and the paper
+  // (12px in from each side) is then exactly as wide as the home hero image.
+  // The envelope keeps the coming-soon page's 480:400 shape; the paper shows
+  // above the envelope's folds (58% down) with room for the image, the email
+  // field and the button.
+  const envWidth = Math.min(window.innerWidth || 390, 430);
+  const envHeight = envWidth * 400 / 480;
+  const imageHeight = Math.round((envWidth - 48) * 0.5);
+  const contentHeight = 12 + imageHeight + 12 + 44 + 8 + 49 + 12;
+  const wrap = modal.querySelector('.app-newsletter-wrap');
+  wrap.style.setProperty('--w', envWidth + 'px');
+  wrap.style.setProperty('--eh', envHeight + 'px');
+  wrap.style.setProperty('--ih', imageHeight + 'px');
+  wrap.style.setProperty('--c', contentHeight + 'px');
+  wrap.style.setProperty('--t', (contentHeight - envHeight * 0.58) + 'px');
   document.body.appendChild(modal);
   requestAnimationFrame(() => modal.classList.add('is-open'));
   // Once the paper has risen (.28s delay + .55s in styles.css), the heading
