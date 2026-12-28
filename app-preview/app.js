@@ -5715,6 +5715,7 @@ function appPushSaveToken(user) {
 }
 function appPushOpen(data) {
   data = data || {};
+  if (data.kind === 'chat') { if (typeof window.appOpenChat === 'function') window.appOpenChat(); return; }
   if (data.productId) { appOpenProduct(String(data.productId)); return; }
   if (data.brandSlug) { appOpenBrand(String(data.brandSlug)); return; }
   if (data.kind === 'order' || data.url === '/account') {
@@ -5736,6 +5737,8 @@ async function appPushStart() {
     // While the app is open the phone shows no banner, so add it to the bell.
     await Push.addListener('pushNotificationReceived', note => {
       const data = note && note.data || {};
+      // A chat reply while the app is open shows in the chat itself.
+      if (data.kind === 'chat') return;
       appNotifyAdd({id:'push:' + (note.id || Date.now()), kind:data.kind === 'order' ? 'order' : (data.kind || 'brand'), title:note.title || 'Janedore', body:note.body || '', productId:data.productId || undefined, brandSlug:data.brandSlug || undefined});
     });
     await Push.addListener('pushNotificationActionPerformed', action => appPushOpen(action && action.notification && action.notification.data));

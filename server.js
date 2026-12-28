@@ -2520,6 +2520,34 @@ app.post('/api/push/test', async (req, res) => {
     res.status(500).json({ error: 'Could not send the test.' });
   }
 });
+// Live chat: admin-inbox.js calls this after a team member replies. If the
+// customer was signed in when they started the chat (live_chat/{id}/meta
+// /ownerId is their account), their phones get the reply, at most one
+// notification per conversation every 90 seconds so a run of messages
+// doesn't buzz the phone each time. Tapping it opens the chat in the app.
+const CHAT_RTDB_URL = 'https://janedore-9f035-default-rtdb.firebaseio.com';
+const chatPushLast = new Map();
+app.post('/api/chat/notify-reply', async (req, res) => {
+  if (!adminDb) return res.status(503).json({ error: 'Not configured' });
+  if (!(await verifyPlatformStaff(req))) return res.status(403).json({ error: 'Not authorized' });
+  const sessionId = String((req.body && req.body.sessionId) || '');
+  if (!/^chat-\d{10,16}$/.test(sessionId)) return res.status(400).json({ error: 'Invalid chat' });
+  try {
+    const last = chatPushLast.get(sessionId) || 0;
+    if (Date.now() - last < 90 * 1000) return res.json({ ok: true, skipped: 'Recently notified' });
+    const snap = await admin.app().database(CHAT_RTDB_URL).ref('live_chat/' + sessionId + '/meta/ownerId').once('value');
+    const uid = String(snap.val() || '');
+    if (!uid || uid === 'anonymous') return res.json({ ok: true, skipped: 'Customer not signed in' });
+    chatPushLast.set(sessionId, Date.now());
+    const raw = String((req.body && req.body.text) || '').replace(/\s+/g, ' ').trim();
+    const body = raw ? (raw.length > 140 ? raw.slice(0, 137) + '…' : raw) : 'You have a new message.';
+    const r = await sendPushToCustomer(uid, { title: 'New message from Janedore', body, data: { kind: 'chat', sessionId } });
+    res.json(Object.assign({ ok: true }, r));
+  } catch (e) {
+    console.warn('[PUSH] Chat', sessionId, e.message);
+    res.status(500).json({ error: 'Could not notify' });
+  }
+});
 async function pushOrderUpdate(orderId) {
   try {
     if (!adminDb || !orderId) return;
