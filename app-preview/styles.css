@@ -3139,3 +3139,6 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 .app-account-section-title{align-self:stretch;box-sizing:border-box}
 .app-account-row .app-live-chat-tag{white-space:nowrap}
 .app-account-row>span{white-space:nowrap}
+/* Live chat tag: the icon sits right next to "Live chat" (4px), and the
+   text stays where it was (the 6px saved moves the icon over, not the text). */
+.app-account-row .app-live-chat-tag{gap:4px;margin-left:6px}
