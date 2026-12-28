@@ -3052,3 +3052,6 @@ html body #live-chat-bubble{display:none!important}
 html body #chat-window .chat-header{padding-top:calc(16px + env(safe-area-inset-top,0px))!important}
 /* Chat reply pop-up (shown on other tabs): rounded corners */
 html body #chat-preview{border-radius:14px!important;overflow:hidden!important;border:0!important}
+
+/* Newsletter pop-up (appNewsletterOpen) */
+.app-newsletter-disclaimer{margin:14px 0 0;color:#777;font:400 11px/1.5 Inter,Arial,sans-serif;text-align:center}

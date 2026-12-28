@@ -537,6 +537,7 @@ fetch('/api/app-homepage', { headers: { Accept: 'application/json' } })
     return response.json();
   })
   .then(content => {
+    window.appNewsletterCopy = content.newsletter || null;
     const image = document.getElementById('app-home-hero-image');
     if (image && content.heroImageUrl) image.src = content.heroImageUrl;
     appSetHeroVideo(content.heroVideoUrl);
@@ -5953,3 +5954,64 @@ function appSetHeroVideo(url) {
   const play = video.play();
   if (play && play.catch) play.catch(() => {});
 }
+
+// ---------------------------------------------------------------------------
+// Newsletter pop-up: once per phone, 20 seconds into browsing, never over a
+// product, the bag, a sheet, the chat or the welcome screen (it waits until
+// they're closed). The words come from Admin > Homepage > Newsletter, like
+// the website's; sign-ups go to Admin > Newsletter (server.js
+// /api/newsletter-subscribe). Closing it counts as seen.
+const APP_NEWSLETTER_KEY = 'janedore_app_newsletter_v1';
+function appNewsletterSeen() { try { return !!localStorage.getItem(APP_NEWSLETTER_KEY); } catch (e) { return true; } }
+function appNewsletterMark(value) { try { localStorage.setItem(APP_NEWSLETTER_KEY, value || 'seen'); } catch (e) {} }
+function appNewsletterBusy() {
+  const b = document.body.classList;
+  if (b.contains('app-launch-welcome') || b.contains('chat-is-open') || document.getElementById('app-brand-sheet')) return true;
+  return ['app-product-open','app-cart-open','app-notify-open','app-product-image-viewer-open','app-qr-scan-open','app-refine-open','app-search-open','app-sort-open'].some(c => b.contains(c));
+}
+function appNewsletterOpen() {
+  const copy = window.appNewsletterCopy || {};
+  const heading = copy.heading || 'Join the Janedore list';
+  const subtext = copy.subtext || 'Be the first to hear about new arrivals, brand launches and offers.';
+  const disclaimer = copy.disclaimer || 'By subscribing, you agree to receive emails from Janedore. You can unsubscribe at any time.';
+  appNewsletterMark('seen');
+  const sheet = appBrandSheetOpen(heading,
+    '<form id="app-newsletter-form" novalidate>' +
+      '<p class="app-brand-report-intro">' + appProductEscape(subtext) + '</p>' +
+      '<label class="app-brand-report-label" for="app-newsletter-email">Email address</label>' +
+      '<input id="app-newsletter-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" value="' + appProductEscape((appAuth.currentUser && !appAuth.currentUser.isAnonymous && appAuth.currentUser.email) || '') + '">' +
+      '<div class="app-brand-report-msg" role="status"></div>' +
+      '<button type="submit" class="app-brand-report-submit">Subscribe</button>' +
+      '<p class="app-newsletter-disclaimer">' + appProductEscape(disclaimer) + '</p>' +
+    '</form>');
+  sheet.querySelector('form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.target;
+    const msg = form.querySelector('.app-brand-report-msg');
+    const button = form.querySelector('.app-brand-report-submit');
+    const email = form.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; form.email.focus(); return; }
+    button.disabled = true; button.textContent = 'Subscribing…'; msg.textContent = '';
+    try {
+      const res = await fetch('/api/newsletter-subscribe', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email})});
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'We couldn’t sign you up. Please try again.');
+      appNewsletterMark('subscribed');
+      appBrandSheetDone(sheet, data.already ? 'You’re already on the list.' : 'You’re on the list.', 'We’ll email ' + email + ' about new arrivals, brand launches and offers.');
+    } catch (error) {
+      msg.textContent = error.message;
+      button.disabled = false; button.textContent = 'Subscribe';
+    }
+  });
+}
+(function appNewsletterSchedule() {
+  if (appNewsletterSeen()) return;
+  let browsed = 0;
+  const timer = setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    browsed += 1;
+    if (browsed < 20 || appNewsletterBusy()) return;
+    clearInterval(timer);
+    if (!appNewsletterSeen()) appNewsletterOpen();
+  }, 1000);
+})();

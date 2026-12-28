@@ -3615,6 +3615,28 @@ app.post('/api/brand-interest', async (req, res) => {
 
 // Customer coming-soon signups are saved in Admin > Newsletter. Brand-interest
 // signups are kept separately in Admin > Vendor Requests.
+// The app's newsletter pop-up (app-preview/app.js). Saved in Admin >
+// Newsletter like the website's sign-ups, tagged "app"; signing up twice
+// just updates the same subscriber.
+app.post('/api/newsletter-subscribe', async (req, res) => {
+  if (!adminDb) return res.status(503).json({ error: 'We couldn’t sign you up. Please try again.' });
+  if (rateLimited(req, 'newsletter-subscribe', 8, 60 * 60 * 1000)) return res.status(429).json({ error: 'Too many attempts. Please try again later.' });
+  const email = String((req.body && req.body.email) || '').trim().toLowerCase().slice(0, 254);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
+  try {
+    const newsletterRef = adminDb.collection('newsletter');
+    const existing = await newsletterRef.where('email', '==', email).limit(1).get();
+    const ref = existing.empty ? newsletterRef.doc(crypto.createHash('sha256').update(email).digest('hex')) : existing.docs[0].ref;
+    const data = { email, source: 'app', tags: admin.firestore.FieldValue.arrayUnion('app') };
+    if (existing.empty) data.subscribedAt = admin.firestore.FieldValue.serverTimestamp();
+    await ref.set(data, { merge: true });
+    res.json({ ok: true, already: !existing.empty });
+  } catch (e) {
+    console.error('[NEWSLETTER] App signup', e.message);
+    res.status(500).json({ error: 'We couldn’t sign you up. Please try again.' });
+  }
+});
+
 app.post('/api/coming-soon-signup', async (req, res) => {
   if (!adminDb) return res.status(503).json({ error: 'We couldn’t complete your request. Please try again.' });
   if (rateLimited(req, 'coming-soon-signup', 8, 60 * 60 * 1000)) {
@@ -3797,6 +3819,7 @@ app.get('/api/app-homepage', async (req, res) => {
       heroImageUrl: adminImageURL(hero.imageUrl, 1600),
       heroVideoUrl: /^https:\/\//i.test(String(hero.videoUrl || '').trim()) ? String(hero.videoUrl).trim().replace('/video/upload/v', '/video/upload/q_auto/v') : '',
       heroHeading: String(hero.heading || ''),
+      newsletter: { heading: String((homepage.newsletter || {}).heading || ''), subtext: String((homepage.newsletter || {}).subtext || ''), disclaimer: String((homepage.newsletter || {}).disclaimer || '') },
       heroButtonText: String(hero.buttonText || ''),
       heroButtonLink: hero.buttonLink || { type: 'products' },
       categories
