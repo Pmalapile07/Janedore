@@ -1774,7 +1774,7 @@ function renderVendorPage(vendor) {
   const onSale = !!S.vendorFilter.onSale;
   const brandBar = `
     <div class="brand-bar" id="brand-bar">
-      <button type="button" class="brand-bar-logo" aria-label="${escapeHTML(brandName)} home" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">${logoUrl ? `<img src="${escapeHTML(logoUrl)}" alt="">` : escapeHTML(initials)}</button>
+      <button type="button" class="brand-bar-logo${logoUrl ? ' has-image' : ''}" aria-label="${escapeHTML(brandName)} home" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">${logoUrl ? `<img src="${escapeHTML(logoUrl)}" alt="">` : escapeHTML(initials)}</button>
       <div class="brand-bar-text"><h1 class="brand-bar-name">${escapeHTML(brandName)}</h1>${barLine ? `<div class="brand-bar-line">${escapeHTML(barLine)}</div>` : ''}</div>
       <button type="button" class="brand-follow-btn" id="brand-follow-btn" data-brand-id="${escapeHTML(String(vendor?.id || ''))}" data-brand-name="${escapeHTML(brandName)}" data-brand-slug="${escapeHTML(String(vendor?.slug || vendor?.id || ''))}" aria-pressed="false" onclick="toggleBrandFollow(this)">Follow</button>
       <div class="brand-bar-menu">
