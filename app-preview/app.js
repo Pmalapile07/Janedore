@@ -4407,7 +4407,11 @@ async function appQRStartCamera() {
     frame.classList.add('has-error');
     console.warn('[APP SCAN] Camera start failed:', error && error.name, error && error.message);
     if (error && (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError' || error.name === 'SecurityError')) {
-      status.textContent = 'Chrome blocked camera access. In Chrome, open Janedore site settings, set Camera to Allow, then reload this page and try again.';
+      // Inside the Android or iPhone app the phone's own settings decide;
+      // in a browser it is that site's camera setting.
+      status.textContent = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()
+        ? 'Janedore needs your camera to scan codes. Open your phone’s Settings, go to Apps, then Janedore, then Permissions, set Camera to Allow, and try again.'
+        : 'Your browser blocked camera access. Allow the camera for Janedore in your browser’s site settings, then reload this page and try again.';
     } else if (error && error.name === 'NotFoundError') {
       status.textContent = 'No camera was found on this device.';
     } else if (error && (error.name === 'NotReadableError' || error.name === 'AbortError')) {
@@ -4415,7 +4419,7 @@ async function appQRStartCamera() {
     } else if (error && error.name === 'OverconstrainedError') {
       status.textContent = 'The rear camera could not be selected. Check your camera settings and try again.';
     } else {
-      status.textContent = 'The camera could not be started. Check Chrome camera permission and try again.';
+      status.textContent = 'The camera could not be started. Check that Janedore is allowed to use the camera, then try again.';
     }
   }
 }
