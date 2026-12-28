@@ -2923,3 +2923,17 @@ body.app-shop-brands-open .app-header-top .app-page-title,
 body.app-shop-browse-open .app-header-top .app-page-title{position:static!important;transform:none!important;text-align:left!important}
 body.app-shop-brands-open .app-header-top,body.app-shop-browse-open .app-header-top{padding-left:16px!important}
 .app-header .app-search-row.has-back .app-shop-brands-header-back[hidden]{display:none!important}
+
+/* Bag on light grey, as on the website (cart.css .cart-page #f2f2f2): Select
+   all, each brand's heading and each product sit on their own white card. */
+body.app-cart-open,body.app-cart-open .app-cart-view{background:#f2f2f2}
+body.app-cart-open .app-cart-header{background:#fff}
+.app-cart-view .app-cart-content{padding-left:8px;padding-right:8px;padding-top:8px}
+.app-cart-view .app-cart-bulk-bar{margin:0 0 8px;padding:12px 14px;background:#fff}
+.app-cart-view .app-cart-brand-group{margin:0 0 8px}
+.app-cart-view .app-cart-brand-heading{padding:0 14px;background:#fff;border-bottom:1px solid #eee}
+.app-cart-view .app-cart-brand-group .app-cart-item{padding:16px 14px 16px 44px;background:#fff;border-bottom:0!important;border-top:0!important}
+.app-cart-view .app-cart-brand-group .app-cart-item+.app-cart-item{margin-top:8px}
+.app-cart-view .app-cart-select-item{left:14px}
+.app-cart-view .app-cart-item-icon{left:14px}
+.app-cart-view .app-cart-delivery-slot{margin-bottom:8px}
