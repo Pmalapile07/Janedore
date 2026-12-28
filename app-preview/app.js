@@ -5788,3 +5788,84 @@ APP_NOTIFY_ICONS.test = 'ph-bell-ringing';
     }
   });
 })();
+
+// ---------------------------------------------------------------------------
+// Sign in inside the app. The app's server has no /login page (every path
+// serves the app), so "Sign in" / "Sign up / Sign in" links open this sheet
+// instead: email and password like the website's login.js (sign in, create
+// an account, reset password). Google sign-in isn't offered: Google blocks
+// it inside app web views.
+function appSignInError(error) {
+  const code = error && error.code || '';
+  if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-login-credentials'].includes(code)) return 'That email or password is incorrect.';
+  if (code === 'auth/email-already-in-use') return 'There’s already an account with this email. Sign in instead.';
+  if (code === 'auth/weak-password') return 'Choose a password of at least 6 characters.';
+  if (code === 'auth/invalid-email') return 'Please enter a valid email address.';
+  if (code === 'auth/too-many-requests') return 'Too many attempts. Please wait a few minutes and try again.';
+  if (code === 'auth/network-request-failed') return 'Check your internet connection and try again.';
+  return (error && error.message) || 'Something went wrong. Please try again.';
+}
+function appSignInOpen(mode = 'signin') {
+  const titles = {signin:'Sign in', signup:'Create an account', reset:'Reset your password'};
+  const buttons = {signin:'Sign in', signup:'Create account', reset:'Send reset link'};
+  const intro = {
+    signin:'Sign in to see your orders, keep your favorites and get order updates on this phone.',
+    signup:'Create a Janedore account to track your orders and keep your favorites on every device.',
+    reset:'Enter your account email and we’ll send you a link to choose a new password.'
+  };
+  const sheet = appBrandSheetOpen(titles[mode],
+    '<form id="app-signin-form" novalidate>' +
+      '<p class="app-brand-report-intro">' + intro[mode] + '</p>' +
+      (mode === 'signup' ? '<label class="app-brand-report-label" for="app-signin-name">Full name</label><input id="app-signin-name" name="fullname" type="text" maxlength="100" autocomplete="name">' : '') +
+      '<label class="app-brand-report-label" for="app-signin-email">Email address</label>' +
+      '<input id="app-signin-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email">' +
+      (mode === 'reset' ? '' : '<label class="app-brand-report-label" for="app-signin-password">Password</label><input id="app-signin-password" name="password" type="password" maxlength="200" autocomplete="' + (mode === 'signup' ? 'new-password' : 'current-password') + '">') +
+      '<div class="app-brand-report-msg" role="status"></div>' +
+      '<button type="submit" class="app-brand-report-submit">' + buttons[mode] + '</button>' +
+      '<div class="app-signin-links">' +
+        (mode === 'signin' ? '<button type="button" data-signin-mode="reset">Forgot your password?</button><button type="button" data-signin-mode="signup">New to Janedore? <span>Create an account</span></button>' : '<button type="button" data-signin-mode="signin">Already have an account? <span>Sign in</span></button>') +
+      '</div>' +
+    '</form>');
+  sheet.querySelectorAll('[data-signin-mode]').forEach(btn => btn.addEventListener('click', () => appSignInOpen(btn.dataset.signinMode)));
+  sheet.querySelector('form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.target;
+    const msg = form.querySelector('.app-brand-report-msg');
+    const button = form.querySelector('.app-brand-report-submit');
+    const email = form.email.value.trim();
+    const password = form.password ? form.password.value : '';
+    const name = form.fullname ? form.fullname.value.trim() : '';
+    if (mode === 'signup' && !name) { msg.textContent = 'Please enter your full name.'; form.fullname.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; form.email.focus(); return; }
+    if (mode !== 'reset' && !password) { msg.textContent = 'Please enter your password.'; form.password.focus(); return; }
+    button.disabled = true; button.textContent = 'Please wait…'; msg.textContent = '';
+    try {
+      if (mode === 'reset') {
+        try { await appAuth.sendPasswordResetEmail(email); }
+        catch (error) { if (error && error.code !== 'auth/user-not-found') throw error; }
+        appBrandSheetDone(sheet, 'Check your inbox.', 'If an account exists for ' + email + ', we’ve sent a link to reset your password. Check your spam folder too.');
+        return;
+      }
+      await appAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+      if (mode === 'signup') {
+        const credential = await appAuth.createUserWithEmailAndPassword(email, password);
+        await credential.user.updateProfile({displayName:name});
+        await appProductDb.collection('customers').doc(credential.user.uid).set({name, email, createdAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+      } else {
+        await appAuth.signInWithEmailAndPassword(email, password);
+      }
+      appBrandSheetClose();
+    } catch (error) {
+      msg.textContent = appSignInError(error);
+      button.disabled = false; button.textContent = buttons[mode];
+    }
+  });
+  setTimeout(() => sheet.querySelector('input')?.focus(), 300);
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="/login"]');
+  if (!link) return;
+  event.preventDefault();
+  event.stopPropagation();
+  appSignInOpen('signin');
+}, true);
