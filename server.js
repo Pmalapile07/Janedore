@@ -3767,6 +3767,7 @@ app.get('/api/app-homepage', async (req, res) => {
     }
     res.json({
       heroImageUrl: adminImageURL(hero.imageUrl, 1600),
+      heroVideoUrl: /^https:\/\//i.test(String(hero.videoUrl || '').trim()) ? String(hero.videoUrl).trim().replace('/video/upload/v', '/video/upload/q_auto/v') : '',
       heroHeading: String(hero.heading || ''),
       heroButtonText: String(hero.buttonText || ''),
       heroButtonLink: hero.buttonLink || { type: 'products' },

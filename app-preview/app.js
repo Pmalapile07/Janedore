@@ -539,6 +539,7 @@ fetch('/api/app-homepage', { headers: { Accept: 'application/json' } })
   .then(content => {
     const image = document.getElementById('app-home-hero-image');
     if (image && content.heroImageUrl) image.src = content.heroImageUrl;
+    appSetHeroVideo(content.heroVideoUrl);
     const welcomeImage = document.getElementById('app-welcome-image');
     if (welcomeImage && content.heroImageUrl) {
       const welcomeImageUrl = String(content.heroImageUrl);
@@ -4304,6 +4305,7 @@ window.addEventListener('popstate', event => {
       const heroImage = document.getElementById('app-home-hero-image');
       const heading = document.getElementById('app-home-hero-heading');
       if (heroImage && data.heroImageUrl) heroImage.src = data.heroImageUrl;
+      appSetHeroVideo(data.heroVideoUrl);
       if (heading) heading.textContent = data.heroHeading || '';
       const welcomeImage = document.getElementById('app-welcome-image');
       if (welcomeImage && data.heroImageUrl) welcomeImage.src = data.heroImageUrl;
@@ -5921,3 +5923,30 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   const App = cap && cap.Plugins && cap.Plugins.App;
   if (App && typeof App.addListener === 'function') App.addListener('appStateChange', state => { if (state && state.isActive) appPushClearDelivered(); });
 })();
+
+// Optional hero video (Admin > Homepage > Hero > Video, /api/app-homepage
+// heroVideoUrl): plays silently on a loop over the hero image, which
+// shows until it starts.
+function appSetHeroVideo(url) {
+  const hero = document.querySelector('.app-home-hero');
+  if (!hero) return;
+  let video = hero.querySelector('video.app-home-hero-video');
+  const src = /^https:\/\//i.test(String(url || '')) ? String(url) : '';
+  if (!src) { if (video) video.remove(); return; }
+  if (video && video.dataset.src === src) return;
+  if (!video) {
+    video = document.createElement('video');
+    video.className = 'app-home-hero-video';
+    video.muted = true; video.defaultMuted = true; video.loop = true; video.autoplay = true; video.playsInline = true;
+    video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.setAttribute('aria-hidden', 'true');
+    video.preload = 'auto';
+    video.addEventListener('playing', () => video.classList.add('is-playing'));
+    video.addEventListener('error', () => video.remove());
+    const image = document.getElementById('app-home-hero-image');
+    if (image) image.after(video); else hero.prepend(video);
+  }
+  video.dataset.src = src;
+  video.src = src;
+  const play = video.play();
+  if (play && play.catch) play.catch(() => {});
+}
