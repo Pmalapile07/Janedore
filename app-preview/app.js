@@ -5875,7 +5875,16 @@ async function appSignInGoogle(sheet, button) {
   try {
     let result;
     if (plugin) {
-      const google = await plugin.signInWithGoogle();
+      // Android's newer Credential Manager sometimes answers "No
+      // credentials available" even when the phone has a Google account;
+      // Google's classic account picker then still works.
+      let google;
+      try {
+        google = await plugin.signInWithGoogle();
+      } catch (error) {
+        if (!/no credentials|credential manager|NoCredential/i.test(String(error && (error.message || error.code) || ''))) throw error;
+        google = await plugin.signInWithGoogle({useCredentialManager:false});
+      }
       const idToken = google && google.credential && google.credential.idToken;
       if (!idToken) throw new Error('Google sign-in was cancelled.');
       result = await appAuth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(idToken));
