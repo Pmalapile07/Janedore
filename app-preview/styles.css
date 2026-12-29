@@ -3148,3 +3148,10 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 .app-account-verify-resend:disabled{color:#777;text-decoration:none;cursor:default}
 /* Continue with Apple sits under Continue with Google, same button. */
 .app-signin-google + .app-signin-apple{margin-top:12px}
+/* Sign-in sheet: same fields and button as the website's sign-in page.
+   Fields copy the search bar (#app-newsletter-email); the button copies
+   Checkout (.app-newsletter-submit). */
+#app-signin-form input{display:block;width:100%;height:44px;box-sizing:border-box;margin:0;padding:10px 16px;border:0;border-radius:24px;background:#f3f3f3;color:#111;font:400 13px/1.2 Inter,Arial,sans-serif;outline:none;box-shadow:none;-webkit-appearance:none;appearance:none}
+#app-signin-form input:focus{border:0;outline:none;box-shadow:none}
+#app-signin-form input::placeholder{color:#888;opacity:1}
+#app-signin-form .app-brand-report-submit{height:49px;margin-top:6px;border-radius:0;font:500 13px/1 Inter,Arial,sans-serif}
