@@ -49,12 +49,20 @@ async function renderAccountPage() {
 
   const section = accountSectionFromPath();
   S.accountTab = section;
+  // Picks up a link tapped in another tab or on another device, so the
+  // reminder goes away as soon as the email is confirmed.
+  if (!section && !user.emailVerified) {
+    await user.reload().catch(() => {});
+    if (user.emailVerified) await user.getIdToken(true).catch(() => {});
+    if (accountUser() !== user || accountSectionFromPath() !== section) return;
+  }
   if (!section) {
     const first = (user.displayName || (_accountProfile && _accountProfile.name) || '').trim().split(/\s+/)[0];
     const row = (label, onclick) => `<button type="button" class="jd-list-row" onclick="${onclick}"><span>${label}</span><i class="ph ph-caret-right" aria-hidden="true"></i></button>`;
     el.innerHTML = `<section class="account-page">
       <h1 class="account-heading">${first ? 'Hi, ' + escapeHTML(first) : 'My account'}</h1>
       <p class="account-hello">${escapeHTML(user.email || '')}</p>
+      ${user.emailVerified ? '' : `<div class="track-notice account-verify">Please confirm your email address. We sent a link to ${escapeHTML(user.email || '')}. <span class="track-link" onclick="sendAccountVerification(this)">Resend email</span></div>`}
       <nav class="jd-list" aria-label="My account">
         ${row('Account info', "openAccountSection('info')")}
         ${row('Orders', "openAccountSection('orders')")}

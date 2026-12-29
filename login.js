@@ -217,6 +217,9 @@ async function handleLoginSubmit(e) {
       if (!name) throw new Error('Please enter your full name.');
       const userCredential = await firebase.auth().createUserWithEmailAndPassword(email, password);
       await userCredential.user.updateProfile({ displayName: name });
+      // Ask the customer to confirm their email. Not waited on: a failed
+      // send can be retried from the account page.
+      userCredential.user.sendEmailVerification().catch(() => {});
       await db.collection('customers').doc(userCredential.user.uid).set({
         name: name,
         email: email,
