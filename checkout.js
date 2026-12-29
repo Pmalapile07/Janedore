@@ -797,7 +797,9 @@ async function redirectToPayFast(orderId) {
   // The method picked on step 3 ('cc' card, 'ef' Instant EFT, or '' for
   // PayFast's full list). The server only accepts known values.
   const picked = document.querySelector('input[name="checkout-payment-method"]:checked');
-  const res = await fetch('/api/payfast/initiate', {
+  // /api/payment/initiate picks the provider (server.js PAYMENT_PROVIDER):
+  // Paystack answers with its payment page address, PayFast with a form.
+  const res = await fetch('/api/payment/initiate', {
     method: 'POST',
     headers: Object.assign({ 'Content-Type': 'application/json' }, orderAccessHeaders(orderId)),
     body: JSON.stringify({ orderId, paymentMethod: picked ? picked.value : '' })
@@ -806,7 +808,11 @@ async function redirectToPayFast(orderId) {
     const body = await res.json().catch(function () { return {}; });
     throw new Error(body.error || 'We couldn’t connect to our payment provider. Please try again.');
   }
-  const { action, fields } = await res.json();
+  const { action, fields, redirect } = await res.json();
+  if (redirect) {
+    window.location.assign(redirect);
+    return;
+  }
 
   const form = document.createElement('form');
   form.method = 'POST';

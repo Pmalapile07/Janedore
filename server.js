@@ -20,6 +20,9 @@ app.set('trust proxy', true);
 // so that one path keeps the raw body; its payloads carry the shipment's
 // whole tracking history, hence the larger limit.
 app.use('/api/bobgo/webhook', express.json({ limit: '2mb', verify: (req, res, buf) => { req.rawBody = buf; } }));
+// Paystack's webhook (below) is signed over its exact bytes, so that path
+// keeps the raw body too.
+app.use('/api/paystack/webhook', express.json({ limit: '1mb', verify: (req, res, buf) => { req.rawBody = buf; } }));
 app.use(express.json());
 
 // ==================== SECURITY ====================
@@ -1293,7 +1296,7 @@ app.post('/api/orders/create', async (req, res) => {
   }
 });
 
-app.post('/api/payfast/initiate', async (req, res) => {
+async function payfastInitiate(req, res) {
   if (!adminDb) return res.status(503).json({ error: 'Not configured' });
   if (!PAYFAST_MERCHANT_ID || !PAYFAST_MERCHANT_KEY) return res.status(503).json({ error: 'PayFast not configured' });
 
@@ -1393,7 +1396,8 @@ app.post('/api/payfast/initiate', async (req, res) => {
     console.error('[PAYFAST_INITIATE] Error:', e.message);
     res.status(500).json({ error: 'We couldn’t connect to our payment provider. Please try again.' });
   }
-});
+}
+app.post('/api/payfast/initiate', payfastInitiate);
 
 // ==================== STOCK RETURN FOR UNPAID ORDERS ====================
 // Stock is taken off when the order is created (checkout.js, in the same
@@ -1574,6 +1578,228 @@ function payFastServerConfirm(paramString) {
 
 // PayFast posts the ITN as application/x-www-form-urlencoded, scoped
 // to just this path so the rest of the app keeps using express.json().
+// Everything that happens once a payment is confirmed, whichever provider
+// took it (PayFast ITN, Paystack webhook or check): order number, paid
+// status, discount use, emails and bag reminders. Safe to call twice:
+// only the first call marks the order paid.
+async function markOrderPaid(orderRef, order, paymentFields, tag) {
+  const orderId = orderRef.id;
+  if (order.stockRestored) {
+    const shortfalls = await reclaimStockForLatePayment(orderRef);
+    if (shortfalls.length) console.error('[' + tag + '] Order', orderId, 'paid after its stock was released; now short on:', shortfalls.join(', '));
+  }
+
+  // Short random order number, saved in the same write that marks the
+  // order paid, so the confirmation page never shows the old one.
+  let orderNumber = order.orderNumber || orderId;
+  try {
+    orderNumber = await assignOrderNumber(orderRef);
+  } catch (err) {
+    console.warn('[' + tag + '] Could not assign order number for', orderId, ':', err.message);
+  }
+
+  // In a transaction: if two copies of this notice arrive together, only
+  // one marks the order paid and sends the emails.
+  const markedNow = await adminDb.runTransaction(async (tx) => {
+    const fresh = await tx.get(orderRef);
+    if (!fresh.exists || fresh.data().paymentStatus === 'paid') return false;
+    tx.update(orderRef, {
+      orderNumber,
+      checkoutRef: order.orderNumber || null,
+      paymentStatus: 'paid',
+      status: 'processing',
+      paidAt: admin.firestore.FieldValue.serverTimestamp(),
+      ...paymentFields
+    });
+    return true;
+  });
+  if (!markedNow) {
+    console.log('[' + tag + '] Order', orderId, 'was marked paid by a parallel notification — skipping');
+    return false;
+  }
+
+  // A discount only counts as "used" once it's actually been paid for.
+  if (order.discountId) {
+    adminDb.collection('discounts').doc(order.discountId)
+      .update({ usageCount: admin.firestore.FieldValue.increment(1) })
+      .catch(err => console.warn('[' + tag + '] Could not count discount use for', orderId, ':', err.message));
+  }
+
+  // Emails: customer, Janedore, each brand. A failure here never undoes
+  // the payment above.
+  const paidOrder = Object.assign({}, order, { orderNumber, paymentStatus: 'paid' }, paymentFields);
+  sendPaidOrderEmails(orderId, paidOrder).catch(err => {
+    console.warn('[' + tag + '] Order emails failed for', orderId, ':', err.message);
+  });
+
+  // No bag reminder for anything this customer just bought.
+  const paidEmail = String(order.customerEmail || '').trim().toLowerCase();
+  if (paidEmail) {
+    adminDb.collection('bags').where('email', '==', paidEmail).limit(20).get()
+      .then((snap) => Promise.all(snap.docs.map((d) => d.ref.update({ reminderDue: null, converted: true }))))
+      .catch((err) => console.warn('[' + tag + '] Could not clear bag reminders for', orderId, ':', err.message));
+  }
+
+  console.log('[' + tag + '] Order', orderId, 'marked paid.');
+  return true;
+}
+
+// ==================== PAYSTACK ====================
+// Reference: Paystack's developer docs (Transaction API, Webhooks).
+//   - PAYMENT_PROVIDER=paystack in Render switches checkout from PayFast to
+//     Paystack (needs PAYSTACK_SECRET_KEY). Anything else keeps PayFast,
+//     so switching back is one setting.
+//   - POST /api/payment/initiate: what checkout.js calls. Paystack answers
+//     { redirect } (its hosted payment page); PayFast answers { action, fields }.
+//   - Paystack sends the customer back to the same return/cancel addresses
+//     PayFast uses, so checkout.js's confirmation and cancel flow is shared.
+//   - The webhook (charge.success) and the order-status check both confirm
+//     the payment with Paystack's own verify endpoint before anything is
+//     marked paid, and compare the amount and currency with the order.
+// Amounts are sent in cents (Paystack's "subunit" of ZAR).
+const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY;
+const PAYSTACK_WEBHOOK_SECRET = process.env.PAYSTACK_WEBHOOK_SECRET; // optional: the newer whsec_ signing secret
+const PAYMENT_PROVIDER = process.env.PAYMENT_PROVIDER === 'paystack' && PAYSTACK_SECRET_KEY ? 'paystack' : 'payfast';
+if (process.env.PAYMENT_PROVIDER === 'paystack' && !PAYSTACK_SECRET_KEY) console.warn('[PAYSTACK] PAYMENT_PROVIDER is paystack but PAYSTACK_SECRET_KEY is not set — using PayFast');
+console.log('[PAYMENTS] Checkout uses', PAYMENT_PROVIDER === 'paystack' ? 'Paystack' : 'PayFast', PAYSTACK_SECRET_KEY ? (/^sk_test_/.test(PAYSTACK_SECRET_KEY) ? '(Paystack test key set)' : '(Paystack live key set)') : '');
+
+function paystackRequest(method, path, body) {
+  return new Promise((resolve, reject) => {
+    const payload = body ? JSON.stringify(body) : null;
+    const req = https.request({
+      hostname: 'api.paystack.co',
+      path,
+      method,
+      headers: Object.assign({ 'Authorization': 'Bearer ' + PAYSTACK_SECRET_KEY }, payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {}),
+      timeout: 20000
+    }, (res) => {
+      let data = '';
+      res.on('data', (c) => { data += c; });
+      res.on('end', () => {
+        let json = null;
+        try { json = JSON.parse(data); } catch (e) {}
+        if (res.statusCode >= 200 && res.statusCode < 300 && json) resolve(json);
+        else reject(new Error((json && json.message) || ('Paystack HTTP ' + res.statusCode)));
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error('Paystack timeout')));
+    req.on('error', reject);
+    if (payload) req.write(payload);
+    req.end();
+  });
+}
+
+async function paystackInitiate(req, res) {
+  if (!adminDb) return res.status(503).json({ error: 'Not configured' });
+  if (!PAYSTACK_SECRET_KEY) return res.status(503).json({ error: 'Paystack not configured' });
+  const orderId = req.body && req.body.orderId;
+  if (!orderId || !/^[A-Za-z0-9]+$/.test(orderId)) return res.status(400).json({ error: 'Missing orderId' });
+  try {
+    const orderRef = adminDb.collection('orders').doc(orderId);
+    const orderDoc = await orderRef.get();
+    if (!orderDoc.exists) return res.status(404).json({ error: 'Order not found' });
+    const order = orderDoc.data();
+    if (!hasOrderAccess(req, order)) return res.status(403).json({ error: 'Order access could not be verified' });
+    if (order.paymentStatus === 'paid') return res.status(400).json({ error: 'Order already paid' });
+    if (['cancelled', 'failed', 'expired'].includes(order.paymentStatus)) return res.status(400).json({ error: 'This order has expired. Please return to your bag to check out again.' });
+
+    // Charge what the order really costs, never what the browser wrote.
+    let priced;
+    try {
+      priced = await priceOrder(order);
+    } catch (pe) {
+      return res.status(pe.status || 500).json({ error: pe.message || 'Could not price order' });
+    }
+    if (!(priced.total > 0)) return res.status(400).json({ error: 'Order total must be more than R0' });
+    if (Math.abs(Number(order.total || 0) - priced.total) > 0.01) {
+      console.warn('[PAYSTACK_INIT] Order', orderId, 'browser total', order.total, 'repriced to', priced.total);
+    }
+    Object.assign(order, priced);
+
+    // A fresh reference for every attempt (Paystack refuses a reused one);
+    // it starts with the order id so the webhook can find the order.
+    const reference = orderId + '-' + Date.now().toString(36);
+    const label = order.orderNumber || orderId;
+    const init = await paystackRequest('POST', '/transaction/initialize', {
+      email: order.customerEmail,
+      amount: String(Math.round(Number(order.total) * 100)),
+      currency: 'ZAR',
+      reference,
+      callback_url: SITE_URL + '/?payfast_return=1&order=' + encodeURIComponent(orderId),
+      metadata: {
+        orderId,
+        cancel_action: SITE_URL + '/?payfast_cancel=1&order=' + encodeURIComponent(orderId),
+        custom_fields: [{ display_name: 'Order', variable_name: 'order', value: label }]
+      }
+    });
+    const url = init && init.data && init.data.authorization_url;
+    if (!url) throw new Error('No authorization_url');
+    await orderRef.update(Object.assign({}, priced, { paymentProvider: 'paystack', paystackReference: reference }));
+    res.json({ redirect: url });
+  } catch (e) {
+    console.error('[PAYSTACK_INITIATE] Error:', e.message);
+    res.status(500).json({ error: 'We couldn’t connect to our payment provider. Please try again.' });
+  }
+}
+app.post('/api/paystack/initiate', paystackInitiate);
+
+// Checkout calls this one; the provider is chosen here (PAYMENT_PROVIDER).
+app.post('/api/payment/initiate', (req, res) => (PAYMENT_PROVIDER === 'paystack' ? paystackInitiate : payfastInitiate)(req, res));
+
+// Asks Paystack whether this reference was paid and, if it was and the
+// amount and currency match the order, marks the order paid. Returns true
+// once the order is paid.
+async function confirmPaystackPayment(reference, tag) {
+  if (!PAYSTACK_SECRET_KEY || !reference || !/^[A-Za-z0-9]+-[a-z0-9]+$/.test(reference)) return false;
+  const orderId = reference.split('-')[0];
+  const orderRef = adminDb.collection('orders').doc(orderId);
+  const orderDoc = await orderRef.get();
+  if (!orderDoc.exists) { console.error('[' + tag + '] Unknown order for reference', reference); return false; }
+  const order = orderDoc.data();
+  if (order.paymentStatus === 'paid') return true;
+  const verified = await paystackRequest('GET', '/transaction/verify/' + encodeURIComponent(reference));
+  const tx = verified && verified.data;
+  if (!verified.status || !tx || tx.status !== 'success') return false;
+  if (tx.reference !== reference) { console.error('[' + tag + '] Reference mismatch for', reference); return false; }
+  const expected = Math.round(Number(order.total || 0) * 100);
+  if (String(tx.currency).toUpperCase() !== 'ZAR' || Number(tx.amount) !== expected) {
+    console.error('[' + tag + '] Amount mismatch for', orderId, '— expected', expected, 'ZAR cents, got', tx.amount, tx.currency);
+    return false;
+  }
+  await markOrderPaid(orderRef, order, { paymentProvider: 'paystack', paystackReference: reference, paystackTransactionId: tx.id ? String(tx.id) : null, paymentChannel: tx.channel || null }, tag);
+  return true;
+}
+
+// Paystack's webhook. Checked against Paystack's signature before anything
+// else: the newer Paystack-Signature header when PAYSTACK_WEBHOOK_SECRET is
+// set, otherwise x-paystack-signature (HMAC SHA512 of the body with the
+// secret key). Answered with 200 straight away, then processed.
+function paystackSignatureValid(req) {
+  const raw = req.rawBody;
+  if (!raw) return false;
+  const same = (a, b) => { const x = Buffer.from(a, 'hex'); const y = Buffer.from(b, 'hex'); return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y); };
+  const header = String(req.headers['paystack-signature'] || '');
+  if (PAYSTACK_WEBHOOK_SECRET && header) {
+    const parts = header.split(',').map((p) => p.trim());
+    const t = (parts.find((p) => p.startsWith('t=')) || '').slice(2);
+    if (!t || Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;
+    const expected = crypto.createHmac('sha512', PAYSTACK_WEBHOOK_SECRET).update(t + '.').update(raw).digest('hex');
+    return parts.filter((p) => p.startsWith('v1=')).some((p) => { const sig = p.slice(3).split(':').slice(1).join(':'); return sig && same(sig, expected); });
+  }
+  const legacy = String(req.headers['x-paystack-signature'] || '');
+  if (!legacy || !PAYSTACK_SECRET_KEY) return false;
+  return same(legacy, crypto.createHmac('sha512', PAYSTACK_SECRET_KEY).update(raw).digest('hex'));
+}
+app.post('/api/paystack/webhook', (req, res) => {
+  if (!paystackSignatureValid(req)) { console.warn('[PAYSTACK_WEBHOOK] Bad signature'); return res.status(401).end(); }
+  res.status(200).end();
+  const event = req.body || {};
+  if (!adminDb || event.event !== 'charge.success') return;
+  const reference = event.data && event.data.reference;
+  confirmPaystackPayment(reference, 'PAYSTACK_WEBHOOK')
+    .catch((e) => console.error('[PAYSTACK_WEBHOOK] Error for', reference, ':', e.message));
+});
+
 app.use('/api/payfast/notify', express.urlencoded({ extended: false }));
 
 app.post('/api/payfast/notify', async (req, res) => {
@@ -1657,63 +1883,7 @@ app.post('/api/payfast/notify', async (req, res) => {
       return;
     }
 
-    if (order.stockRestored) {
-      const shortfalls = await reclaimStockForLatePayment(orderRef);
-      if (shortfalls.length) console.error('[PAYFAST_ITN] Order', orderId, 'paid after its stock was released; now short on:', shortfalls.join(', '));
-    }
-
-    // Short random order number, saved in the same write that marks the
-    // order paid, so the confirmation page never shows the old one.
-    let orderNumber = order.orderNumber || orderId;
-    try {
-      orderNumber = await assignOrderNumber(orderRef);
-    } catch (err) {
-      console.warn('[PAYFAST_ITN] Could not assign order number for', orderId, ':', err.message);
-    }
-
-    // In a transaction: if two copies of this notice arrive together, only
-    // one marks the order paid and sends the emails.
-    const markedNow = await adminDb.runTransaction(async (tx) => {
-      const fresh = await tx.get(orderRef);
-      if (!fresh.exists || fresh.data().paymentStatus === 'paid') return false;
-      tx.update(orderRef, {
-        orderNumber,
-        checkoutRef: order.orderNumber || null,
-        paymentStatus: 'paid',
-        status: 'processing',
-        paidAt: admin.firestore.FieldValue.serverTimestamp(),
-        pfPaymentId: pfData.pf_payment_id || null
-      });
-      return true;
-    });
-    if (!markedNow) {
-      console.log('[PAYFAST_ITN] Order', orderId, 'was marked paid by a parallel notification — skipping');
-      return;
-    }
-
-    // A discount only counts as "used" once it's actually been paid for.
-    if (order.discountId) {
-      adminDb.collection('discounts').doc(order.discountId)
-        .update({ usageCount: admin.firestore.FieldValue.increment(1) })
-        .catch(err => console.warn('[PAYFAST_ITN] Could not count discount use for', orderId, ':', err.message));
-    }
-
-    // Emails: customer, Janedore, each brand. A failure here never undoes
-    // the payment above.
-    const paidOrder = Object.assign({}, order, { orderNumber, paymentStatus: 'paid', pfPaymentId: pfData.pf_payment_id || null });
-    sendPaidOrderEmails(orderId, paidOrder).catch(err => {
-      console.warn('[PAYFAST_ITN] Order emails failed for', orderId, ':', err.message);
-    });
-
-    // No bag reminder for anything this customer just bought.
-    const paidEmail = String(order.customerEmail || '').trim().toLowerCase();
-    if (paidEmail) {
-      adminDb.collection('bags').where('email', '==', paidEmail).limit(20).get()
-        .then((snap) => Promise.all(snap.docs.map((d) => d.ref.update({ reminderDue: null, converted: true }))))
-        .catch((err) => console.warn('[PAYFAST_ITN] Could not clear bag reminders for', orderId, ':', err.message));
-    }
-
-    console.log('[PAYFAST_ITN] Order', orderId, 'marked paid.');
+    await markOrderPaid(orderRef, order, { paymentProvider: 'payfast', pfPaymentId: pfData.pf_payment_id || null }, 'PAYFAST_ITN');
   } catch (e) {
     console.error('[PAYFAST_ITN] Unhandled error:', e.message);
   }
@@ -1729,6 +1899,14 @@ app.get('/api/orders/:id/status', async (req, res) => {
     if (!doc.exists) return res.status(404).json({ error: 'Not found' });
     const order = doc.data();
     if (!hasOrderAccess(req, order)) return res.status(403).json({ error: 'Order access could not be verified' });
+    // Paystack: if its webhook hasn't arrived yet, ask Paystack directly.
+    if (order.paymentStatus !== 'paid' && order.paymentProvider === 'paystack' && order.paystackReference) {
+      const paid = await confirmPaystackPayment(order.paystackReference, 'PAYSTACK_STATUS').catch((e) => { console.warn('[PAYSTACK_STATUS]', e.message); return false; });
+      if (paid) {
+        const fresh = (await doc.ref.get()).data();
+        return res.json({ paymentStatus: fresh.paymentStatus || 'unpaid', orderNumber: fresh.orderNumber || req.params.id });
+      }
+    }
     res.json({ paymentStatus: order.paymentStatus || 'unpaid', orderNumber: order.orderNumber || req.params.id });
   } catch (e) {
     res.status(500).json({ error: 'Could not check order status' });
