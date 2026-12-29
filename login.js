@@ -219,7 +219,7 @@ async function handleLoginSubmit(e) {
       await userCredential.user.updateProfile({ displayName: name });
       // Ask the customer to confirm their email. Not waited on: a failed
       // send can be retried from the account page.
-      userCredential.user.sendEmailVerification().catch(() => {});
+      requestVerificationEmail(userCredential.user).catch(() => {});
       await db.collection('customers').doc(userCredential.user.uid).set({
         name: name,
         email: email,

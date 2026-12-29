@@ -2989,6 +2989,49 @@ app.post('/api/contact', async (req, res) => {
   }
 });
 
+// ==================== EMAIL CONFIRMATION ====================
+// Sends the "confirm your email" email from Janedore (order-emails.js)
+// instead of Firebase's plain template. The link Firebase generates points
+// at janedore-9f035.firebaseapp.com/__/auth/action; it's moved onto our
+// own domain, which passes that page through (see the auth proxy above).
+// The browser falls back to Firebase's own email if this fails.
+const verifyEmailSentAt = new Map();
+app.post('/api/auth/send-verification', async (req, res) => {
+  if (rateLimited(req, 'verify-email', 6, 15 * 60 * 1000)) return res.status(429).json({ error: 'Please wait a few minutes before trying again.' });
+  const match = String(req.headers.authorization || '').match(/^Bearer (.+)$/);
+  if (!match) return res.status(401).json({ error: 'Sign in first.' });
+  let user;
+  try {
+    const decoded = await admin.auth().verifyIdToken(match[1]);
+    user = await admin.auth().getUser(decoded.uid);
+  } catch (e) {
+    return res.status(401).json({ error: 'Sign in first.' });
+  }
+  if (!user.email) return res.status(400).json({ error: 'This account has no email address.' });
+  if (user.emailVerified) return res.json({ ok: true, verified: true });
+  const last = verifyEmailSentAt.get(user.uid) || 0;
+  if (Date.now() - last < 60 * 1000) return res.status(429).json({ error: 'Please wait a minute before trying again.' });
+  verifyEmailSentAt.set(user.uid, Date.now());
+  const fromApp = req.body && req.body.source === 'app';
+  const base = fromApp ? 'https://app.janedore.co.za' : SITE_URL;
+  try {
+    // The continue link (the button on the "email verified" page) needs an
+    // authorised domain; without it the page simply shows the confirmation.
+    const raw = await admin.auth().generateEmailVerificationLink(user.email, { url: fromApp ? base + '/app-preview/' : SITE_URL + '/account' })
+      .catch(() => admin.auth().generateEmailVerificationLink(user.email));
+    const link = raw.replace(/^https:\/\/janedore-9f035\.firebaseapp\.com\/__\/auth\/action/, base + '/__/auth/action');
+    const assets = await getBrandAssets().catch(() => ({}));
+    const ctx = { siteUrl: SITE_URL, logoUrl: assets.emailLogo ? logoImageUrl(assets.emailLogo, 360) : SITE_URL + '/janedore-logo-white.png?v=3', logoFontUrl: assets.logoFont || '' };
+    const email = orderEmails.verifyEmail(ctx, { name: user.displayName || '', email: user.email, link });
+    await sendResendEmail({ from: 'Janedore <noreply@janedore.co.za>', replyTo: 'support@janedore.co.za', to: user.email, subject: email.subject, html: email.html, text: email.text });
+    res.json({ ok: true });
+  } catch (e) {
+    verifyEmailSentAt.delete(user.uid);
+    console.error('[VERIFY_EMAIL]', user.uid, e.message);
+    res.status(500).json({ error: 'We couldn’t send the email.' });
+  }
+});
+
 // ==================== REPORT A BRAND ====================
 // The "more" button on a brand page opens a short form; reports are
 // saved to brandReports and emailed to the Janedore team (never to the

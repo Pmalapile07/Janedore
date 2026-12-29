@@ -195,3 +195,26 @@ window.subscribeNewsletter = subscribeNewsletter;
 window.saveOrder = saveOrder;
 
 console.log('[FIREBASE.JS] +' + (Date.now() - _fbT0) + 'ms — firebase.js fully loaded');
+
+// Sends the "confirm your email" email from Janedore's own email (server.js),
+// so it matches our other emails and links to our domain. Falls back to
+// Firebase's own email if the server can't send it.
+async function requestVerificationEmail(user, source) {
+  try {
+    const res = await fetch('/api/auth/send-verification', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + await user.getIdToken() },
+      body: JSON.stringify({ source: source || 'site' })
+    });
+    if (res.ok) return;
+    if (res.status === 429) {
+      const data = await res.json().catch(() => ({}));
+      const error = new Error(data.error || 'Too many requests');
+      error.code = 'auth/too-many-requests';
+      throw error;
+    }
+  } catch (error) {
+    if (error && error.code === 'auth/too-many-requests') throw error;
+  }
+  return user.sendEmailVerification();
+}

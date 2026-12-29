@@ -648,7 +648,7 @@ function sendAccountVerification(el) {
   const user = accountUser();
   if (!user) return;
   if (el) el.style.pointerEvents = 'none';
-  user.sendEmailVerification().then(() => {
+  requestVerificationEmail(user).then(() => {
     showAddedToCartToast('Verification email sent to ' + user.email);
   }).catch(e => {
     if (el) el.style.pointerEvents = '';

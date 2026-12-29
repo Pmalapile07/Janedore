@@ -1242,4 +1242,27 @@ function backInStock(item, ctx, links) {
   return { subject: (item.name || 'Your item') + ' ' + status, html, text };
 }
 
-module.exports = { customerConfirmation, adminNewOrder, vendorNewOrder, readyForCollection, collectionLocked, shipped, adminShipped, statusUpdate, reportReceived, preorderDateChanged, refundStarted, refunded, returnRequested, returnForStaff, returnUpdate, exchangeRequested, exchangeForStaff, exchangeUpdate, contactForStaff, contactReceived, partnerApplicationForStaff, partnerApplicationReceived, partnerApplicationUpdate, bagReminder, backInStock, reviewRequest, reviewReward, money };
+// Sent from our own email (not Firebase's template) when a customer signs
+// up with email and password or taps Resend email. The link is Firebase's
+// verification link, moved onto our own domain (server.js).
+function verifyEmail(ctx, opts) {
+  const first = String(opts.name || '').trim().split(/\s+/)[0];
+  const html = shell({
+    logoUrl: ctx.logoUrl,
+    logoFontUrl: ctx.logoFontUrl,
+    title: 'Confirm your email address',
+    preheader: 'Confirm your email address to finish setting up your Janedore account.',
+    bannerHtml: '<strong>Confirm your email address</strong>',
+    cards: [
+      '<div style="font-size:14px;line-height:1.6;color:#555555;">Hi' + (first ? ' ' + esc(first) : '') + ', welcome to Janedore. Please confirm that ' + esc(opts.email) + ' is your email address. It keeps your account secure, and any orders you placed as a guest with this address will show in your account.</div>' +
+        button('Confirm email', opts.link) +
+        '<div style="font-size:12px;line-height:1.6;color:#888888;margin-top:16px;">The link works once and expires after a while. If it has expired, sign in and tap Resend email.</div>'
+    ],
+    footerHtml: 'Didn’t create a Janedore account? You can ignore this email.<br>Questions? <a href="mailto:support@janedore.co.za" style="color:#888888;">support@janedore.co.za</a><br>Janedore · janedore.co.za'
+  });
+  const text = 'Confirm your email address\n\nHi' + (first ? ' ' + first : '') + ', welcome to Janedore. Please confirm that ' + opts.email + ' is your email address.\n\nConfirm email: ' + opts.link +
+    '\n\nDidn’t create a Janedore account? You can ignore this email.\nQuestions? support@janedore.co.za';
+  return { subject: 'Confirm your email address', html, text };
+}
+
+module.exports = { verifyEmail, customerConfirmation, adminNewOrder, vendorNewOrder, readyForCollection, collectionLocked, shipped, adminShipped, statusUpdate, reportReceived, preorderDateChanged, refundStarted, refunded, returnRequested, returnForStaff, returnUpdate, exchangeRequested, exchangeForStaff, exchangeUpdate, contactForStaff, contactReceived, partnerApplicationForStaff, partnerApplicationReceived, partnerApplicationUpdate, bagReminder, backInStock, reviewRequest, reviewReward, money };
