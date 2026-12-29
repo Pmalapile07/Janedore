@@ -354,7 +354,7 @@ function appShowTabPage(tabName) {
   const purchaseRow = document.getElementById('app-product-sticky-bar');
   if (purchaseRow) purchaseRow.hidden = true;
   tabViews.forEach(view => { view.hidden = view.dataset.view !== tabName; });
-  if (tabName === 'Account') appRenderAccountPage();
+  if (tabName === 'Account') { appRenderAccountPage(); appRefreshEmailVerified(); }
   if (tabName === 'Wishlist') {
     appRenderFavoritesPage();
     appShopLoadProducts().then(() => appRenderFavoritesPage());
@@ -1930,6 +1930,7 @@ function appRenderAccountPage() {
   const name = user && (user.displayName || user.email || '');
   const label = document.getElementById('app-account-signed-in-label');
   if (label) label.textContent = name ? 'Signed in as ' + name : 'Your JANEDORE account';
+  appRenderVerifyNote(user, isSignedIn);
   ['app-account-cover', 'app-account-cover-signed-in'].forEach(id => {
     const cover = document.getElementById(id);
     if (!cover || cover.dataset.imageApplied) return;
@@ -1940,6 +1941,50 @@ function appRenderAccountPage() {
     cover.dataset.imageApplied = 'true';
   });
 }
+
+// Email confirmation reminder on the Account tab. Only email and password
+// accounts need it (Google has already confirmed the address). Shopping and
+// checkout are never blocked; confirming only unlocks guest orders placed
+// with the same email (firestore.rules).
+function appNeedsEmailVerify(user) {
+  return !!(user && !user.isAnonymous && !user.emailVerified && user.email &&
+    (user.providerData || []).some(p => p && p.providerId === 'password'));
+}
+function appRenderVerifyNote(user, isSignedIn) {
+  const note = document.getElementById('app-account-verify');
+  if (!note) return;
+  const show = isSignedIn && appNeedsEmailVerify(user);
+  note.hidden = !show;
+  if (!show) return;
+  const email = note.querySelector('[data-verify-email]');
+  if (email) email.textContent = user.email;
+}
+// Checks again whenever the Account tab is shown or the app comes back to
+// the front, so the reminder goes away once the link has been tapped.
+var appVerifyCheckAt = 0;
+async function appRefreshEmailVerified() {
+  const user = appAuth.currentUser;
+  if (!appNeedsEmailVerify(user) || Date.now() - appVerifyCheckAt < 5000) return;
+  appVerifyCheckAt = Date.now();
+  try { await user.reload(); } catch (_) { return; }
+  if (appAuth.currentUser !== user) return;
+  if (user.emailVerified) await user.getIdToken(true).catch(() => {});
+  appRenderAccountPage();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) appRefreshEmailVerified(); });
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-verify-resend]');
+  if (!button) return;
+  const user = appAuth.currentUser;
+  if (!user) return;
+  button.disabled = true;
+  user.sendEmailVerification().then(() => {
+    button.textContent = 'Email sent';
+  }).catch(error => {
+    button.disabled = false;
+    button.textContent = error && error.code === 'auth/too-many-requests' ? 'Try again in a few minutes' : 'Resend email';
+  });
+});
 
 appAuth.onAuthStateChanged(user => {
   if (user && !user.isAnonymous) appSyncWishlistOnLogin(user.uid);
@@ -5901,6 +5946,8 @@ function appSignInOpen(mode = 'signin') {
       if (mode === 'signup') {
         const credential = await appAuth.createUserWithEmailAndPassword(email, password);
         await credential.user.updateProfile({displayName:name});
+        // Ask the customer to confirm their email; resend lives on the Account tab.
+        credential.user.sendEmailVerification().catch(() => {});
         await appProductDb.collection('customers').doc(credential.user.uid).set({name, email, createdAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
       } else {
         await appAuth.signInWithEmailAndPassword(email, password);

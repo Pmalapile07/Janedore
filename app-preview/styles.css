@@ -3141,3 +3141,8 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 /* Live chat tag: the icon sits right next to "Live chat" (4px), and the
    text stays where it was (the 6px saved moves the icon over, not the text). */
 .app-account-row .app-live-chat-tag{gap:4px;margin-left:6px}
+/* Email confirmation reminder (Account tab): same grey note as the
+   favourites sign-in note, with the app's blue link colour. */
+.app-account-verify{margin:8px 20px 0;text-align:center;color:#777;font:400 12px/1.5 Inter,Arial,sans-serif}
+.app-account-verify-resend{padding:0;border:0;background:none;color:#2E5FC9;font:inherit;text-decoration:underline;cursor:pointer}
+.app-account-verify-resend:disabled{color:#777;text-decoration:none;cursor:default}
