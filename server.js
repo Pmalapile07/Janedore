@@ -38,6 +38,35 @@ app.use((req, res, next) => {
   next();
 });
 
+// ==================== GOOGLE SIGN-IN ON OUR OWN DOMAIN ====================
+// Firebase's sign-in pages (/__/auth/handler and friends) are passed through
+// from janedore-9f035.firebaseapp.com, so Google's account screen shows
+// "janedore.co.za" / "app.janedore.co.za" instead of the firebaseapp.com
+// address (Firebase's documented "proxy auth requests" setup). The browser
+// config uses this domain as authDomain only on our own domains; the
+// matching /__/auth/handler redirect URIs are listed on the Google OAuth
+// web client.
+const FIREBASE_AUTH_HOST = 'janedore-9f035.firebaseapp.com';
+const AUTH_PROXY_REQUEST_HEADERS = ['accept', 'accept-language', 'user-agent', 'cookie', 'content-type', 'content-length', 'if-none-match', 'if-modified-since'];
+const AUTH_PROXY_SKIP_RESPONSE_HEADERS = ['connection', 'transfer-encoding', 'keep-alive', 'strict-transport-security', 'alt-svc'];
+app.use(['/__/auth', '/__/firebase'], (req, res) => {
+  const headers = { host: FIREBASE_AUTH_HOST };
+  AUTH_PROXY_REQUEST_HEADERS.forEach((name) => { if (req.headers[name]) headers[name] = req.headers[name]; });
+  const upstream = https.request({ hostname: FIREBASE_AUTH_HOST, path: req.originalUrl, method: req.method, headers, timeout: 15000 }, (up) => {
+    res.status(up.statusCode || 502);
+    Object.keys(up.headers).forEach((name) => {
+      if (!AUTH_PROXY_SKIP_RESPONSE_HEADERS.includes(name)) res.setHeader(name, up.headers[name]);
+    });
+    up.pipe(res);
+  });
+  upstream.on('timeout', () => upstream.destroy(new Error('timeout')));
+  upstream.on('error', (e) => {
+    console.warn('[AUTH_PROXY]', req.method, req.path, e.message);
+    if (!res.headersSent) res.status(502).end();
+  });
+  req.pipe(upstream);
+});
+
 // Server-side code and config sit in the same folder that express.static
 // serves the site from. They hold no secrets, but there is no reason for
 // anyone to download them, so they 404 like any missing file.

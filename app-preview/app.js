@@ -1,7 +1,9 @@
 // Restore the customer's Firebase session before deciding which opening screen to show.
 const appFirebaseConfig = {
   apiKey: "AIzaSyBjtD9j-jKHtjMVmI2ENxy0T3ts9uf2JNI",
-  authDomain: "janedore-9f035.firebaseapp.com",
+  // Our own domains serve Firebase's sign-in pages (server.js), so Google
+  // shows janedore.co.za rather than the firebaseapp.com address.
+  authDomain: /^(app\.)?janedore\.co\.za$/.test(location.hostname) ? location.hostname : "janedore-9f035.firebaseapp.com",
   projectId: "janedore-9f035",
   storageBucket: "janedore-9f035.firebasestorage.app",
   messagingSenderId: "571299748651",
