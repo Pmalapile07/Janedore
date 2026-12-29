@@ -94,12 +94,18 @@ function updateLoginModeUI() {
   if (errorEl) errorEl.style.display = 'none';
   showLoginNotice('');
 
-  // [title, button, line under the title: text, link]
+  // [title, button, link at the bottom: text, link, line under the title]
+  // Same wording as the app's sign-in sheet.
   const labels = {
-    signin: ['Sign in', 'Sign in', 'New customer?', 'Create an account'],
-    signup: ['Create account', 'Create account', 'Already have an account?', 'Sign in'],
-    reset: ['Reset password', 'Send reset link', 'Remembered your password?', 'Back to sign in']
+    signin: ['Sign in', 'Sign in', 'New to Janedore?', 'Create an account', 'Sign in to see your orders, keep your favourites and get order updates.'],
+    signup: ['Create an account', 'Create account', 'Already have an account?', 'Sign in', 'Create a Janedore account to track your orders and keep your favourites on every device.'],
+    reset: ['Reset your password', 'Send reset link', 'Already have an account?', 'Sign in', 'Enter your account email and we’ll send you a link to choose a new password.']
   }[loginMode];
+  const intro = document.getElementById('login-intro');
+  if (intro) intro.textContent = labels[4];
+  const switchLink = document.getElementById('login-switch-link');
+  if (switchLink) switchLink.textContent = labels[3];
+  if (passwordInput) passwordInput.autocomplete = loginMode === 'signup' ? 'new-password' : 'current-password';
   const switchText = document.getElementById('login-switch-text');
   const remember = document.getElementById('login-remember');
   const legal = document.getElementById('login-legal');
@@ -110,7 +116,6 @@ function updateLoginModeUI() {
   if (legalLead) legalLead.textContent = loginMode === 'signup' ? 'By creating an account' : 'By signing in';
   if (title) title.textContent = labels[0];
   if (submitBtn) submitBtn.textContent = labels[1];
-  if (toggleBtn) toggleBtn.textContent = labels[3];
   if (nameGroup) nameGroup.style.display = loginMode === 'signup' ? 'block' : 'none';
   if (passwordGroup) passwordGroup.style.display = loginMode === 'reset' ? 'none' : 'block';
   if (passwordInput) passwordInput.required = loginMode !== 'reset';
@@ -270,6 +275,38 @@ async function handleGoogleSignIn() {
     navigateToAccount();
   } catch (error) {
     showLoginError(error);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+// "Continue with Apple": same popup flow as Google. Needs Apple turned on
+// in Firebase (Authentication > Sign-in method > Apple) with Janedore's
+// Apple Developer details; until then the customer sees a short message.
+async function handleAppleSignIn() {
+  const btn = document.getElementById('apple-signin-btn');
+  const errorEl = document.getElementById('login-error');
+  if (errorEl) errorEl.style.display = 'none';
+  showLoginNotice('');
+  if (btn) btn.disabled = true;
+  try {
+    const provider = new firebase.auth.OAuthProvider('apple.com');
+    provider.addScope('email');
+    provider.addScope('name');
+    const result = await firebase.auth().signInWithPopup(provider);
+    const user = result.user;
+    if (result.additionalUserInfo && result.additionalUserInfo.isNewUser) {
+      await db.collection('customers').doc(user.uid).set({
+        name: user.displayName || '',
+        email: (user.email || '').toLowerCase(),
+        provider: 'apple',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    }
+    navigateToAccount();
+  } catch (error) {
+    if (error && (error.code === 'auth/operation-not-allowed' || error.code === 'auth/invalid-oauth-provider')) showLoginError('Sign in with Apple isn’t available yet. Please continue with Google or use your email.');
+    else showLoginError(error);
   } finally {
     if (btn) btn.disabled = false;
   }
