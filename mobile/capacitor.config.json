@@ -5,7 +5,12 @@
   "server": {
     "url": "https://app.janedore.co.za/app-preview/",
     "cleartext": false,
-    "allowNavigation": ["app.janedore.co.za", "janedore-2.onrender.com", "janedore.co.za", "*.janedore.co.za"]
+    "allowNavigation": [
+      "app.janedore.co.za",
+      "janedore-2.onrender.com",
+      "janedore.co.za",
+      "*.janedore.co.za"
+    ]
   },
   "android": {
     "backgroundColor": "#ffffff"
@@ -21,7 +26,8 @@
     "FirebaseAuthentication": {
       "skipNativeAuth": true,
       "providers": [
-        "google.com"
+        "google.com",
+        "apple.com"
       ]
     }
   }
