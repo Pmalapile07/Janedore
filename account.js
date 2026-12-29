@@ -284,7 +284,7 @@ async function renderAccountOrder(orderNumber) {
       <div class="account-row"><span>Subtotal</span><span>${formatPrice(order.subtotal || 0)}</span></div>
       ${discount > 0 ? `<div class="account-row"><span>Discount${order.discountCode ? ' (' + escapeHTML(order.discountCode) + ')' : ''}</span><span>-${formatPrice(discount)}</span></div>` : ''}
       <div class="account-row"><span>Delivery fee${new Set(packages.map(p => p.brand)).size > 1 ? ' (' + new Set(packages.map(p => p.brand)).size + ' packages)' : ''}</span><span>${shipping ? formatPrice(shipping) : 'Free'}</span></div>
-      <div class="account-row"><span>Payment method</span><span>PayFast</span></div>
+      <div class="account-row"><span>Payment method</span><span>${order.paymentProvider === 'paystack' ? 'Paystack' : 'PayFast'}</span></div>
     </div>
     ${order.paymentStatus === 'paid' && packages.some(p => p.shipped || p.collectedAt) ? `<button type="button" class="account-outline-btn account-return-btn" onclick="startAccountReturn('${escapeJSString(order.orderNumber || order.id)}')">Return items</button>
       <button type="button" class="account-outline-btn account-return-btn" onclick="startAccountExchange('${escapeJSString(order.orderNumber || order.id)}')">Exchange items</button>` : ''}
