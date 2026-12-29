@@ -2997,20 +2997,22 @@ app.post('/api/contact', async (req, res) => {
 // The browser falls back to Firebase's own email if this fails.
 const verifyEmailSentAt = new Map();
 app.post('/api/auth/send-verification', async (req, res) => {
-  if (rateLimited(req, 'verify-email', 6, 15 * 60 * 1000)) return res.status(429).json({ error: 'Please wait a few minutes before trying again.' });
+  console.log('[VERIFY_EMAIL] request', req.body && req.body.source);
+  if (rateLimited(req, 'verify-email', 6, 15 * 60 * 1000)) { console.warn('[VERIFY_EMAIL] rate limited'); return res.status(429).json({ error: 'Please wait a few minutes before trying again.' }); }
   const match = String(req.headers.authorization || '').match(/^Bearer (.+)$/);
-  if (!match) return res.status(401).json({ error: 'Sign in first.' });
+  if (!match) { console.warn('[VERIFY_EMAIL] no sign-in token'); return res.status(401).json({ error: 'Sign in first.' }); }
   let user;
   try {
     const decoded = await admin.auth().verifyIdToken(match[1]);
     user = await admin.auth().getUser(decoded.uid);
   } catch (e) {
+    console.warn('[VERIFY_EMAIL] sign-in check failed:', e.message);
     return res.status(401).json({ error: 'Sign in first.' });
   }
   if (!user.email) return res.status(400).json({ error: 'This account has no email address.' });
-  if (user.emailVerified) return res.json({ ok: true, verified: true });
+  if (user.emailVerified) { console.log('[VERIFY_EMAIL]', user.uid, 'already verified'); return res.json({ ok: true, verified: true }); }
   const last = verifyEmailSentAt.get(user.uid) || 0;
-  if (Date.now() - last < 60 * 1000) return res.status(429).json({ error: 'Please wait a minute before trying again.' });
+  if (Date.now() - last < 60 * 1000) { console.warn('[VERIFY_EMAIL]', user.uid, 'asked again within a minute'); return res.status(429).json({ error: 'Please wait a minute before trying again.' }); }
   verifyEmailSentAt.set(user.uid, Date.now());
   const fromApp = req.body && req.body.source === 'app';
   const base = fromApp ? 'https://app.janedore.co.za' : SITE_URL;
@@ -3024,6 +3026,7 @@ app.post('/api/auth/send-verification', async (req, res) => {
     const ctx = { siteUrl: SITE_URL, logoUrl: assets.emailLogo ? logoImageUrl(assets.emailLogo, 360) : SITE_URL + '/janedore-logo-white.png?v=3', logoFontUrl: assets.logoFont || '' };
     const email = orderEmails.verifyEmail(ctx, { name: user.displayName || '', email: user.email, link });
     await sendResendEmail({ from: 'Janedore <noreply@janedore.co.za>', replyTo: 'support@janedore.co.za', to: user.email, subject: email.subject, html: email.html, text: email.text });
+    console.log('[VERIFY_EMAIL] sent to', user.uid);
     res.json({ ok: true });
   } catch (e) {
     verifyEmailSentAt.delete(user.uid);
