@@ -1948,6 +1948,28 @@ function appRenderAccountPage() {
 // accounts need it (Google has already confirmed the address). Shopping and
 // checkout are never blocked; confirming only unlocks guest orders placed
 // with the same email (firestore.rules).
+// Sends the "confirm your email" email from Janedore's own email (server.js),
+// so it matches our other emails and links to our domain. Falls back to
+// Firebase's own email if the server can't send it.
+async function appRequestVerificationEmail(user, source) {
+  try {
+    const res = await fetch('/api/auth/send-verification', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + await user.getIdToken() },
+      body: JSON.stringify({ source: source || 'app' })
+    });
+    if (res.ok) return;
+    if (res.status === 429) {
+      const data = await res.json().catch(() => ({}));
+      const error = new Error(data.error || 'Too many requests');
+      error.code = 'auth/too-many-requests';
+      throw error;
+    }
+  } catch (error) {
+    if (error && error.code === 'auth/too-many-requests') throw error;
+  }
+  return user.sendEmailVerification();
+}
 function appNeedsEmailVerify(user) {
   return !!(user && !user.isAnonymous && !user.emailVerified && user.email &&
     (user.providerData || []).some(p => p && p.providerId === 'password'));
@@ -1980,7 +2002,7 @@ document.addEventListener('click', event => {
   const user = appAuth.currentUser;
   if (!user) return;
   button.disabled = true;
-  user.sendEmailVerification().then(() => {
+  appRequestVerificationEmail(user).then(() => {
     button.textContent = 'Email sent';
   }).catch(error => {
     button.disabled = false;
@@ -5958,7 +5980,7 @@ function appSignInOpen(mode = 'signin') {
         const credential = await appAuth.createUserWithEmailAndPassword(email, password);
         await credential.user.updateProfile({displayName:name});
         // Ask the customer to confirm their email; resend lives on the Account tab.
-        credential.user.sendEmailVerification().catch(() => {});
+        appRequestVerificationEmail(credential.user).catch(() => {});
         await appProductDb.collection('customers').doc(credential.user.uid).set({name, email, createdAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
       } else {
         await appAuth.signInWithEmailAndPassword(email, password);
