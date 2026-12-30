@@ -6157,6 +6157,7 @@ function appNewsletterOpen() {
   const disclaimer = copy.disclaimer || 'By subscribing, you agree to receive emails from Janedore. You can unsubscribe at any time.';
   const image = /^https:\/\//i.test(copy.imageUrl || '') ? copy.imageUrl : '';
   const email = (appAuth.currentUser && !appAuth.currentUser.isAnonymous && appAuth.currentUser.email) || '';
+  const name = (appAuth.currentUser && !appAuth.currentUser.isAnonymous && String(appAuth.currentUser.displayName || '').split(' ')[0]) || '';
   appNewsletterMark('seen');
   const modal = document.createElement('div');
   modal.id = 'app-newsletter';
@@ -6170,24 +6171,27 @@ function appNewsletterOpen() {
       '<div class="app-env-paper-clip"><div class="app-env-paper">' +
         '<div class="app-env-image">' + (image ? '<img src="' + appProductEscape(image) + '" alt="">' : '') + '<h2 id="app-newsletter-title">' + appProductEscape(heading) + '</h2></div>' +
         '<form id="app-newsletter-form" class="app-env-form" novalidate>' +
-          '<input id="app-newsletter-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" placeholder="Email address" aria-label="Email address" aria-describedby="app-newsletter-sub" value="' + appProductEscape(email) + '">' +
+          '<label class="app-brand-report-label" for="app-newsletter-name">Name</label>' +
+          '<input id="app-newsletter-name" name="name" type="text" maxlength="100" autocomplete="given-name" autocapitalize="words" placeholder="Your name" value="' + appProductEscape(name) + '">' +
+          '<label class="app-brand-report-label" for="app-newsletter-email">Email address</label>' +
+          '<input id="app-newsletter-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" placeholder="your@email.com" aria-describedby="app-newsletter-sub" value="' + appProductEscape(email) + '">' +
           '<div class="app-newsletter-msg" role="status"></div>' +
           '<button type="submit" class="app-newsletter-submit">Subscribe</button>' +
+          '<p class="app-newsletter-note" id="app-newsletter-sub">' + appProductEscape(subtext) + ' ' + appProductEscape(disclaimer) + '</p>' +
         '</form>' +
       '</div></div>' +
-    '</div>' +
-    '<p class="app-newsletter-disclaimer" id="app-newsletter-sub">' + appProductEscape(subtext) + ' ' + appProductEscape(disclaimer) + '</p>';
+    '</div>';
   // A white card as wide as the home hero image (12px in from each side of
-  // the screen), with a square image, the email field and the button. On
-  // short screens the image gets shorter so the card always fits.
+  // the screen): the image, name and email fields, the button and the note.
+  // The image is square where there's room, and shorter on short screens so
+  // the card always fits.
   const cardWidth = Math.min((window.innerWidth || 390) - 24, 406);
-  const roomForImage = (window.innerHeight || 844) - 24 - 96 - 46 - 90 - (12 + 12 + 44 + 8 + 49 + 12);
-  const imageHeight = Math.round(Math.max(140, Math.min(cardWidth - 24, roomForImage)));
-  const contentHeight = 12 + imageHeight + 12 + 44 + 8 + 49 + 12;
+  const formHeight = 12 + 2 * (12 + 16 + 6 + 44) + 8 + 49 + 12 + 54 + 12;
+  const roomForImage = (window.innerHeight || 844) - 24 - (64 + 16) - 46 - 24 - formHeight;
+  const imageHeight = Math.round(Math.max(120, Math.min(cardWidth - 24, roomForImage)));
   const wrap = modal.querySelector('.app-newsletter-wrap');
   wrap.style.setProperty('--w', cardWidth + 'px');
   wrap.style.setProperty('--ih', imageHeight + 'px');
-  wrap.style.setProperty('--c', contentHeight + 'px');
   document.body.appendChild(modal);
   requestAnimationFrame(() => modal.classList.add('is-open'));
   // Once the card has opened, the heading
@@ -6215,16 +6219,18 @@ function appNewsletterOpen() {
     const msg = form.querySelector('.app-newsletter-msg');
     const button = form.querySelector('.app-newsletter-submit');
     const value = form.email.value.trim();
+    const name = form.name.value.trim();
+    if (!name) { msg.textContent = 'Please enter your name.'; form.name.focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) { msg.textContent = 'Please enter a valid email address.'; form.email.focus(); return; }
     button.disabled = true; button.textContent = 'Subscribing…'; msg.textContent = '';
     try {
-      const res = await fetch('/api/newsletter-subscribe', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:value})});
+      const res = await fetch('/api/newsletter-subscribe', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:value, name:name})});
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'We couldn’t sign you up. Please try again.');
       appNewsletterMark('subscribed');
       form.outerHTML =
         '<div class="app-env-form app-env-done">' +
-          '<p>' + (data.already ? 'You’re already on the list' : 'You’re on the list') + '</p>' +
+          '<p>' + (data.already ? 'You’re already on the list' : 'You’re on the list, ' + appProductEscape(name)) + '</p>' +
           '<span>We’ll email ' + appProductEscape(value) + '</span>' +
           '<button type="button" class="app-newsletter-submit" data-newsletter-done>Continue shopping</button>' +
         '</div>';

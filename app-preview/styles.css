@@ -3081,18 +3081,18 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
    152px down the wrap) and scaled down on narrower phones. */
 .app-newsletter{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:24px 0 calc(64px + env(safe-area-inset-bottom,0px) + 16px);background:rgba(0,0,0,.55);opacity:0;transition:opacity .2s ease}
 .app-newsletter.is-open{opacity:1}
-.app-newsletter-wrap{position:relative;flex:0 0 auto;width:var(--w,320px);height:var(--c,307px);filter:drop-shadow(0 22px 30px rgba(0,0,0,.35));transform:scale(.86);opacity:0;transition:transform .32s cubic-bezier(.2,1.3,.4,1),opacity .2s ease}
+.app-newsletter-wrap{position:relative;flex:0 0 auto;width:var(--w,320px);filter:drop-shadow(0 22px 30px rgba(0,0,0,.35));transform:scale(.86);opacity:0;transition:transform .32s cubic-bezier(.2,1.3,.4,1),opacity .2s ease}
 .app-newsletter.is-open .app-newsletter-wrap{transform:scale(1);opacity:1}
-.app-env-paper-clip{position:absolute;inset:0;z-index:3;overflow:hidden}
-.app-env-paper{position:absolute;inset:0;box-sizing:border-box;padding:12px;background:#fff}
+.app-env-paper-clip{position:relative;z-index:3;overflow:hidden}
+.app-env-paper{position:relative;box-sizing:border-box;padding:12px;background:#fff}
 .app-env-image{position:relative;height:var(--ih,170px);background:#f2f2f2;overflow:hidden}
 .app-env-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .app-env-image::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18)}
 .app-env-image h2{position:absolute;left:12px;right:12px;top:50%;z-index:1;margin:0;transform:translateY(-50%);color:#fff;font:600 28px/1.12 Inter,Arial,sans-serif;letter-spacing:0;text-align:center;text-shadow:0 1px 12px rgba(0,0,0,.18)}
 .app-env-form{margin-top:12px}
 /* Same as the home search bar (.app-search-field) */
-#app-newsletter-email{display:block;width:100%;height:44px;box-sizing:border-box;margin:0;padding:10px 16px;border:0;border-radius:24px;background:#f3f3f3;color:#111;font:400 13px/1.2 Inter,Arial,sans-serif;outline:none;-webkit-appearance:none;appearance:none}
-#app-newsletter-email::placeholder{color:#888;opacity:1}
+#app-newsletter-email,#app-newsletter-name{display:block;width:100%;height:44px;box-sizing:border-box;margin:0;padding:10px 16px;border:0;border-radius:24px;background:#f3f3f3;color:#111;font:400 13px/1.2 Inter,Arial,sans-serif;outline:none;-webkit-appearance:none;appearance:none}
+#app-newsletter-email::placeholder,#app-newsletter-name::placeholder{color:#888;opacity:1}
 .app-newsletter-msg{margin:4px 0 0;color:#C3143B;font:500 11px/1.3 Inter,Arial,sans-serif;text-align:center}
 .app-newsletter-msg:empty{display:none}
 /* Same as the bag's Checkout button */
@@ -3102,8 +3102,7 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 .app-env-done p{margin:0 0 4px;color:#111;font:600 14px/1.3 Inter,Arial,sans-serif}
 .app-env-done span{display:block;color:#666;font:400 12px/1.35 Inter,Arial,sans-serif}
 .app-newsletter-close{position:absolute;top:-46px;right:0;z-index:5;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#111;font-size:18px}
-.app-newsletter-disclaimer{flex:0 0 auto;box-sizing:border-box;max-width:340px;padding:0 20px;margin:16px 0 0;color:rgba(255,255,255,.8);font:400 11px/1.5 Inter,Arial,sans-serif;text-align:center}
-@media(max-height:620px){.app-newsletter.is-open .app-newsletter-wrap{transform:scale(.82)}.app-newsletter-disclaimer{margin-top:0}}
+
 @media(prefers-reduced-motion:reduce){.app-newsletter-wrap,.app-env-paper{transition:none}}
 /* Newsletter: sits just above the bottom menu (64px + phone's gesture bar,
    then 16px); the heading types itself with a blinking caret. */
@@ -3261,3 +3260,8 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 .app-checkout-option[data-co-choice="deliver"].is-selected .app-checkout-option-copy strong,.app-checkout-option[data-co-choice="deliver"].is-selected .app-checkout-option-copy small,.app-checkout-option[data-co-rate].is-selected .app-checkout-option-copy strong,.app-checkout-option[data-co-rate].is-selected .app-checkout-option-copy small,.app-checkout-option[data-co-choice="deliver"].is-selected .app-checkout-option-icon,.app-checkout-option[data-co-rate].is-selected .app-checkout-option-icon{color:#2E5FC9}
 /* Collect from a brand: its border in the link blue. */
 .app-checkout-option[data-co-choice="collect"],.app-checkout-option[data-co-choice="collect"].is-selected{border-color:#2E5FC9}
+
+/* Newsletter pop-up: labels above the fields (as in checkout), the note
+   under the button inside the card. */
+.app-env-form .app-brand-report-label{margin:12px 0 6px}
+.app-newsletter-note{margin:12px 0 0;color:#888;font:400 11px/1.5 Inter,Arial,sans-serif;text-align:center}

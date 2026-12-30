@@ -4097,7 +4097,9 @@ app.post('/api/newsletter-subscribe', async (req, res) => {
     const newsletterRef = adminDb.collection('newsletter');
     const existing = await newsletterRef.where('email', '==', email).limit(1).get();
     const ref = existing.empty ? newsletterRef.doc(crypto.createHash('sha256').update(email).digest('hex')) : existing.docs[0].ref;
+    const name = String((req.body && req.body.name) || '').replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 100);
     const data = { email, source: 'app', tags: admin.firestore.FieldValue.arrayUnion('app') };
+    if (name) data.name = name;
     if (existing.empty) data.subscribedAt = admin.firestore.FieldValue.serverTimestamp();
     await ref.set(data, { merge: true });
     res.json({ ok: true, already: !existing.empty });
