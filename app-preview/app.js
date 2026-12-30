@@ -3943,6 +3943,7 @@ function appRenderCart(skipHydration) {
   if (summaryDiscount) summaryDiscount.textContent = '−' + appCartFormat(saleSavings);
   if (summaryDelivery) summaryDelivery.textContent = bagDelivery.free ? 'Free' : appCartFormat(bagDelivery.fee);
   if (summaryDetails) summaryDetails.hidden = !appCartSummaryExpanded;
+  appCartMeasureSummary();
   if (summaryToggle) {
     summaryToggle.setAttribute('aria-expanded', String(appCartSummaryExpanded));
     summaryToggle.setAttribute('aria-label', appCartSummaryExpanded ? 'Collapse order breakdown' : 'Expand order breakdown');
@@ -4040,13 +4041,21 @@ document.addEventListener('change', event => {
 // handle (the breakdown follows the finger, then settles open or closed)
 // and closed by scrolling the bag down. The handle never moves the bottom
 // bar; only scrolling does.
+// The summary's open height (styles.css adds the bottom space). Measured
+// again whenever its contents change, e.g. the items list in checkout.
+function appCartMeasureSummary() {
+  const details = document.getElementById('app-cart-summary-details');
+  if (!details) return;
+  const padding = parseFloat(getComputedStyle(details).paddingBottom) || 0;
+  details.style.setProperty('--cart-details-h', Math.max(0, details.scrollHeight - padding) + 'px');
+}
 function appCartSetSummaryExpanded(open) {
   appCartSummaryExpanded = !!open;
   const details = document.getElementById('app-cart-summary-details');
   const toggle = document.getElementById('app-cart-summary-toggle');
   const icon = toggle && toggle.querySelector('i');
   if (details) {
-    details.style.setProperty('--cart-details-h', details.scrollHeight + 'px');
+    appCartMeasureSummary();
     details.hidden = !appCartSummaryExpanded;
   }
   if (toggle) {
@@ -6454,6 +6463,7 @@ function appCheckoutRenderSummary() {
   if (button) button.disabled = appCheckoutBusy;
   const sticky = document.getElementById('app-cart-sticky-checkout');
   if (sticky) sticky.hidden = appCheckoutStep === 4;
+  appCartMeasureSummary();
 }
 
 function appCheckoutInput(id, label, attrs, value) {

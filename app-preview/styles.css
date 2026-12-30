@@ -2810,7 +2810,9 @@ body.app-brand-open .app-brands-az-index{display:none!important}
    Scrolling the bag down folds the sheet to just Checkout. */
 .app-cart-sticky-checkout{--cart-summary-drag-y:0px!important}
 #app-cart-summary-details,#app-cart-summary-details[hidden]{display:flex!important;overflow:hidden;max-height:0;opacity:0;padding-bottom:0;transition:max-height .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease,padding-bottom .3s cubic-bezier(.2,.8,.2,1)}
-#app-cart-summary-details:not([hidden]){max-height:calc(var(--cart-details-h,140px) + 18px);opacity:1;padding-bottom:18px}
+/* max-height is only a ceiling for the open animation: the extra 60px means a
+   short measurement on a phone can never cut off the last row. */
+#app-cart-summary-details:not([hidden]){max-height:calc(var(--cart-details-h,140px) + 18px + 60px);opacity:1;padding-bottom:18px}
 .app-cart-sticky-checkout.is-dragging #app-cart-summary-details{transition:none}
 .app-cart-sticky-checkout .app-cart-summary-drag-zone{overflow:hidden;transition:height .3s cubic-bezier(.2,.8,.2,1),min-height .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
 .app-cart-sticky-checkout .app-cart-sticky-summary-head{overflow:hidden;max-height:40px;transition:max-height .3s cubic-bezier(.2,.8,.2,1),margin .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
