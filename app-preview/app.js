@@ -6285,6 +6285,7 @@ var appCheckoutActive = false;
 var appCheckoutStep = 2; // 2 details, 3 payment, 4 confirming or done
 let appCheckoutQuote = null;
 let appCheckoutRates = {};
+let appCheckoutChoice = {}; // shipment key → 'collect' or 'deliver'
 let appCheckoutRatesLoading = false;
 let appCheckoutRatesError = '';
 let appCheckoutRateRequest = 0;
@@ -6327,10 +6328,11 @@ function appCheckoutAreaComplete(d) {
   return !!(d.suburb && d.city && d.province && /^\d{4}$/.test(d.postalCode));
 }
 // Same checks as the server (server.js /api/orders/create).
-function appCheckoutProblem(d) {
+function appCheckoutProblem(d, needsAddress) {
+  if (d.name.length < 2) return 'Please enter your full name.';
   if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(d.email)) return 'Please enter a valid email address.';
   if (!/^0(6[0-9]|7[1-9]|8[1-4])[0-9]{7}$/.test(d.phone)) return 'Please enter a 10-digit South African mobile number.';
-  if (d.name.length < 2) return 'Please enter your full name.';
+  if (needsAddress === false) return '';
   if (d.address.length < 5) return 'Please enter your street address.';
   if (!d.suburb || !d.city) return 'Please enter your suburb and city.';
   if (!d.province) return 'Please choose your province.';
@@ -6356,19 +6358,35 @@ function appCheckoutSetHeader() {
   });
 }
 
+// The bag's packages (one per brand, or per shared warehouse), as on the
+// bag and the website (cart.js getCartShipments()). A brand that offers
+// collection (vendor.collectionOffer, set in Admin) in a package of its own
+// can be collected instead of delivered; server.js priceOrder() checks it.
+function appCheckoutShipments(items) {
+  return appCartGetShipments(items || appCheckoutItems()).map(function(group) {
+    const vendor = group.vendorIds.length === 1 ? appCartVendorCache.get(group.vendorIds[0]) : null;
+    const offer = vendor && vendor.collectionOffer && vendor.collectionOffer.area ? vendor.collectionOffer : null;
+    const canCollect = !group.warehouse && group.vendorIds.length === 1 && !!offer;
+    const collect = canCollect && appCheckoutChoice[group.key] === 'collect';
+    const quote = appCheckoutQuote && (appCheckoutQuote.shipments || []).find(function(q) { return q.key === group.key; }) || null;
+    return Object.assign(group, { offer: offer, canCollect: canCollect, collect: collect, quote: quote, vendorName: (vendor && (vendor.brand || vendor.name)) || group.brand });
+  });
+}
+function appCheckoutNeedsAddress(shipments) {
+  return shipments.some(function(s) { return !s.collect; });
+}
 // Totals for the bottom bar. Delivery is the chosen option per brand.
 function appCheckoutTotals(items) {
   const subtotal = appCartSubtotal(items);
   const discount = appCartDiscountAmount(items, subtotal);
   const freeByCode = !!(appAppliedDiscount && appAppliedDiscount.type === 'free_shipping');
-  let delivery = null;
-  if (appCheckoutQuote && !freeByCode) {
-    delivery = 0;
-    (appCheckoutQuote.shipments || []).forEach(function(shipment) {
-      const rate = appCheckoutSelectedRate(shipment);
-      if (rate) delivery += Number(rate.price) || 0;
-    });
-  } else if (freeByCode) delivery = 0;
+  const shipments = appCheckoutShipments(items);
+  let delivery = 0;
+  shipments.forEach(function(shipment) {
+    if (shipment.collect || freeByCode || delivery === null) return;
+    const rate = shipment.quote && appCheckoutSelectedRate(shipment.quote);
+    if (rate) delivery += Number(rate.price) || 0; else delivery = null;
+  });
   return { subtotal: subtotal, discount: discount, delivery: delivery, total: Math.max(0, subtotal - discount + (delivery || 0)) };
 }
 function appCheckoutSelectedRate(shipment) {
@@ -6410,12 +6428,13 @@ function appCheckoutRenderDetails() {
   const email = saved.email || (user && !user.isAnonymous && user.email) || localStorage.getItem('janedore_checkout_email') || '';
   const province = saved.province || '';
   appCheckoutContent.innerHTML =
+    '<section class="app-checkout-card"><h2>Delivery</h2><div id="app-co-delivery"></div></section>' +
     '<section class="app-checkout-card"><h2>Contact details</h2>' +
+      appCheckoutInput('app-co-name', 'Full name', 'type="text" maxlength="120" autocomplete="name" placeholder="First and last name"', saved.name || (user && user.displayName) || '') +
       appCheckoutInput('app-co-email', 'Email address', 'type="email" maxlength="254" autocomplete="email" inputmode="email" placeholder="your@email.com"', email) +
       appCheckoutInput('app-co-phone', 'Mobile number', 'type="tel" maxlength="10" autocomplete="tel" inputmode="numeric" placeholder="0821234567"', saved.phone) +
     '</section>' +
-    '<section class="app-checkout-card"><h2>Delivery address</h2>' +
-      appCheckoutInput('app-co-name', 'Full name', 'type="text" maxlength="120" autocomplete="name" placeholder="First and last name"', saved.name || (user && user.displayName) || '') +
+    '<section class="app-checkout-card" id="app-co-address-card"><h2>Delivery address</h2>' +
       appCheckoutInput('app-co-address', 'Street address', 'type="text" maxlength="300" autocomplete="street-address" placeholder="House number and street name"', saved.address) +
       appCheckoutInput('app-co-suburb', 'Suburb', 'type="text" maxlength="80" autocomplete="address-level3" placeholder="e.g. Hatfield"', saved.suburb) +
       appCheckoutInput('app-co-city', 'City', 'type="text" maxlength="80" autocomplete="address-level2" placeholder="Johannesburg"', saved.city) +
@@ -6426,8 +6445,9 @@ function appCheckoutRenderDetails() {
       appCheckoutInput('app-co-postal', 'Postal code', 'type="text" maxlength="4" autocomplete="postal-code" inputmode="numeric" placeholder="2000"', saved.postalCode) +
       '<p class="app-checkout-country">Delivering in South Africa</p>' +
     '</section>' +
-    '<section class="app-checkout-card"><h2>Delivery</h2><div id="app-co-delivery"></div></section>' +
     '<p class="app-checkout-msg" id="app-co-msg" role="status"></p>';
+  // Brands' collection settings load with the bag; redraw once they're in.
+  appCartHydrateItems(appCheckoutItems()).then(function() { if (appCheckoutActive && appCheckoutStep === 2) { appCheckoutRenderDelivery(); appCheckoutRenderSummary(); } }).catch(function() {});
   appCheckoutRenderDelivery();
   // Signed in: fill in the address saved on their account, where empty.
   if (user && !user.isAnonymous && !saved.address) {
@@ -6444,36 +6464,52 @@ function appCheckoutRenderDetails() {
   appCheckoutMaybeLoadRates();
 }
 
+function appCheckoutOptionHtml(on, attrs, title, detail, price) {
+  return '<button type="button" class="app-checkout-option' + (on ? ' is-selected' : '') + '" ' + attrs + ' aria-pressed="' + on + '">' +
+    '<span class="app-cart-select-brand' + (on ? ' is-selected' : '') + '" aria-hidden="true"><i class="ph ' + (on ? 'ph-check' : '') + '"></i></span>' +
+    '<span class="app-checkout-option-copy"><strong>' + appProductEscape(title) + '</strong>' + (detail ? '<small>' + appProductEscape(detail) + '</small>' : '') + '</span>' +
+    (price ? '<span class="app-checkout-option-price">' + appProductEscape(price) + '</span>' : '') +
+  '</button>';
+}
 function appCheckoutRenderDelivery() {
   const box = document.getElementById('app-co-delivery');
   if (!box) return;
   const d = appCheckoutDetails();
-  if (!appCheckoutAreaComplete(d)) { box.innerHTML = '<p class="app-checkout-note">Add your suburb, city, province and postal code to see delivery options.</p>'; return; }
-  if (appCheckoutRatesLoading) { box.innerHTML = '<p class="app-checkout-note">Finding delivery options…</p>'; return; }
-  if (appCheckoutRatesError) { box.innerHTML = '<p class="app-checkout-note is-error">' + appProductEscape(appCheckoutRatesError) + '</p><button type="button" class="app-checkout-link" data-co-retry>Try again</button>'; return; }
-  if (!appCheckoutQuote) { box.innerHTML = ''; return; }
-  const shipments = appCheckoutQuote.shipments || [];
+  const shipments = appCheckoutShipments();
+  const addressCard = document.getElementById('app-co-address-card');
+  if (addressCard) addressCard.hidden = !appCheckoutNeedsAddress(shipments);
+  const enc = function(v) { return appProductEscape(encodeURIComponent(v)); };
   box.innerHTML = (shipments.length > 1 ? '<p class="app-checkout-note">Each brand sends its items separately.</p>' : '') + shipments.map(function(shipment) {
-    const options = (shipment.rates && shipment.rates.deliveryOptions) || [];
-    const chosen = appCheckoutRates[shipment.key];
-    const rows = options.length ? options.map(function(rate) {
-      const on = rate.key === chosen;
-      const detail = rate.type === 'pickup-point'
-        ? [rate.pickupPointName, rate.pickupPointAddress].filter(Boolean).join(', ')
-        : (rate.serviceName || '');
-      return '<button type="button" class="app-checkout-option' + (on ? ' is-selected' : '') + '" data-co-rate="' + appProductEscape(encodeURIComponent(shipment.key)) + '" data-co-rate-key="' + appProductEscape(encodeURIComponent(rate.key)) + '" aria-pressed="' + on + '">' +
-        '<span class="app-cart-select-brand' + (on ? ' is-selected' : '') + '" aria-hidden="true"><i class="ph ' + (on ? 'ph-check' : '') + '"></i></span>' +
-        '<span class="app-checkout-option-copy"><strong>' + appProductEscape(rate.checkoutLabel || 'Delivery') + '</strong>' + (detail ? '<small>' + appProductEscape(detail) + '</small>' : '') + '</span>' +
-        '<span class="app-checkout-option-price">' + (Number(rate.price) > 0 ? appProductEscape(appCartFormat(rate.price)) : 'Free') + '</span>' +
-      '</button>';
-    }).join('') : '<p class="app-checkout-note is-error">No delivery options for this address.</p>';
-    return '<div class="app-checkout-shipment"><h3>' + appProductEscape(appFormatBrandName(shipment.brand || 'Brand')) + '</h3>' + rows + '</div>';
+    const brand = appFormatBrandName(shipment.vendorName || shipment.brand || 'Brand');
+    let rows = '';
+    if (!shipment.collect && shipment.quote) {
+      const options = (shipment.quote.rates && shipment.quote.rates.deliveryOptions) || [];
+      const chosen = appCheckoutRates[shipment.key];
+      rows = options.length ? options.map(function(rate) {
+        const detail = rate.type === 'pickup-point' ? [rate.pickupPointName, rate.pickupPointAddress].filter(Boolean).join(', ') : (rate.serviceName || '');
+        return appCheckoutOptionHtml(rate.key === chosen, 'data-co-rate="' + enc(shipment.key) + '" data-co-rate-key="' + enc(rate.key) + '"', rate.checkoutLabel || 'Delivery', detail, Number(rate.price) > 0 ? appCartFormat(rate.price) : 'Free');
+      }).join('') : '<p class="app-checkout-note is-error">No delivery options for this address.</p>';
+    } else {
+      // Before the address is in, delivery is one choice; its options and
+      // prices appear once the address below is complete.
+      let note = 'Add your address below to see delivery options.';
+      if (!shipment.collect && appCheckoutAreaComplete(d) && appCheckoutRatesLoading) note = 'Finding delivery options…';
+      if (!shipment.collect && appCheckoutAreaComplete(d) && appCheckoutRatesError) note = appCheckoutRatesError;
+      rows = appCheckoutOptionHtml(!shipment.collect, 'data-co-choice="deliver" data-co-shipment="' + enc(shipment.key) + '"', 'Delivery', note, '');
+    }
+    if (shipment.canCollect) {
+      const detail = [shipment.offer.area, shipment.offer.hours].filter(Boolean).join(' · ');
+      const collectRow = appCheckoutOptionHtml(shipment.collect, 'data-co-choice="collect" data-co-shipment="' + enc(shipment.key) + '"', 'Collect from ' + brand, detail, 'Free');
+      rows = shipment.collect ? appCheckoutOptionHtml(false, 'data-co-choice="deliver" data-co-shipment="' + enc(shipment.key) + '"', 'Delivery', '', '') + collectRow : rows + collectRow;
+    }
+    const retry = !shipment.collect && appCheckoutRatesError && appCheckoutAreaComplete(d) ? '<button type="button" class="app-checkout-link" data-co-retry>Try again</button>' : '';
+    return '<div class="app-checkout-shipment"><h3>' + appProductEscape(brand) + '</h3>' + rows + retry + '</div>';
   }).join('');
 }
 
 async function appCheckoutMaybeLoadRates() {
   const d = appCheckoutDetails();
-  if (!appCheckoutAreaComplete(d)) { appCheckoutQuote = null; appCheckoutRatesFor = ''; appCheckoutRenderDelivery(); appCheckoutRenderSummary(); return; }
+  if (!appCheckoutAreaComplete(d) || !appCheckoutNeedsAddress(appCheckoutShipments())) { appCheckoutRateRequest++; appCheckoutRatesLoading = false; appCheckoutQuote = null; appCheckoutRatesFor = ''; appCheckoutRenderDelivery(); appCheckoutRenderSummary(); return; }
   const items = appCheckoutItems();
   const key = appCheckoutAreaKey(d) + '#' + items.map(function(i) { return i.productId + 'x' + i.qty; }).join(',');
   if (key === appCheckoutRatesFor && (appCheckoutQuote || appCheckoutRatesLoading)) return;
@@ -6511,15 +6547,18 @@ async function appCheckoutMaybeLoadRates() {
 function appCheckoutRenderPayment() {
   const d = appCheckoutSaved();
   const items = appCheckoutItems();
-  const shipments = (appCheckoutQuote && appCheckoutQuote.shipments) || [];
+  const shipments = appCheckoutShipments(items);
+  const needsAddress = appCheckoutNeedsAddress(shipments);
+  const lines = [d.name ? '<strong>' + appProductEscape(d.name) + '</strong>' : ''].concat(needsAddress ? [d.address, [d.suburb, d.city].filter(Boolean).join(', '), [d.province, d.postalCode].filter(Boolean).join(', ')].map(appProductEscape) : []).concat([appProductEscape(d.phone || ''), appProductEscape(d.email || '')]).filter(Boolean);
   appCheckoutContent.innerHTML =
-    '<section class="app-checkout-card"><h2>Delivering to</h2>' +
-      '<p class="app-checkout-text"><strong>' + appProductEscape(d.name || '') + '</strong><br>' + appProductEscape(d.address || '') + '<br>' + appProductEscape([d.suburb, d.city].filter(Boolean).join(', ')) + '<br>' + appProductEscape([d.province, d.postalCode].filter(Boolean).join(', ')) + '<br>' + appProductEscape(d.phone || '') + '<br>' + appProductEscape(d.email || '') + '</p>' +
+    '<section class="app-checkout-card"><h2>' + (needsAddress ? 'Delivering to' : 'Your details') + '</h2>' +
+      '<p class="app-checkout-text">' + lines.join('<br>') + '</p>' +
       '<button type="button" class="app-checkout-link" data-co-edit>Change</button>' +
     '</section>' +
     '<section class="app-checkout-card"><h2>Delivery</h2>' + shipments.map(function(shipment) {
-      const rate = appCheckoutSelectedRate(shipment);
-      return '<div class="app-checkout-review-row"><span>' + appProductEscape(appFormatBrandName(shipment.brand || 'Brand')) + '<small>' + appProductEscape(rate ? rate.checkoutLabel : '') + '</small></span><strong>' + (rate && Number(rate.price) > 0 ? appProductEscape(appCartFormat(rate.price)) : 'Free') + '</strong></div>';
+      const rate = !shipment.collect && shipment.quote ? appCheckoutSelectedRate(shipment.quote) : null;
+      const label = shipment.collect ? 'Collect from ' + appFormatBrandName(shipment.vendorName) + (shipment.offer && shipment.offer.area ? ', ' + shipment.offer.area : '') : (rate ? rate.checkoutLabel : '');
+      return '<div class="app-checkout-review-row"><span>' + appProductEscape(appFormatBrandName(shipment.vendorName || shipment.brand || 'Brand')) + '<small>' + appProductEscape(label) + '</small></span><strong>' + (rate && Number(rate.price) > 0 ? appProductEscape(appCartFormat(rate.price)) : 'Free') + '</strong></div>';
     }).join('') + '</section>' +
     '<section class="app-checkout-card"><h2>Your items <span class="app-checkout-count">' + items.reduce(function(n, i) { return n + Math.max(1, Number(i.qty) || 1); }, 0) + '</span></h2>' + items.map(function(item) {
       const image = typeof item.thumbnail === 'string' && /^https:\/\//i.test(item.thumbnail) ? item.thumbnail : '';
@@ -6580,12 +6619,17 @@ async function appCheckoutContinue() {
   if (appCheckoutBusy) return;
   if (appCheckoutStep === 2) {
     const d = appCheckoutDetails();
-    const problem = appCheckoutProblem(d);
+    const shipments = appCheckoutShipments();
+    const needsAddress = appCheckoutNeedsAddress(shipments);
+    const problem = appCheckoutProblem(d, needsAddress);
     if (problem) { appCheckoutShowMessage(problem); return; }
-    if (appCheckoutRatesLoading) { appCheckoutShowMessage('Still finding delivery options. One moment…'); return; }
-    if (!appCheckoutQuote) { appCheckoutShowMessage(appCheckoutRatesError || 'Please check your address to see delivery options.'); appCheckoutMaybeLoadRates(); return; }
-    const missing = (appCheckoutQuote.shipments || []).some(function(s) { return !appCheckoutSelectedRate(s); });
-    if (missing) { appCheckoutShowMessage('Please choose a delivery option for each brand.'); return; }
+    if (needsAddress) {
+      if (appCheckoutRatesLoading) { appCheckoutShowMessage('Still finding delivery options. One moment…'); return; }
+      if (!appCheckoutQuote) { appCheckoutShowMessage(appCheckoutRatesError || 'Please check your address to see delivery options.'); appCheckoutMaybeLoadRates(); return; }
+      const missing = shipments.some(function(s) { return !s.collect && !(s.quote && appCheckoutSelectedRate(s.quote)); });
+      if (missing) { appCheckoutShowMessage('Please choose a delivery option for each brand.'); return; }
+    }
+    d.collectFrom = shipments.filter(function(s) { return s.collect; }).map(function(s) { return s.vendorIds[0]; });
     try { localStorage.setItem(appCheckoutDetailsKey, JSON.stringify(d)); localStorage.setItem('janedore_checkout_email', d.email); } catch (_) {}
     appCheckoutStep = 3;
     appCheckoutRender();
@@ -6601,7 +6645,10 @@ async function appCheckoutPlaceOrder() {
   appCheckoutBusy = true;
   appCheckoutShowMessage('');
   appCheckoutRenderSummary();
-  const shippingSelections = ((appCheckoutQuote && appCheckoutQuote.shipments) || []).map(function(shipment) {
+  const allShipments = appCheckoutShipments(items);
+  const collectFrom = allShipments.filter(function(s) { return s.collect; }).map(function(s) { return s.vendorIds[0]; });
+  const collectOnly = allShipments.length > 0 && allShipments.every(function(s) { return s.collect; });
+  const shippingSelections = allShipments.filter(function(s) { return !s.collect && s.quote; }).map(function(s) { return s.quote; }).map(function(shipment) {
     const rate = appCheckoutSelectedRate(shipment);
     if (!rate) return null;
     return {
@@ -6617,8 +6664,8 @@ async function appCheckoutPlaceOrder() {
   }).filter(Boolean);
   const orderData = {
     customerEmail: d.email, customerName: d.name, customerPhone: d.phone,
-    shippingAddress: d.address, suburb: d.suburb, city: d.city, province: d.province, postalCode: d.postalCode, country: 'South Africa',
-    collectFrom: [], collectOnly: false, shippingSelections: shippingSelections,
+    shippingAddress: collectOnly ? '' : d.address, suburb: collectOnly ? '' : d.suburb, city: collectOnly ? '' : d.city, province: collectOnly ? '' : d.province, postalCode: collectOnly ? '' : d.postalCode, country: 'South Africa',
+    collectFrom: collectFrom, collectOnly: collectOnly, shippingSelections: shippingSelections,
     discountCode: appAppliedDiscount && appAppliedDiscount.code ? appAppliedDiscount.code : null,
     items: items.map(function(item) { return { productId: String(item.productId), qty: Math.max(1, Number(item.qty) || 1), size: item.size || 'OS', color: item.color || '', variantIndex: Number(item.variantIndex) || 0 }; })
   };
@@ -6636,7 +6683,7 @@ async function appCheckoutPlaceOrder() {
       localStorage.setItem(appCheckoutPendingKey, JSON.stringify({ orderId: created.orderId, email: d.email, lines: items.map(appCartSelectionLineKey) }));
     } catch (_) {}
     // Keep the address on the account for next time.
-    if (user && !user.isAnonymous) {
+    if (user && !user.isAnonymous && !collectOnly) {
       appProductDb.collection('customers').doc(user.uid).set({ name: d.name, email: user.email || d.email, phone: d.phone, address: d.address, suburb: d.suburb, city: d.city, province: d.province, postalCode: d.postalCode, country: 'South Africa', updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(function() {});
     }
     const payRes = await fetch('/api/payment/initiate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Order-Access-Token': created.orderAccessToken }, body: JSON.stringify({ orderId: created.orderId, paymentMethod: '' }) });
@@ -6741,6 +6788,12 @@ if (appCheckoutContent) {
     if (rateButton) {
       appCheckoutRates[decodeURIComponent(rateButton.dataset.coRate)] = decodeURIComponent(rateButton.dataset.coRateKey);
       appCheckoutRenderDelivery(); appCheckoutRenderSummary();
+      return;
+    }
+    const choice = event.target.closest('[data-co-choice]');
+    if (choice) {
+      appCheckoutChoice[decodeURIComponent(choice.dataset.coShipment)] = choice.dataset.coChoice;
+      appCheckoutRenderDelivery(); appCheckoutRenderSummary(); appCheckoutMaybeLoadRates();
       return;
     }
     if (event.target.closest('[data-co-retry]')) { appCheckoutRatesFor = ''; appCheckoutMaybeLoadRates(); return; }
