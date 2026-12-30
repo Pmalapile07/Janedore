@@ -6717,13 +6717,17 @@ async function appCheckoutSearchPlaces(query) {
   if (!list) return;
   if (query.length < 3) { appCheckoutHideSuggestions(); return; }
   try {
-    let data = null, res = { ok: true };
-    try {
-      data = { ok: true, source: 'osm', suggestions: await appCheckoutPhoton(query) };
-    } catch (_) {
-      res = await fetch('/api/places/autocomplete?q=' + encodeURIComponent(query) + '&session=' + encodeURIComponent(appCheckoutPlacesToken()));
-      data = await res.json().catch(function() { return {}; });
+    // Our server first (Geoapify); if it can't answer, the phone asks
+    // Photon directly.
+    let res = await fetch('/api/places/autocomplete?q=' + encodeURIComponent(query) + '&session=' + encodeURIComponent(appCheckoutPlacesToken())).catch(function() { return null; });
+    let data = res ? await res.json().catch(function() { return {}; }) : {};
+    if (!res || !res.ok || !data.ok) {
+      try {
+        data = { ok: true, source: 'osm', suggestions: await appCheckoutPhoton(query) };
+        res = { ok: true };
+      } catch (_) {}
     }
+    if (!res) throw new Error('');
     if (request !== appCheckoutPlacesRequest) return;
     if (data.disabled) { appCheckoutPlacesOffNow(); return; }
     if (!res.ok || !data.ok) throw new Error(data.error || '');
@@ -6731,7 +6735,7 @@ async function appCheckoutSearchPlaces(query) {
     const rows = appCheckoutPlacesResults.map(function(s, i) {
       return '<button type="button" class="app-co-suggestion" role="option" data-co-place="' + i + '"><i class="ph-thin ph-map-pin" aria-hidden="true"></i><span>' + appProductEscape(s.text) + '</span></button>';
     }).join('');
-    const credit = data.source === 'google' ? 'powered by Google' : '© OpenStreetMap contributors';
+    const credit = data.source === 'google' ? 'powered by Google' : (data.source === 'geoapify' ? 'Powered by Geoapify · © OpenStreetMap contributors' : '© OpenStreetMap contributors');
     list.innerHTML = rows ? rows + '<p class="app-co-powered">' + credit + '</p>' : '<p class="app-checkout-note">No addresses found. Try your street and suburb, or enter it manually.</p>';
     list.hidden = false;
   } catch (error) {
