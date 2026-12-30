@@ -6477,7 +6477,7 @@ function appCheckoutRenderDetails() {
     '</section>' +
     // Delivery first (collect or deliver, and the courier per brand), then
     // the address, then contact details.
-    '<section class="app-checkout-card"><h2>Delivery</h2><div id="app-co-delivery"></div></section>' +
+    '<section class="app-checkout-card app-checkout-delivery-card"><h2>Delivery</h2><div id="app-co-delivery"></div></section>' +
     '<section class="app-checkout-card" id="app-co-address-card"><h2>Delivery address</h2>' +
       '<div>' +
         '<div class="app-co-saved" id="app-co-saved" hidden></div>' +

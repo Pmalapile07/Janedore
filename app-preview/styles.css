@@ -3260,3 +3260,6 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 /* Delivery choices: an icon instead of the tick circle (same size and colour
    as the address search's pin icons). */
 .app-checkout-option-icon{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:20px;color:#111;font-size:20px}
+/* Checkout's Delivery card: the bag's free-delivery banner blue. */
+.app-checkout-delivery-card{background:#E0EBFF}
+.app-checkout-delivery-card .app-checkout-note{color:#555}
