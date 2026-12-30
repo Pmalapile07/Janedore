@@ -1722,7 +1722,8 @@ function geoapifySearch(input) {
         const list = (data.results || []).filter((r) => r && String(r.country_code || '').toLowerCase() === 'za').map((r) => {
           const street = [r.housenumber, r.street].filter(Boolean).join(' ');
           const city = String(r.city || r.town || r.village || (['city', 'town', 'village'].includes(r.result_type) ? r.name : '') || r.county || '');
-          const suburb = String(r.suburb || r.district || r.quarter || r.neighbourhood || '') || city;
+          // Municipal wards ("Tshwane Ward 56") aren't suburbs people know.
+          const suburb = [r.suburb, r.district, r.quarter, r.neighbourhood].map((v) => String(v || '').trim()).find((v) => v && !/\bward\s*\d+/i.test(v)) || city;
           const place = r.name && r.name !== r.street && r.name !== city ? String(r.name) : '';
           const address = {
             street: street.slice(0, 300),
