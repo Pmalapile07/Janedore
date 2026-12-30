@@ -3497,23 +3497,45 @@ function appCartGetShipments(items) {
     return group;
   });
 }
+// One delivery fee per order, free from a minimum (server.js
+// /api/delivery-pricing; defaults match the server's).
+let appDeliveryPricing = { fee: 99, freeMinimum: 1000 };
+fetch('/api/delivery-pricing').then(function(r) { return r.ok ? r.json() : null; }).then(function(d) {
+  if (!d || !Number.isFinite(Number(d.fee)) || !Number.isFinite(Number(d.freeMinimum))) return;
+  appDeliveryPricing = { fee: Number(d.fee), freeMinimum: Number(d.freeMinimum) };
+  if (typeof appCheckoutActive !== 'undefined' && appCheckoutActive) appCheckoutRenderSummary();
+  else if (typeof appRenderCart === 'function') appRenderCart(true);
+}).catch(function() {});
+// Same rule as server.js priceOrder(). collected: shipment keys the
+// customer collects. Returns { fee, remaining, free, reason }.
+function appCartOrderDelivery(items, collected) {
+  const subtotal = appCartSubtotal(items);
+  const afterDiscount = Math.max(0, subtotal - appCartDiscountAmount(items, subtotal));
+  const delivered = appCartGetShipments(items).filter(function(g) { return !(collected && collected.indexOf(g.key) !== -1); });
+  const byCode = !!(appAppliedDiscount && appAppliedDiscount.type === 'free_shipping');
+  const byBrands = delivered.every(function(g) { return g.eligible && g.subtotal >= g.minimum; });
+  const byMinimum = afterDiscount >= appDeliveryPricing.freeMinimum;
+  const free = byCode || !delivered.length || byBrands || byMinimum || !(appDeliveryPricing.fee > 0);
+  return {
+    fee: free ? 0 : appDeliveryPricing.fee,
+    free: free,
+    reason: byCode ? 'code' : (!delivered.length ? 'collect' : (byBrands ? 'brands' : (byMinimum ? 'minimum' : ''))),
+    remaining: free ? 0 : Math.max(0, appDeliveryPricing.freeMinimum - afterDiscount),
+    progress: appDeliveryPricing.freeMinimum > 0 ? Math.max(0, Math.min(100, afterDiscount / appDeliveryPricing.freeMinimum * 100)) : 100
+  };
+}
 function appCartDeliveryBanner(items) {
   const shipments = appCartGetShipments(items);
   if (!shipments.length) return '';
   if (appAppliedDiscount && appAppliedDiscount.type === 'free_shipping') {
     return '<div class="app-cart-delivery-banner is-free"><i class="ph-thin ph-truck" aria-hidden="true"></i><div class="app-cart-delivery-copy"><p>Your discount code includes free delivery.</p><div class="app-cart-delivery-track"><span style="width:100%"></span></div></div></div>';
   }
-  const eligible = shipments.filter(function(group) { return group.eligible; });
-  const pending = eligible.find(function(group) { return group.remaining > 0; });
-  if (pending) {
-    const progress = Math.max(0, Math.min(100, pending.subtotal / pending.minimum * 100));
-    return '<div class="app-cart-delivery-banner"><i class="ph-thin ph-truck" aria-hidden="true"></i><div class="app-cart-delivery-copy"><p>Add <strong>' + appProductEscape(appCartFormat(pending.remaining)) + '</strong> more from <strong>' + appProductEscape(pending.brand) + '</strong> to get free delivery.</p><div class="app-cart-delivery-track"><span style="width:' + progress + '%"></span></div></div></div>';
-  }
-  const free = eligible.filter(function(group) { return group.free; });
-  if (!free.length) return '';
-  const brands = free.map(function(group) { return group.brand; }).join(' and ');
-  const message = 'Your ' + appProductEscape(brands) + ' items qualify for free delivery.';
-  return '<div class="app-cart-delivery-banner is-free"><i class="ph-thin ph-truck" aria-hidden="true"></i><div class="app-cart-delivery-copy"><p>' + message + '</p><div class="app-cart-delivery-track"><span style="width:100%"></span></div></div></div>';
+  const delivery = appCartOrderDelivery(items);
+  const banner = function(free, text, progress) {
+    return '<div class="app-cart-delivery-banner' + (free ? ' is-free' : '') + '"><i class="ph-thin ph-truck" aria-hidden="true"></i><div class="app-cart-delivery-copy"><p>' + text + '</p><div class="app-cart-delivery-track"><span style="width:' + progress + '%"></span></div></div></div>';
+  };
+  if (delivery.free) return banner(true, shipments.length > 1 ? 'Your order qualifies for free delivery from every brand.' : 'Your order qualifies for free delivery.', 100);
+  return banner(false, 'Add <strong>' + appProductEscape(appCartFormat(delivery.remaining)) + '</strong> more to get free delivery' + (shipments.length > 1 ? ' from every brand' : '') + '.', delivery.progress);
 }
 function appCartPromoHtml() {
   const inputRow = '<div class="app-cart-promo-row"><input id="app-cart-promo-input" type="text" placeholder="Enter code" autocomplete="off" autocapitalize="off" aria-label="Discount code"' + (appCartPromoPending ? ' disabled' : '') + '><button type="button" id="app-cart-promo-apply"' + (appCartPromoPending ? ' disabled aria-busy="true"' : '') + '>' + (appCartPromoPending ? 'Applying…' : 'Apply') + '</button></div>';
@@ -3896,12 +3918,13 @@ function appRenderCart(skipHydration) {
   const summaryDelivery = document.getElementById('app-cart-summary-delivery');
   const summaryToggle = document.getElementById('app-cart-summary-toggle');
   const hasFreeDeliveryDiscount = !!(appAppliedDiscount && appAppliedDiscount.type === 'free_shipping');
-  const cartShipments = appCartGetShipments(items);
-  const hasFreeDelivery = cartShipments.length > 0 && cartShipments.every(function(group) { return group.free; });
   const itemCount = items.reduce(function(total, item) { return total + Math.max(1, Number(item.qty) || 1); }, 0);
   if (stickyItemCount) stickyItemCount.textContent = '· ' + itemCount + (itemCount === 1 ? ' item' : ' items');
-  if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(Math.max(0, subtotal - saleSavings - discountAmount));
-  if (summarySubtotal) summarySubtotal.textContent = appCartFormat(subtotal);
+  // Prices in the bag are already sale prices: the subtotal shows the
+  // regular prices and the sale savings come off once.
+  const bagDelivery = appCartOrderDelivery(items);
+  if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(Math.max(0, subtotal - discountAmount) + bagDelivery.fee);
+  if (summarySubtotal) summarySubtotal.textContent = appCartFormat(originalSubtotal);
   if (summaryDiscountRow) {
     if (saleSavings > 0) {
       summaryDiscountRow.hidden = false;
@@ -3913,7 +3936,7 @@ function appRenderCart(skipHydration) {
   }
   if (summaryDiscountLabel) summaryDiscountLabel.textContent = saleDiscountPercent > 0 ? 'Discount (' + saleDiscountPercent + '%)' : 'Discount';
   if (summaryDiscount) summaryDiscount.textContent = '−' + appCartFormat(saleSavings);
-  if (summaryDelivery) summaryDelivery.textContent = hasFreeDeliveryDiscount || hasFreeDelivery ? 'Free delivery' : 'Calculated at checkout';
+  if (summaryDelivery) summaryDelivery.textContent = bagDelivery.free ? 'Free' : appCartFormat(bagDelivery.fee);
   if (summaryDetails) summaryDetails.hidden = !appCartSummaryExpanded;
   if (summaryToggle) {
     summaryToggle.setAttribute('aria-expanded', String(appCartSummaryExpanded));
@@ -6385,15 +6408,11 @@ function appCheckoutNeedsAddress(shipments) {
 function appCheckoutTotals(items) {
   const subtotal = appCartSubtotal(items);
   const discount = appCartDiscountAmount(items, subtotal);
-  const freeByCode = !!(appAppliedDiscount && appAppliedDiscount.type === 'free_shipping');
-  const shipments = appCheckoutShipments(items);
-  let delivery = 0;
-  shipments.forEach(function(shipment) {
-    if (shipment.collect || freeByCode || delivery === null) return;
-    const rate = shipment.quote && appCheckoutSelectedRate(shipment.quote);
-    if (rate) delivery += Number(rate.price) || 0; else delivery = null;
-  });
-  return { subtotal: subtotal, discount: discount, delivery: delivery, total: Math.max(0, subtotal - discount + (delivery || 0)) };
+  // One fee for the whole order (appCartOrderDelivery), whatever each
+  // brand's courier costs.
+  const collected = appCheckoutShipments(items).filter(function(s) { return s.collect; }).map(function(s) { return s.key; });
+  const delivery = appCartOrderDelivery(items, collected).fee;
+  return { subtotal: subtotal, discount: discount, delivery: delivery, total: Math.max(0, subtotal - discount + delivery) };
 }
 function appCheckoutSelectedRate(shipment) {
   const options = (shipment && shipment.rates && shipment.rates.deliveryOptions) || [];
@@ -6414,7 +6433,7 @@ function appCheckoutRenderSummary() {
   }
   set('app-cart-summary-discount-label', appAppliedDiscount && appAppliedDiscount.code ? 'Discount (' + appAppliedDiscount.code + ')' : 'Discount');
   set('app-cart-summary-discount', '−' + appCartFormat(totals.discount));
-  set('app-cart-summary-delivery', totals.delivery === null ? 'Add your address' : (totals.delivery === 0 ? 'Free delivery' : appCartFormat(totals.delivery)));
+  set('app-cart-summary-delivery', totals.delivery === 0 ? 'Free' : appCartFormat(totals.delivery));
   set('app-cart-sticky-total-value', appCartFormat(totals.total));
   const button = document.getElementById('app-cart-checkout');
   const label = button && button.querySelector('span');
@@ -6496,7 +6515,9 @@ function appCheckoutRenderDelivery() {
   const addressCard = document.getElementById('app-co-address-card');
   if (addressCard) addressCard.hidden = !appCheckoutNeedsAddress(shipments);
   const enc = function(v) { return appProductEscape(encodeURIComponent(v)); };
-  box.innerHTML = (shipments.length > 1 ? '<p class="app-checkout-note">Each brand sends its items separately.</p>' : '') + shipments.map(function(shipment) {
+  const orderDelivery = appCartOrderDelivery(appCheckoutItems(), shipments.filter(function(s) { return s.collect; }).map(function(s) { return s.key; }));
+  const feeNote = orderDelivery.free ? 'Delivery is free on this order.' : 'One delivery fee of ' + appCartFormat(orderDelivery.fee) + ' for your whole order. Free over ' + appCartFormat(appDeliveryPricing.freeMinimum) + '.';
+  box.innerHTML = '<p class="app-checkout-note">' + (shipments.length > 1 ? 'Each brand sends its own parcel. ' : '') + appProductEscape(feeNote) + '</p>' + shipments.map(function(shipment) {
     const brand = appFormatBrandName(shipment.vendorName || shipment.brand || 'Brand');
     let rows = '';
     if (!shipment.collect && shipment.quote) {
@@ -6504,7 +6525,7 @@ function appCheckoutRenderDelivery() {
       const chosen = appCheckoutRates[shipment.key];
       rows = options.length ? options.map(function(rate) {
         const detail = rate.type === 'pickup-point' ? [rate.pickupPointName, rate.pickupPointAddress].filter(Boolean).join(', ') : (rate.serviceName || '');
-        return appCheckoutOptionHtml(rate.key === chosen, 'data-co-rate="' + enc(shipment.key) + '" data-co-rate-key="' + enc(rate.key) + '"', rate.checkoutLabel || 'Delivery', detail, Number(rate.price) > 0 ? appCartFormat(rate.price) : 'Free');
+        return appCheckoutOptionHtml(rate.key === chosen, 'data-co-rate="' + enc(shipment.key) + '" data-co-rate-key="' + enc(rate.key) + '"', rate.checkoutLabel || 'Delivery', detail, '');
       }).join('') : '<p class="app-checkout-note is-error">No delivery options for this address.</p>';
     } else {
       // Before the address is in, delivery is one choice; its options and
@@ -6703,8 +6724,11 @@ function appCheckoutRenderPayment() {
     '<section class="app-checkout-card"><h2>Delivery</h2>' + shipments.map(function(shipment) {
       const rate = !shipment.collect && shipment.quote ? appCheckoutSelectedRate(shipment.quote) : null;
       const label = shipment.collect ? 'Collect from ' + appFormatBrandName(shipment.vendorName) + (shipment.offer && shipment.offer.area ? ', ' + shipment.offer.area : '') : (rate ? rate.checkoutLabel : '');
-      return '<div class="app-checkout-review-row"><span>' + appProductEscape(appFormatBrandName(shipment.vendorName || shipment.brand || 'Brand')) + '<small>' + appProductEscape(label) + '</small></span><strong>' + (rate && Number(rate.price) > 0 ? appProductEscape(appCartFormat(rate.price)) : 'Free') + '</strong></div>';
-    }).join('') + '</section>' +
+      return '<div class="app-checkout-review-row"><span>' + appProductEscape(appFormatBrandName(shipment.vendorName || shipment.brand || 'Brand')) + '<small>' + appProductEscape(label) + '</small></span>' + (shipment.collect ? '<strong>Free</strong>' : '') + '</div>';
+    }).join('') + (function() {
+      const fee = appCheckoutTotals(items).delivery;
+      return '<div class="app-checkout-review-row"><span>Delivery fee' + (shipments.length > 1 ? '<small>One fee for your whole order</small>' : '') + '</span><strong>' + (fee > 0 ? appProductEscape(appCartFormat(fee)) : 'Free') + '</strong></div>';
+    })() + '</section>' +
     '<section class="app-checkout-card"><h2>Your items <span class="app-checkout-count">' + items.reduce(function(n, i) { return n + Math.max(1, Number(i.qty) || 1); }, 0) + '</span></h2>' + items.map(function(item) {
       const image = typeof item.thumbnail === 'string' && /^https:\/\//i.test(item.thumbnail) ? item.thumbnail : '';
       const qty = Math.max(1, Number(item.qty) || 1);

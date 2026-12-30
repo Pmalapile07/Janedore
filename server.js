@@ -977,8 +977,16 @@ function generatePayFastSignature(data, passphrase, includeBlanks) {
 // the live product records and the discount code's own record, and that
 // result — not the browser's — is what gets charged and what the ITN
 // later checks the payment against. Mirrors cart.js's rules exactly:
-// Bob Go is the delivery price source. The old fixed R150 placeholder is removed.
-const SHIPPING_FEE = 0;
+// Delivery: one fee for the whole order, however many brands send a
+// parcel, and free once the order (after discounts) reaches
+// FREE_DELIVERY_MINIMUM. Janedore pays the couriers (Bob Go) and covers the
+// difference. Set in Render: DELIVERY_FEE, FREE_DELIVERY_MINIMUM (rand).
+const envRand = (name, fallback) => {
+  const v = Number(process.env[name]);
+  return Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : fallback;
+};
+const DELIVERY_FEE = envRand('DELIVERY_FEE', 99);
+const FREE_DELIVERY_MINIMUM = envRand('FREE_DELIVERY_MINIMUM', 1000);
 const HOUSE_VENDOR_ID = 'vendor-janedore';
 function isHouseProduct(p) {
   return !!p && (!p.vendorId || p.vendorId === HOUSE_VENDOR_ID || String(p.brand || '').trim().toUpperCase() === 'JANEDORE');
@@ -1115,16 +1123,16 @@ async function priceOrder(order) {
     if (pkg.collect) collectFrom.push(vid);
   });
   const packages = packageMap.size;
-  let shipping = 0;
-  // What each brand pays towards delivery on this order (its free
-  // delivery offer), taken off its payout (PayFast split).
+  // One delivery fee per order. None when everything is collected, a
+  // free-delivery code is used, the order reaches the free-delivery
+  // minimum, or every delivered parcel is covered by its brand's own free
+  // delivery offer. Same as app.js appCartOrderDelivery().
+  const delivered = [...packageMap.values()].filter((pkg) => !pkg.collect);
+  const brandsCoverAll = delivered.every((pkg) => pkg.eligible && pkg.subtotal >= pkg.minimum);
+  const shipping = codeFree || !delivered.length || brandsCoverAll || afterDiscount >= FREE_DELIVERY_MINIMUM ? 0 : DELIVERY_FEE;
+  // What each brand pays towards delivery (taken off its payout). Courier
+  // costs aren't known here yet, so nothing for now.
   const deliveryCovered = {};
-  packageMap.forEach((pkg) => {
-    if (codeFree || pkg.collect) return;
-    const covered = pkg.eligible && pkg.subtotal >= pkg.minimum ? SHIPPING_FEE : 0;
-    if (covered) deliveryCovered[pkg.vendorId] = (deliveryCovered[pkg.vendorId] || 0) + covered;
-    shipping += SHIPPING_FEE - covered;
-  });
   const total = Math.round((afterDiscount + shipping) * 100) / 100;
 
   return {
@@ -1783,6 +1791,12 @@ app.get('/api/places/details', async (req, res) => {
     console.error('[PLACES] Details failed:', e.message);
     res.status(502).json({ ok: false, error: 'We couldn’t load that address. Please enter it below.' });
   }
+});
+
+// Delivery fee and free-delivery minimum, for the bag and checkout.
+app.get('/api/delivery-pricing', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json({ fee: DELIVERY_FEE, freeMinimum: FREE_DELIVERY_MINIMUM });
 });
 
 // ==================== PAYSTACK ====================
