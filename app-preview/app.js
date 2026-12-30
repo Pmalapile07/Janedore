@@ -6601,14 +6601,45 @@ function appCheckoutPlacesOffNow() {
   if (search) search.hidden = true;
   appCheckoutShowAddressFields();
 }
+// Photon (photon.komoot.io, OpenStreetMap), asked straight from the phone:
+// it refuses connections from our hosting servers. Same mapping as
+// server.js photonSearch(). South Africa only.
+const appCheckoutProvinceNames = ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'Northern Cape', 'North West', 'Western Cape'];
+async function appCheckoutPhoton(query) {
+  const url = 'https://photon.komoot.io/api/?' + new URLSearchParams({ q: query, limit: '8', lang: 'en', bbox: '16.3,-35.0,33.0,-22.0' }).toString();
+  const res = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error('Photon ' + res.status);
+  const data = await res.json();
+  const seen = new Set();
+  return (data.features || []).map(function(f) { return (f && f.properties) || {}; }).filter(function(pr) { return String(pr.countrycode || '').toUpperCase() === 'ZA'; }).map(function(pr) {
+    const road = pr.street || (pr.type === 'street' ? pr.name : '') || '';
+    const street = [pr.housenumber, road].filter(Boolean).join(' ');
+    const city = String(pr.city || pr.town || pr.village || (['city', 'town', 'village'].indexOf(pr.type) !== -1 ? pr.name : '') || pr.county || '');
+    const place = pr.name && pr.name !== road && pr.name !== (pr.city || '') && pr.name !== city ? pr.name : '';
+    const suburb = String(pr.district || pr.locality || '') || (pr.type === 'district' || pr.type === 'locality' ? String(pr.name || '') : '') || city;
+    const state = String(pr.state || '').toLowerCase().replace(/\s+/g, ' ').replace('kwazulu natal', 'kwazulu-natal').trim();
+    const address = {
+      street: street.slice(0, 300), suburb: suburb.slice(0, 80), city: city.slice(0, 80),
+      province: appCheckoutProvinceNames.find(function(n) { return n.toLowerCase() === state; }) || '',
+      postalCode: /^\d{4}$/.test(String(pr.postcode || '')) ? String(pr.postcode) : ''
+    };
+    const text = [place, street, suburb !== city ? suburb : '', city, address.province].filter(Boolean).filter(function(v, i, arr) { return arr.indexOf(v) === i; }).join(', ');
+    return { id: 'osm:' + String(pr.osm_type || '') + String(pr.osm_id || ''), text: text, address: address };
+  }).filter(function(x) { if (!x.text || seen.has(x.text)) return false; seen.add(x.text); return true; }).slice(0, 5);
+}
 async function appCheckoutSearchPlaces(query) {
   const request = ++appCheckoutPlacesRequest;
   const list = document.getElementById('app-co-suggestions');
   if (!list) return;
   if (query.length < 3) { appCheckoutHideSuggestions(); return; }
   try {
-    const res = await fetch('/api/places/autocomplete?q=' + encodeURIComponent(query) + '&session=' + encodeURIComponent(appCheckoutPlacesToken()));
-    const data = await res.json().catch(function() { return {}; });
+    let data = null, res = { ok: true };
+    try {
+      data = { ok: true, source: 'osm', suggestions: await appCheckoutPhoton(query) };
+    } catch (_) {
+      res = await fetch('/api/places/autocomplete?q=' + encodeURIComponent(query) + '&session=' + encodeURIComponent(appCheckoutPlacesToken()));
+      data = await res.json().catch(function() { return {}; });
+    }
     if (request !== appCheckoutPlacesRequest) return;
     if (data.disabled) { appCheckoutPlacesOffNow(); return; }
     if (!res.ok || !data.ok) throw new Error(data.error || '');
