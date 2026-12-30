@@ -6691,7 +6691,10 @@ function appCheckoutPlacesOffNow() {
 const appCheckoutProvinceNames = ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'Northern Cape', 'North West', 'Western Cape'];
 async function appCheckoutPhoton(query) {
   const url = 'https://photon.komoot.io/api/?' + new URLSearchParams({ q: query, limit: '8', lang: 'en', bbox: '16.3,-35.0,33.0,-22.0' }).toString();
-  const res = await fetch(url, { headers: { Accept: 'application/json' } });
+  // Never holds up Geoapify's answer for long.
+  const controller = window.AbortController ? new AbortController() : null;
+  const timer = controller ? setTimeout(function() { controller.abort(); }, 2500) : 0;
+  const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: controller ? controller.signal : undefined }).finally(function() { clearTimeout(timer); });
   if (!res.ok) throw new Error('Photon ' + res.status);
   const data = await res.json();
   const seen = new Set();
@@ -6711,23 +6714,39 @@ async function appCheckoutPhoton(query) {
     return { id: 'osm:' + String(pr.osm_type || '') + String(pr.osm_id || ''), text: text, address: address };
   }).filter(function(x) { if (!x.text || seen.has(x.text)) return false; seen.add(x.text); return true; }).slice(0, 5);
 }
+// Typed "45 Park Street" but the map only knows "Park Street": keep the 45.
+function appCheckoutKeepHouseNumber(sug, query) {
+  const typed = String(query || '').match(/^\s*(\d+[A-Za-z]?)\s+(\S+)/);
+  const a = sug && sug.address;
+  if (!typed || !a || !a.street || /^\d/.test(a.street)) return sug;
+  // Only when the street the number goes with is the one typed.
+  if (a.street.toLowerCase().indexOf(typed[2].toLowerCase().slice(0, 3)) !== 0) return sug;
+  const street = typed[1] + ' ' + a.street;
+  return Object.assign({}, sug, { text: String(sug.text).replace(a.street, street), address: Object.assign({}, a, { street: street }) });
+}
 async function appCheckoutSearchPlaces(query) {
   const request = ++appCheckoutPlacesRequest;
   const list = appPlacesEl('suggestions');
   if (!list) return;
-  if (query.length < 3) { appCheckoutHideSuggestions(); return; }
+  if (query.length < 2) { appCheckoutHideSuggestions(); return; }
   try {
-    // Our server first (Geoapify); if it can't answer, the phone asks
-    // Photon directly.
-    let res = await fetch('/api/places/autocomplete?q=' + encodeURIComponent(query) + '&session=' + encodeURIComponent(appCheckoutPlacesToken())).catch(function() { return null; });
-    let data = res ? await res.json().catch(function() { return {}; }) : {};
-    if (!res || !res.ok || !data.ok) {
-      try {
-        data = { ok: true, source: 'osm', suggestions: await appCheckoutPhoton(query) };
-        res = { ok: true };
-      } catch (_) {}
-    }
-    if (!res) throw new Error('');
+    // Both at once: our server (Geoapify) and, from the phone, Photon.
+    // Results are combined, server first, without repeats.
+    const fromServer = fetch('/api/places/autocomplete?q=' + encodeURIComponent(query) + '&session=' + encodeURIComponent(appCheckoutPlacesToken()))
+      .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return r.ok && d.ok ? d : null; }); })
+      .catch(function() { return null; });
+    const fromPhone = appCheckoutPhoton(query).catch(function() { return null; });
+    const answers = await Promise.all([fromServer, fromPhone]);
+    const server = answers[0], phone = answers[1];
+    if (!server && !phone) throw new Error('');
+    const seen = new Set();
+    const merged = ((server && server.suggestions) || []).concat(phone || []).map(function(sug) { return appCheckoutKeepHouseNumber(sug, query); }).filter(function(sug) {
+      const key = String(sug.text || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      if (!key || seen.has(key)) return false;
+      seen.add(key); return true;
+    }).slice(0, 6);
+    const data = { ok: true, source: server && server.suggestions && server.suggestions.length ? server.source : 'osm', suggestions: merged };
+    const res = { ok: true };
     if (request !== appCheckoutPlacesRequest) return;
     if (data.disabled) { appCheckoutPlacesOffNow(); return; }
     if (!res.ok || !data.ok) throw new Error(data.error || '');
@@ -7073,7 +7092,7 @@ if (appCheckoutContent) {
       const clear = document.getElementById('app-co-search-clear');
       if (clear) clear.hidden = !event.target.value;
       clearTimeout(appCheckoutPlacesTimer);
-      appCheckoutPlacesTimer = setTimeout(function() { appCheckoutSearchPlaces(query); }, 250);
+      appCheckoutPlacesTimer = setTimeout(function() { appCheckoutSearchPlaces(query); }, 150);
       return;
     }
     if (event.target.id === 'app-co-postal' && /^\d{4}$/.test(event.target.value.trim())) appCheckoutMaybeLoadRates();
@@ -7324,7 +7343,7 @@ document.addEventListener('input', function(event) {
   const clear = document.getElementById('app-ab-search-clear');
   if (clear) clear.hidden = !event.target.value;
   clearTimeout(appCheckoutPlacesTimer);
-  appCheckoutPlacesTimer = setTimeout(function() { appPlacesPrefix = 'app-ab'; appCheckoutSearchPlaces(query); }, 250);
+  appCheckoutPlacesTimer = setTimeout(function() { appPlacesPrefix = 'app-ab'; appCheckoutSearchPlaces(query); }, 150);
 });
 window.addEventListener('popstate', function() {
   const view = document.getElementById('app-address-view');
