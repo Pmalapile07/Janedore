@@ -3262,5 +3262,4 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 .app-checkout-option-icon{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:20px;color:#111;font-size:20px}
 /* Checkout: the delivery choices (not collecting) in the bag's
    free-delivery banner blue. */
-.app-checkout-option[data-co-choice="deliver"],.app-checkout-option[data-co-rate]{background:#E0EBFF;border-color:#E0EBFF}
-.app-checkout-option[data-co-choice="deliver"].is-selected,.app-checkout-option[data-co-rate].is-selected{border-color:#111}
+.app-checkout-option[data-co-choice="deliver"],.app-checkout-option[data-co-rate],.app-checkout-option[data-co-choice="deliver"].is-selected,.app-checkout-option[data-co-rate].is-selected{background:#E0EBFF;border:0;border-radius:6px}
