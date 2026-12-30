@@ -1296,6 +1296,14 @@ app.post('/api/orders/create', async (req, res) => {
   }
 });
 
+// Where the customer comes back to after paying: the app's own address when
+// they checked out in the app (its bag and order access live there), else
+// the main site. Only our own hosts are accepted.
+function paymentReturnBase(req) {
+  const host = String(req.get('host') || '').toLowerCase();
+  return /^(app\.janedore\.co\.za|janedore-2\.onrender\.com)$/.test(host) ? 'https://' + host : SITE_URL;
+}
+
 async function payfastInitiate(req, res) {
   if (!adminDb) return res.status(503).json({ error: 'Not configured' });
   if (!PAYFAST_MERCHANT_ID || !PAYFAST_MERCHANT_KEY) return res.status(503).json({ error: 'PayFast not configured' });
@@ -1335,8 +1343,8 @@ async function payfastInitiate(req, res) {
     const data = {
       merchant_id: PAYFAST_MERCHANT_ID,
       merchant_key: PAYFAST_MERCHANT_KEY,
-      return_url: SITE_URL + '/?payfast_return=1&order=' + encodeURIComponent(orderId),
-      cancel_url: SITE_URL + '/?payfast_cancel=1&order=' + encodeURIComponent(orderId),
+      return_url: paymentReturnBase(req) + '/?payfast_return=1&order=' + encodeURIComponent(orderId),
+      cancel_url: paymentReturnBase(req) + '/?payfast_cancel=1&order=' + encodeURIComponent(orderId),
       notify_url: SITE_URL + '/api/payfast/notify',
       name_first: nameFirst,
       name_last: nameLast,
@@ -1725,10 +1733,10 @@ async function paystackInitiate(req, res) {
       amount: String(Math.round(Number(order.total) * 100)),
       currency: 'ZAR',
       reference,
-      callback_url: SITE_URL + '/?payfast_return=1&order=' + encodeURIComponent(orderId),
+      callback_url: paymentReturnBase(req) + '/?payfast_return=1&order=' + encodeURIComponent(orderId),
       metadata: {
         orderId,
-        cancel_action: SITE_URL + '/?payfast_cancel=1&order=' + encodeURIComponent(orderId),
+        cancel_action: paymentReturnBase(req) + '/?payfast_cancel=1&order=' + encodeURIComponent(orderId),
         custom_fields: [{ display_name: 'Order', variable_name: 'order', value: label }]
       }
     });
