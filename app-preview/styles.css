@@ -3229,3 +3229,4 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 .app-co-manual button{padding:0;border:0;background:none;color:#2E5FC9;font:600 13px/1.4 Inter,Arial,sans-serif;cursor:pointer}
 .app-co-address-fields{margin-top:4px}
 #app-co-delivery>.app-checkout-note:first-child,#app-co-delivery>.app-checkout-shipment:first-child{margin-top:18px}
+.app-co-search-again{margin:18px 0 0;text-align:left}

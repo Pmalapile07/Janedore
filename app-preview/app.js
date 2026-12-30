@@ -6435,11 +6435,12 @@ function appCheckoutRenderDetails() {
   appCheckoutContent.innerHTML =
     '<section class="app-checkout-card"><h2>Delivery</h2>' +
       '<div id="app-co-address-card">' +
-        '<div class="app-co-search"' + (appCheckoutPlacesOff ? ' hidden' : '') + '>' +
+        '<div class="app-co-search"' + (appCheckoutPlacesOff || appCheckoutManualAddress ? ' hidden' : '') + '>' +
           '<label class="app-co-search-field"><input id="app-co-search" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" placeholder="Search for your address" aria-label="Search for your address" aria-controls="app-co-suggestions"><button type="button" class="app-co-search-clear" id="app-co-search-clear" aria-label="Clear search" hidden><i class="ph-thin ph-x" aria-hidden="true"></i></button></label>' +
           '<div class="app-co-suggestions" id="app-co-suggestions" role="listbox" hidden></div>' +
           '<p class="app-co-manual"' + (saved.address ? ' hidden' : '') + '>Can’t find your address? <button type="button" data-co-manual>Enter manually</button></p>' +
         '</div>' +
+        '<p class="app-co-manual app-co-search-again"' + (appCheckoutManualAddress && !appCheckoutPlacesOff ? '' : ' hidden') + '>Want to search instead? <button type="button" data-co-search-again>Search for your address</button></p>' +
         '<div class="app-co-address-fields" id="app-co-address-fields"' + (saved.address || appCheckoutManualAddress || appCheckoutPlacesOff ? '' : ' hidden') + '>' +
           appCheckoutInput('app-co-address', 'Street address', 'type="text" maxlength="300" autocomplete="street-address" placeholder="House number and street name"', saved.address) +
           appCheckoutInput('app-co-suburb', 'Suburb', 'type="text" maxlength="80" autocomplete="address-level3" placeholder="e.g. Hatfield"', saved.suburb) +
@@ -6566,6 +6567,24 @@ function appCheckoutShowAddressFields(focus) {
   const manual = document.querySelector('.app-co-manual');
   if (manual) manual.hidden = true;
   if (focus) { const street = document.getElementById('app-co-address'); if (street) street.focus(); }
+}
+// Typing the address in by hand, or back to the address search.
+function appCheckoutSetManual(manual) {
+  appCheckoutManualAddress = manual;
+  appCheckoutHideSuggestions();
+  const search = document.querySelector('.app-co-search');
+  const again = document.querySelector('.app-co-search-again');
+  if (search) search.hidden = manual || appCheckoutPlacesOff;
+  if (again) again.hidden = !manual || appCheckoutPlacesOff;
+  if (manual) { appCheckoutShowAddressFields(true); return; }
+  // Back to search: the fields stay if they already hold an address.
+  const fields = document.getElementById('app-co-address-fields');
+  const street = document.getElementById('app-co-address');
+  if (fields && !(street && street.value.trim())) fields.hidden = true;
+  const manualLine = document.querySelector('.app-co-search .app-co-manual');
+  if (manualLine) manualLine.hidden = false;
+  const input = document.getElementById('app-co-search');
+  if (input) input.focus();
 }
 function appCheckoutHideSuggestions() {
   const list = document.getElementById('app-co-suggestions');
@@ -6884,7 +6903,8 @@ if (appCheckoutContent) {
     }
     const place = event.target.closest('[data-co-place]');
     if (place) { appCheckoutPickPlace(place.dataset.coPlace, place.textContent.trim()); return; }
-    if (event.target.closest('[data-co-manual]')) { appCheckoutManualAddress = true; appCheckoutHideSuggestions(); appCheckoutShowAddressFields(true); return; }
+    if (event.target.closest('[data-co-manual]')) { appCheckoutSetManual(true); return; }
+    if (event.target.closest('[data-co-search-again]')) { appCheckoutSetManual(false); return; }
     if (event.target.closest('#app-co-search-clear')) {
       const input = document.getElementById('app-co-search');
       if (input) { input.value = ''; input.focus(); }
