@@ -3252,3 +3252,8 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 .app-co-saved[hidden],.app-co-save-address[hidden]{display:none!important}
 .app-co-saved+.app-co-search{margin-top:10px}
 .app-co-save-address{margin-top:14px}
+
+/* Order summary sheet in checkout: the items above the totals, scrolling
+   when there are many. */
+.app-cart-summary-items{flex:0 0 auto;max-height:38vh;overflow-y:auto;margin:-12px 0 4px;padding-bottom:12px;border-bottom:1px solid #eee;-webkit-overflow-scrolling:touch}
+.app-cart-summary-items[hidden]{display:none!important}

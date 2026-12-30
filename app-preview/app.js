@@ -3928,6 +3928,8 @@ function appRenderCart(skipHydration) {
   const bagDelivery = appCartOrderDelivery(items);
   if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(Math.max(0, subtotal - discountAmount) + bagDelivery.fee);
   if (summarySubtotal) summarySubtotal.textContent = appCartFormat(originalSubtotal);
+  const summaryItemsList = document.getElementById('app-cart-summary-items');
+  if (summaryItemsList) { summaryItemsList.hidden = true; summaryItemsList.innerHTML = ''; }
   if (summaryDiscountRow) {
     if (saleSavings > 0) {
       summaryDiscountRow.hidden = false;
@@ -6422,12 +6424,23 @@ function appCheckoutSelectedRate(shipment) {
   const key = appCheckoutRates[shipment.key];
   return options.find(function(rate) { return rate.key === key; }) || null;
 }
+// The order summary sheet, opened, lists what's being ordered (checkout).
+function appCheckoutSummaryItemsHtml(items) {
+  return items.map(function(item) {
+    const image = typeof item.thumbnail === 'string' && /^https:\/\//i.test(item.thumbnail) ? item.thumbnail : '';
+    const qty = Math.max(1, Number(item.qty) || 1);
+    const bits = [item.color && item.color !== 'Default' ? item.color : '', item.size && item.size !== 'OS' ? 'Size ' + item.size : '', 'Qty ' + qty].filter(Boolean).join(' · ');
+    return '<div class="app-checkout-item"><div class="app-checkout-item-image">' + (image ? '<img src="' + appProductEscape(image) + '" alt="">' : '') + '</div><div class="app-checkout-item-copy"><p>' + appProductEscape(appFormatBrandName(item.brand || '')) + '</p><h3>' + appProductEscape(item.name || 'Product') + '</h3><small>' + appProductEscape(bits) + '</small></div><strong>' + appProductEscape(appCartFormat(appCartUnitPrice(item) * qty)) + '</strong></div>';
+  }).join('');
+}
 function appCheckoutRenderSummary() {
   const items = appCheckoutItems();
   const totals = appCheckoutTotals(items);
   const count = items.reduce(function(n, item) { return n + Math.max(1, Number(item.qty) || 1); }, 0);
   const set = function(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; };
   set('app-cart-sticky-item-count', '· ' + count + (count === 1 ? ' item' : ' items'));
+  const summaryItems = document.getElementById('app-cart-summary-items');
+  if (summaryItems) { summaryItems.innerHTML = appCheckoutSummaryItemsHtml(items); summaryItems.hidden = false; }
   set('app-cart-summary-subtotal', appCartFormat(totals.subtotal));
   const discountRow = document.getElementById('app-cart-summary-discount-row');
   if (discountRow) {
@@ -6462,8 +6475,11 @@ function appCheckoutRenderDetails() {
         ? '<p class="app-checkout-text"><i class="ph-thin ph-user-circle" aria-hidden="true"></i> Signed in as <strong>' + appProductEscape(user.email || user.displayName || '') + '</strong></p>'
         : '<p class="app-checkout-text"><i class="ph-thin ph-user-circle" aria-hidden="true"></i> Have an account? <button type="button" class="app-checkout-link" data-co-signin>Sign in</button> for faster checkout.</p>') +
     '</section>' +
-    '<section class="app-checkout-card"><h2>Delivery</h2>' +
-      '<div id="app-co-address-card">' +
+    // Delivery first (collect or deliver, and the courier per brand), then
+    // the address, then contact details.
+    '<section class="app-checkout-card"><h2>Delivery</h2><div id="app-co-delivery"></div></section>' +
+    '<section class="app-checkout-card" id="app-co-address-card"><h2>Delivery address</h2>' +
+      '<div>' +
         '<div class="app-co-saved" id="app-co-saved" hidden></div>' +
         '<div class="app-co-search"' + (appCheckoutPlacesOff || appCheckoutManualAddress ? ' hidden' : '') + '>' +
           '<label class="app-co-search-field"><input id="app-co-search" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" placeholder="Search for your address" aria-label="Search for your address" aria-controls="app-co-suggestions"><button type="button" class="app-co-search-clear" id="app-co-search-clear" aria-label="Clear search" hidden><i class="ph-thin ph-x" aria-hidden="true"></i></button></label>' +
@@ -6484,7 +6500,6 @@ function appCheckoutRenderDetails() {
           (signedIn ? '<div class="app-co-save-address" id="app-co-save-address" hidden>' + appCheckoutOptionHtml(appCheckoutSaveNewAddress, 'data-co-save-address', 'Save to my address book', '', '') + '</div>' : '') +
         '</div>' +
       '</div>' +
-      '<div id="app-co-delivery"></div>' +
     '</section>' +
     '<section class="app-checkout-card"><h2>Contact details</h2>' +
       appCheckoutInput('app-co-name', 'Full name', 'type="text" maxlength="120" autocomplete="name" placeholder="First and last name"', saved.name || (user && user.displayName) || '') +
@@ -6588,7 +6603,7 @@ function appCheckoutRenderDelivery() {
     } else {
       // Before the address is in, delivery is one choice; its options and
       // prices appear once the address below is complete.
-      let note = 'Add your address to see delivery options.';
+      let note = 'Add your address below to see delivery options.';
       if (!shipment.collect && appCheckoutAreaComplete(d) && appCheckoutRatesLoading) note = 'Finding delivery options…';
       if (!shipment.collect && appCheckoutAreaComplete(d) && appCheckoutRatesError) note = appCheckoutRatesError;
       rows = appCheckoutOptionHtml(!shipment.collect, 'data-co-choice="deliver" data-co-shipment="' + enc(shipment.key) + '"', 'Delivery', note, '');
