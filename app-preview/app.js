@@ -6286,6 +6286,11 @@ var appCheckoutStep = 2; // 2 details, 3 payment, 4 confirming or done
 let appCheckoutQuote = null;
 let appCheckoutRates = {};
 let appCheckoutChoice = {}; // shipment key → 'collect' or 'deliver'
+let appCheckoutPlacesOff = false; // no GOOGLE_PLACES_API_KEY on the server
+let appCheckoutManualAddress = false;
+let appCheckoutPlacesSession = '';
+let appCheckoutPlacesTimer = 0;
+let appCheckoutPlacesRequest = 0;
 let appCheckoutRatesLoading = false;
 let appCheckoutRatesError = '';
 let appCheckoutRateRequest = 0;
@@ -6428,22 +6433,31 @@ function appCheckoutRenderDetails() {
   const email = saved.email || (user && !user.isAnonymous && user.email) || localStorage.getItem('janedore_checkout_email') || '';
   const province = saved.province || '';
   appCheckoutContent.innerHTML =
-    '<section class="app-checkout-card"><h2>Delivery</h2><div id="app-co-delivery"></div></section>' +
+    '<section class="app-checkout-card"><h2>Delivery</h2>' +
+      '<div id="app-co-address-card">' +
+        '<div class="app-co-search"' + (appCheckoutPlacesOff ? ' hidden' : '') + '>' +
+          '<label class="app-co-search-field"><input id="app-co-search" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" placeholder="Search for your address" aria-label="Search for your address" aria-controls="app-co-suggestions"><button type="button" class="app-co-search-clear" id="app-co-search-clear" aria-label="Clear search" hidden><i class="ph-thin ph-x" aria-hidden="true"></i></button></label>' +
+          '<div class="app-co-suggestions" id="app-co-suggestions" role="listbox" hidden></div>' +
+          '<p class="app-co-manual"' + (saved.address ? ' hidden' : '') + '>Can’t find your address? <button type="button" data-co-manual>Enter manually</button></p>' +
+        '</div>' +
+        '<div class="app-co-address-fields" id="app-co-address-fields"' + (saved.address || appCheckoutManualAddress || appCheckoutPlacesOff ? '' : ' hidden') + '>' +
+          appCheckoutInput('app-co-address', 'Street address', 'type="text" maxlength="300" autocomplete="street-address" placeholder="House number and street name"', saved.address) +
+          appCheckoutInput('app-co-suburb', 'Suburb', 'type="text" maxlength="80" autocomplete="address-level3" placeholder="e.g. Hatfield"', saved.suburb) +
+          appCheckoutInput('app-co-city', 'City', 'type="text" maxlength="80" autocomplete="address-level2" placeholder="Johannesburg"', saved.city) +
+          '<label class="app-brand-report-label" for="app-co-province">Province</label>' +
+          '<select id="app-co-province" autocomplete="address-level1"><option value="">Choose a province</option>' +
+            appCheckoutProvinces.map(function(p) { return '<option' + (p === province ? ' selected' : '') + '>' + p + '</option>'; }).join('') +
+          '</select>' +
+          appCheckoutInput('app-co-postal', 'Postal code', 'type="text" maxlength="4" autocomplete="postal-code" inputmode="numeric" placeholder="2000"', saved.postalCode) +
+          '<p class="app-checkout-country">Delivering in South Africa</p>' +
+        '</div>' +
+      '</div>' +
+      '<div id="app-co-delivery"></div>' +
+    '</section>' +
     '<section class="app-checkout-card"><h2>Contact details</h2>' +
       appCheckoutInput('app-co-name', 'Full name', 'type="text" maxlength="120" autocomplete="name" placeholder="First and last name"', saved.name || (user && user.displayName) || '') +
       appCheckoutInput('app-co-email', 'Email address', 'type="email" maxlength="254" autocomplete="email" inputmode="email" placeholder="your@email.com"', email) +
       appCheckoutInput('app-co-phone', 'Mobile number', 'type="tel" maxlength="10" autocomplete="tel" inputmode="numeric" placeholder="0821234567"', saved.phone) +
-    '</section>' +
-    '<section class="app-checkout-card" id="app-co-address-card"><h2>Delivery address</h2>' +
-      appCheckoutInput('app-co-address', 'Street address', 'type="text" maxlength="300" autocomplete="street-address" placeholder="House number and street name"', saved.address) +
-      appCheckoutInput('app-co-suburb', 'Suburb', 'type="text" maxlength="80" autocomplete="address-level3" placeholder="e.g. Hatfield"', saved.suburb) +
-      appCheckoutInput('app-co-city', 'City', 'type="text" maxlength="80" autocomplete="address-level2" placeholder="Johannesburg"', saved.city) +
-      '<label class="app-brand-report-label" for="app-co-province">Province</label>' +
-      '<select id="app-co-province" autocomplete="address-level1"><option value="">Choose a province</option>' +
-        appCheckoutProvinces.map(function(p) { return '<option' + (p === province ? ' selected' : '') + '>' + p + '</option>'; }).join('') +
-      '</select>' +
-      appCheckoutInput('app-co-postal', 'Postal code', 'type="text" maxlength="4" autocomplete="postal-code" inputmode="numeric" placeholder="2000"', saved.postalCode) +
-      '<p class="app-checkout-country">Delivering in South Africa</p>' +
     '</section>' +
     '<p class="app-checkout-msg" id="app-co-msg" role="status"></p>';
   // Brands' collection settings load with the bag; redraw once they're in.
@@ -6458,6 +6472,7 @@ function appCheckoutRenderDetails() {
         const el = document.getElementById(pair[0]);
         if (el && !el.value && pair[1]) el.value = String(pair[1]);
       });
+      if (c.address) appCheckoutShowAddressFields();
       appCheckoutMaybeLoadRates();
     }).catch(function() {});
   }
@@ -6492,7 +6507,7 @@ function appCheckoutRenderDelivery() {
     } else {
       // Before the address is in, delivery is one choice; its options and
       // prices appear once the address below is complete.
-      let note = 'Add your address below to see delivery options.';
+      let note = 'Add your address to see delivery options.';
       if (!shipment.collect && appCheckoutAreaComplete(d) && appCheckoutRatesLoading) note = 'Finding delivery options…';
       if (!shipment.collect && appCheckoutAreaComplete(d) && appCheckoutRatesError) note = appCheckoutRatesError;
       rows = appCheckoutOptionHtml(!shipment.collect, 'data-co-choice="deliver" data-co-shipment="' + enc(shipment.key) + '"', 'Delivery', note, '');
@@ -6541,6 +6556,77 @@ async function appCheckoutMaybeLoadRates() {
       appCheckoutRatesLoading = false;
       appCheckoutRenderDelivery(); appCheckoutRenderSummary();
     }
+  }
+}
+
+// Address search (Google Places, through server.js /api/places/…).
+function appCheckoutShowAddressFields(focus) {
+  const fields = document.getElementById('app-co-address-fields');
+  if (fields) fields.hidden = false;
+  const manual = document.querySelector('.app-co-manual');
+  if (manual) manual.hidden = true;
+  if (focus) { const street = document.getElementById('app-co-address'); if (street) street.focus(); }
+}
+function appCheckoutHideSuggestions() {
+  const list = document.getElementById('app-co-suggestions');
+  if (list) { list.hidden = true; list.innerHTML = ''; }
+}
+function appCheckoutPlacesToken() {
+  if (!appCheckoutPlacesSession) appCheckoutPlacesSession = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2, 10);
+  return appCheckoutPlacesSession;
+}
+function appCheckoutPlacesOffNow() {
+  appCheckoutPlacesOff = true;
+  const search = document.querySelector('.app-co-search');
+  if (search) search.hidden = true;
+  appCheckoutShowAddressFields();
+}
+async function appCheckoutSearchPlaces(query) {
+  const request = ++appCheckoutPlacesRequest;
+  const list = document.getElementById('app-co-suggestions');
+  if (!list) return;
+  if (query.length < 3) { appCheckoutHideSuggestions(); return; }
+  try {
+    const res = await fetch('/api/places/autocomplete?q=' + encodeURIComponent(query) + '&session=' + encodeURIComponent(appCheckoutPlacesToken()));
+    const data = await res.json().catch(function() { return {}; });
+    if (request !== appCheckoutPlacesRequest) return;
+    if (data.disabled) { appCheckoutPlacesOffNow(); return; }
+    if (!res.ok || !data.ok) throw new Error(data.error || '');
+    const rows = (data.suggestions || []).map(function(s) {
+      return '<button type="button" class="app-co-suggestion" role="option" data-co-place="' + appProductEscape(s.id) + '"><i class="ph-thin ph-map-pin" aria-hidden="true"></i><span>' + appProductEscape(s.text) + '</span></button>';
+    }).join('');
+    list.innerHTML = rows ? rows + '<p class="app-co-powered">powered by Google</p>' : '<p class="app-checkout-note">No addresses found. Try your street and suburb, or enter it manually.</p>';
+    list.hidden = false;
+  } catch (error) {
+    if (request !== appCheckoutPlacesRequest) return;
+    list.innerHTML = '<p class="app-checkout-note">' + appProductEscape(error.message || 'Address search isn’t available right now. Please enter your address manually.') + '</p>';
+    list.hidden = false;
+  }
+}
+async function appCheckoutPickPlace(id, label) {
+  const input = document.getElementById('app-co-search');
+  if (input) input.value = label || '';
+  appCheckoutHideSuggestions();
+  try {
+    const res = await fetch('/api/places/details?id=' + encodeURIComponent(id) + '&session=' + encodeURIComponent(appCheckoutPlacesToken()));
+    const data = await res.json().catch(function() { return {}; });
+    appCheckoutPlacesSession = '';
+    if (data.disabled) { appCheckoutPlacesOffNow(); return; }
+    if (!res.ok || !data.ok || !data.address) throw new Error(data.error || 'We couldn’t load that address. Please enter it below.');
+    const a = data.address;
+    [['app-co-address', a.street], ['app-co-suburb', a.suburb], ['app-co-city', a.city], ['app-co-province', a.province], ['app-co-postal', a.postalCode]].forEach(function(pair) {
+      const el = document.getElementById(pair[0]);
+      if (el) el.value = pair[1] || '';
+    });
+    appCheckoutShowAddressFields();
+    // Anything Google didn't have (often the house number) is typed in.
+    const missing = ['app-co-address', 'app-co-suburb', 'app-co-city', 'app-co-province', 'app-co-postal'].map(function(fid) { return document.getElementById(fid); }).find(function(el) { return el && !el.value; });
+    if (missing) missing.focus();
+    else if (!/^\d/.test(a.street || '')) { const street = document.getElementById('app-co-address'); if (street) street.focus(); }
+    appCheckoutMaybeLoadRates();
+  } catch (error) {
+    appCheckoutShowAddressFields();
+    appCheckoutShowMessage(error.message);
   }
 }
 
@@ -6796,6 +6882,16 @@ if (appCheckoutContent) {
       appCheckoutRenderDelivery(); appCheckoutRenderSummary(); appCheckoutMaybeLoadRates();
       return;
     }
+    const place = event.target.closest('[data-co-place]');
+    if (place) { appCheckoutPickPlace(place.dataset.coPlace, place.textContent.trim()); return; }
+    if (event.target.closest('[data-co-manual]')) { appCheckoutManualAddress = true; appCheckoutHideSuggestions(); appCheckoutShowAddressFields(true); return; }
+    if (event.target.closest('#app-co-search-clear')) {
+      const input = document.getElementById('app-co-search');
+      if (input) { input.value = ''; input.focus(); }
+      event.target.closest('#app-co-search-clear').hidden = true;
+      appCheckoutHideSuggestions();
+      return;
+    }
     if (event.target.closest('[data-co-retry]')) { appCheckoutRatesFor = ''; appCheckoutMaybeLoadRates(); return; }
     if (event.target.closest('[data-co-edit]')) { appCheckoutStep = 2; appCheckoutRender(); return; }
     const check = event.target.closest('[data-co-check]');
@@ -6810,6 +6906,14 @@ if (appCheckoutContent) {
     if (event.target.matches('#app-co-suburb, #app-co-city, #app-co-province, #app-co-postal')) appCheckoutMaybeLoadRates();
   });
   appCheckoutContent.addEventListener('input', function(event) {
+    if (event.target.id === 'app-co-search') {
+      const query = event.target.value.trim();
+      const clear = document.getElementById('app-co-search-clear');
+      if (clear) clear.hidden = !event.target.value;
+      clearTimeout(appCheckoutPlacesTimer);
+      appCheckoutPlacesTimer = setTimeout(function() { appCheckoutSearchPlaces(query); }, 250);
+      return;
+    }
     if (event.target.id === 'app-co-postal' && /^\d{4}$/.test(event.target.value.trim())) appCheckoutMaybeLoadRates();
     if (event.target.id === 'app-co-phone') event.target.value = event.target.value.replace(/\D/g, '').slice(0, 10);
     const msg = document.getElementById('app-co-msg');

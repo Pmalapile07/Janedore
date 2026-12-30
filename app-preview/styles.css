@@ -3210,3 +3210,22 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 .app-checkout-status-icon{display:block;margin:0 auto 12px;font-size:44px;color:#111}
 .app-checkout-primary{display:block;width:100%;height:49px;margin:22px 0 0;border:0;border-radius:0;background:#111;color:#fff;font:500 13px/1 Inter,Arial,sans-serif;cursor:pointer}
 #app-cart-checkout:disabled{opacity:.6}
+/* Address search in checkout: the header search bar's pill (44px, #f3f3f3,
+   24px radius, 13px text), with Google's suggestions under it. */
+.app-co-search{margin-top:18px}
+.app-co-search[hidden],.app-co-address-fields[hidden],#app-co-address-card[hidden],.app-co-manual[hidden]{display:none!important}
+#app-checkout-content .app-co-search-field{display:flex;align-items:center;gap:10px;height:44px;box-sizing:border-box;margin:0;padding:10px 16px;border:0;border-radius:24px;background:#f3f3f3;cursor:text}
+#app-checkout-content .app-co-search-field input{flex:1;min-width:0;height:100%;padding:0;border-radius:0;background:transparent}
+#app-checkout-content .app-co-search-field input::-webkit-search-cancel-button{display:none}
+.app-co-search-clear{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;background:transparent;color:#111;font-size:16px}
+.app-co-search-clear[hidden]{display:none}
+.app-co-suggestions{margin-top:4px}
+.app-co-suggestions[hidden]{display:none}
+.app-co-suggestion{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:14px 2px;border:0;border-bottom:1px solid #eee;background:transparent;color:#111;text-align:left;font:400 13px/1.35 Inter,Arial,sans-serif;cursor:pointer}
+.app-co-suggestion i{flex:0 0 auto;font-size:20px}
+.app-co-suggestion span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-co-powered{margin:10px 0 0;color:#888;font:400 11px/1.3 Inter,Arial,sans-serif;text-align:center}
+.app-co-manual{margin:14px 0 0;color:#555;font:400 13px/1.4 Inter,Arial,sans-serif;text-align:center}
+.app-co-manual button{padding:0;border:0;background:none;color:#2E5FC9;font:600 13px/1.4 Inter,Arial,sans-serif;cursor:pointer}
+.app-co-address-fields{margin-top:4px}
+#app-co-delivery>.app-checkout-note:first-child,#app-co-delivery>.app-checkout-shipment:first-child{margin-top:18px}

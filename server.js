@@ -1643,6 +1643,91 @@ async function markOrderPaid(orderRef, order, paymentFields, tag) {
   return true;
 }
 
+// ==================== ADDRESS SEARCH (Google Places) ====================
+// Checkout's address search (app-preview/app.js). The key stays here on the
+// server (GOOGLE_PLACES_API_KEY in Render): the app only ever talks to these
+// two routes. Uses Places API (New): Autocomplete, then Place Details for
+// the chosen suggestion, South Africa only. A session token ties the
+// typing and the final pick together, which Google bills as one session.
+const GOOGLE_PLACES_API_KEY = process.env.GOOGLE_PLACES_API_KEY;
+function googlePlacesRequest(method, path, body, fieldMask) {
+  return new Promise((resolve, reject) => {
+    const payload = body ? JSON.stringify(body) : null;
+    const headers = { 'X-Goog-Api-Key': GOOGLE_PLACES_API_KEY };
+    if (fieldMask) headers['X-Goog-FieldMask'] = fieldMask;
+    if (payload) { headers['Content-Type'] = 'application/json'; headers['Content-Length'] = Buffer.byteLength(payload); }
+    const req = https.request({ hostname: 'places.googleapis.com', path, method, headers, timeout: 8000 }, (res) => {
+      let data = '';
+      res.on('data', (c) => { data += c; if (data.length > 300000) req.destroy(new Error('Response too large')); });
+      res.on('end', () => {
+        let json = null;
+        try { json = JSON.parse(data); } catch (e) {}
+        if (res.statusCode >= 200 && res.statusCode < 300 && json) resolve(json);
+        else reject(new Error((json && json.error && json.error.message) || ('Places HTTP ' + res.statusCode)));
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error('Places timeout')));
+    req.on('error', reject);
+    if (payload) req.write(payload);
+    req.end();
+  });
+}
+const placesSession = (value) => /^[A-Za-z0-9-]{8,64}$/.test(String(value || '')) ? String(value) : undefined;
+app.get('/api/places/autocomplete', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!GOOGLE_PLACES_API_KEY) return res.status(503).json({ ok: false, disabled: true });
+  const input = String(req.query.q || '').trim().slice(0, 120);
+  if (input.length < 3) return res.json({ ok: true, suggestions: [] });
+  if (rateLimited(req, 'places-autocomplete', 120, 15 * 60 * 1000)) return res.status(429).json({ ok: false, error: 'Please wait a moment and try again.' });
+  try {
+    const data = await googlePlacesRequest('POST', '/v1/places:autocomplete', {
+      input, includedRegionCodes: ['za'], languageCode: 'en', sessionToken: placesSession(req.query.session)
+    });
+    const suggestions = (data.suggestions || []).map((s) => s.placePrediction).filter(Boolean).slice(0, 5).map((p) => ({
+      id: String(p.placeId || ''),
+      text: String((p.text && p.text.text) || ''),
+      main: String((p.structuredFormat && p.structuredFormat.mainText && p.structuredFormat.mainText.text) || ''),
+      secondary: String((p.structuredFormat && p.structuredFormat.secondaryText && p.structuredFormat.secondaryText.text) || '')
+    })).filter((s) => s.id && s.text);
+    res.json({ ok: true, suggestions });
+  } catch (e) {
+    console.error('[PLACES] Autocomplete failed:', e.message);
+    res.status(502).json({ ok: false, error: 'Address search isn’t available right now. Please enter your address below.' });
+  }
+});
+app.get('/api/places/details', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!GOOGLE_PLACES_API_KEY) return res.status(503).json({ ok: false, disabled: true });
+  const id = String(req.query.id || '');
+  if (!/^[A-Za-z0-9_-]{10,300}$/.test(id)) return res.status(400).json({ ok: false, error: 'Invalid address.' });
+  if (rateLimited(req, 'places-details', 40, 15 * 60 * 1000)) return res.status(429).json({ ok: false, error: 'Please wait a moment and try again.' });
+  try {
+    const session = placesSession(req.query.session);
+    const place = await googlePlacesRequest('GET', '/v1/places/' + encodeURIComponent(id) + '?languageCode=en' + (session ? '&sessionToken=' + session : ''), null, 'addressComponents,formattedAddress');
+    const comps = place.addressComponents || [];
+    const pick = (...types) => { for (const t of types) { const c = comps.find((x) => (x.types || []).includes(t)); if (c) return String(c.longText || ''); } return ''; };
+    if (pick('country') && !/south africa/i.test(pick('country'))) return res.status(400).json({ ok: false, error: 'We deliver in South Africa only.' });
+    const provinces = ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'Northern Cape', 'North West', 'Western Cape'];
+    const rawProvince = pick('administrative_area_level_1').toLowerCase().replace(/\s+/g, ' ').replace('kwazulu natal', 'kwazulu-natal');
+    const street = [pick('street_number'), pick('route')].filter(Boolean).join(' ');
+    const premise = pick('subpremise', 'premise');
+    const city = pick('locality', 'postal_town', 'administrative_area_level_2');
+    let suburb = pick('sublocality_level_1', 'sublocality', 'neighborhood', 'sublocality_level_2');
+    suburb = suburb || city;
+    res.json({ ok: true, address: {
+      street: [premise, street].filter(Boolean).join(', ').slice(0, 300),
+      suburb: suburb.slice(0, 80),
+      city: city.slice(0, 80),
+      province: provinces.find((p) => p.toLowerCase() === rawProvince) || '',
+      postalCode: /^\d{4}$/.test(pick('postal_code')) ? pick('postal_code') : '',
+      formatted: String(place.formattedAddress || '').slice(0, 300)
+    } });
+  } catch (e) {
+    console.error('[PLACES] Details failed:', e.message);
+    res.status(502).json({ ok: false, error: 'We couldn’t load that address. Please enter it below.' });
+  }
+});
+
 // ==================== PAYSTACK ====================
 // Reference: Paystack's developer docs (Transaction API, Webhooks).
 //   - PAYMENT_PROVIDER=paystack in Render switches checkout from PayFast to
