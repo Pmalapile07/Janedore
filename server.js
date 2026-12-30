@@ -1794,8 +1794,8 @@ const placesSession = (value) => /^[A-Za-z0-9-]{8,64}$/.test(String(value || '')
 app.get('/api/places/autocomplete', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const input = String(req.query.q || '').trim().slice(0, 120);
-  if (input.length < 3) return res.json({ ok: true, suggestions: [] });
-  if (rateLimited(req, 'places-autocomplete', 120, 15 * 60 * 1000)) return res.status(429).json({ ok: false, error: 'Please wait a moment and try again.' });
+  if (input.length < 2) return res.json({ ok: true, suggestions: [] });
+  if (rateLimited(req, 'places-autocomplete', 300, 15 * 60 * 1000)) return res.status(429).json({ ok: false, error: 'Please wait a moment and try again.' });
   if (!GOOGLE_PLACES_API_KEY) {
     try {
       if (GEOAPIFY_API_KEY) return res.json({ ok: true, source: 'geoapify', suggestions: await geoapifySearch(input) });
