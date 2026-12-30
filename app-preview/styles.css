@@ -3257,3 +3257,6 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
    when there are many. */
 .app-cart-summary-items{flex:0 0 auto;max-height:38vh;overflow-y:auto;margin:-12px 0 4px;padding-bottom:12px;border-bottom:1px solid #eee;-webkit-overflow-scrolling:touch}
 .app-cart-summary-items[hidden]{display:none!important}
+/* Delivery choices: an icon instead of the tick circle (same size and colour
+   as the address search's pin icons). */
+.app-checkout-option-icon{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:20px;color:#111;font-size:20px}

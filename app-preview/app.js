@@ -6573,9 +6573,13 @@ function appCheckoutUseSaved(id) {
   appCheckoutMaybeLoadRates();
 }
 
-function appCheckoutOptionHtml(on, attrs, title, detail, price) {
-  return '<button type="button" class="app-checkout-option' + (on ? ' is-selected' : '') + '" ' + attrs + ' aria-pressed="' + on + '">' +
-    '<span class="app-cart-select-brand' + (on ? ' is-selected' : '') + '" aria-hidden="true"><i class="ph ' + (on ? 'ph-check' : '') + '"></i></span>' +
+// icon: a Phosphor icon name shown instead of the tick circle (delivery
+// choices); the black border shows which one is chosen.
+function appCheckoutOptionHtml(on, attrs, title, detail, price, icon) {
+  return '<button type="button" class="app-checkout-option' + (on ? ' is-selected' : '') + (icon ? ' has-icon' : '') + '" ' + attrs + ' aria-pressed="' + on + '">' +
+    (icon
+      ? '<span class="app-checkout-option-icon" aria-hidden="true"><i class="ph-thin ph-' + icon + '"></i></span>'
+      : '<span class="app-cart-select-brand' + (on ? ' is-selected' : '') + '" aria-hidden="true"><i class="ph ' + (on ? 'ph-check' : '') + '"></i></span>') +
     '<span class="app-checkout-option-copy"><strong>' + appProductEscape(title) + '</strong>' + (detail ? '<small>' + appProductEscape(detail) + '</small>' : '') + '</span>' +
     (price ? '<span class="app-checkout-option-price">' + appProductEscape(price) + '</span>' : '') +
   '</button>';
@@ -6598,7 +6602,7 @@ function appCheckoutRenderDelivery() {
       const chosen = appCheckoutRates[shipment.key];
       rows = options.length ? options.map(function(rate) {
         const detail = rate.type === 'pickup-point' ? [rate.pickupPointName, rate.pickupPointAddress].filter(Boolean).join(', ') : (rate.serviceName || '');
-        return appCheckoutOptionHtml(rate.key === chosen, 'data-co-rate="' + enc(shipment.key) + '" data-co-rate-key="' + enc(rate.key) + '"', rate.checkoutLabel || 'Delivery', detail, '');
+        return appCheckoutOptionHtml(rate.key === chosen, 'data-co-rate="' + enc(shipment.key) + '" data-co-rate-key="' + enc(rate.key) + '"', rate.checkoutLabel || 'Delivery', detail, '', rate.type === 'pickup-point' ? 'map-pin' : 'package');
       }).join('') : '<p class="app-checkout-note is-error">No delivery options for this address.</p>';
     } else {
       // Before the address is in, delivery is one choice; its options and
@@ -6606,12 +6610,12 @@ function appCheckoutRenderDelivery() {
       let note = 'Add your address below to see delivery options.';
       if (!shipment.collect && appCheckoutAreaComplete(d) && appCheckoutRatesLoading) note = 'Finding delivery options…';
       if (!shipment.collect && appCheckoutAreaComplete(d) && appCheckoutRatesError) note = appCheckoutRatesError;
-      rows = appCheckoutOptionHtml(!shipment.collect, 'data-co-choice="deliver" data-co-shipment="' + enc(shipment.key) + '"', 'Delivery', note, '');
+      rows = appCheckoutOptionHtml(!shipment.collect, 'data-co-choice="deliver" data-co-shipment="' + enc(shipment.key) + '"', 'Delivery', note, '', 'package');
     }
     if (shipment.canCollect) {
       const detail = [shipment.offer.area, shipment.offer.hours].filter(Boolean).join(' · ');
-      const collectRow = appCheckoutOptionHtml(shipment.collect, 'data-co-choice="collect" data-co-shipment="' + enc(shipment.key) + '"', 'Collect from ' + brand, detail, 'Free');
-      rows = shipment.collect ? appCheckoutOptionHtml(false, 'data-co-choice="deliver" data-co-shipment="' + enc(shipment.key) + '"', 'Delivery', '', '') + collectRow : rows + collectRow;
+      const collectRow = appCheckoutOptionHtml(shipment.collect, 'data-co-choice="collect" data-co-shipment="' + enc(shipment.key) + '"', 'Collect from ' + brand, detail, 'Free', 'storefront');
+      rows = shipment.collect ? appCheckoutOptionHtml(false, 'data-co-choice="deliver" data-co-shipment="' + enc(shipment.key) + '"', 'Delivery', '', '', 'package') + collectRow : rows + collectRow;
     }
     const retry = !shipment.collect && appCheckoutRatesError && appCheckoutAreaComplete(d) ? '<button type="button" class="app-checkout-link" data-co-retry>Try again</button>' : '';
     return '<div class="app-checkout-shipment"><h3>' + appProductEscape(brand) + '</h3>' + rows + retry + '</div>';
