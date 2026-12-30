@@ -3255,9 +3255,8 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 .app-checkout-option-icon{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:20px;color:#111;font-size:20px}
 /* Checkout: every choice in the Delivery card (delivery, collection points,
    collecting from a brand) on the bag's free-delivery banner blue, rounded
-   like it, without borders. The chosen one's words and icon are blue. */
+   like it, without borders. */
 .app-checkout-option[data-co-choice],.app-checkout-option[data-co-rate],.app-checkout-option[data-co-choice].is-selected,.app-checkout-option[data-co-rate].is-selected{background:#E0EBFF;border:0;border-radius:6px}
-.app-checkout-option[data-co-choice].is-selected .app-checkout-option-copy strong,.app-checkout-option[data-co-choice].is-selected .app-checkout-option-copy small,.app-checkout-option[data-co-choice].is-selected .app-checkout-option-icon,.app-checkout-option[data-co-choice].is-selected .app-checkout-option-price,.app-checkout-option[data-co-rate].is-selected .app-checkout-option-copy strong,.app-checkout-option[data-co-rate].is-selected .app-checkout-option-copy small,.app-checkout-option[data-co-rate].is-selected .app-checkout-option-icon{color:#2E5FC9}
 
 /* Newsletter pop-up: labels above the fields (as in checkout), the note
    under the button inside the card. */
