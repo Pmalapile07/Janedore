@@ -3263,5 +3263,5 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 /* Checkout: the delivery choices (not collecting), white without borders,
    rounded like the bag's banner. */
 .app-checkout-option[data-co-choice="deliver"],.app-checkout-option[data-co-rate],.app-checkout-option[data-co-choice="deliver"].is-selected,.app-checkout-option[data-co-rate].is-selected{background:#fff;border:0;border-radius:6px}
-/* The chosen delivery option's words in the link blue. */
-.app-checkout-option[data-co-choice="deliver"].is-selected .app-checkout-option-copy strong,.app-checkout-option[data-co-choice="deliver"].is-selected .app-checkout-option-copy small,.app-checkout-option[data-co-rate].is-selected .app-checkout-option-copy strong,.app-checkout-option[data-co-rate].is-selected .app-checkout-option-copy small{color:#2E5FC9}
+/* The chosen delivery option's words and icon in the link blue. */
+.app-checkout-option[data-co-choice="deliver"].is-selected .app-checkout-option-copy strong,.app-checkout-option[data-co-choice="deliver"].is-selected .app-checkout-option-copy small,.app-checkout-option[data-co-rate].is-selected .app-checkout-option-copy strong,.app-checkout-option[data-co-rate].is-selected .app-checkout-option-copy small,.app-checkout-option[data-co-choice="deliver"].is-selected .app-checkout-option-icon,.app-checkout-option[data-co-rate].is-selected .app-checkout-option-icon{color:#2E5FC9}
