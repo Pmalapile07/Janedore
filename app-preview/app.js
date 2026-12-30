@@ -6291,6 +6291,7 @@ let appCheckoutManualAddress = false;
 let appCheckoutPlacesSession = '';
 let appCheckoutPlacesTimer = 0;
 let appCheckoutPlacesRequest = 0;
+let appCheckoutPlacesResults = [];
 let appCheckoutRatesLoading = false;
 let appCheckoutRatesError = '';
 let appCheckoutRateRequest = 0;
@@ -6611,10 +6612,12 @@ async function appCheckoutSearchPlaces(query) {
     if (request !== appCheckoutPlacesRequest) return;
     if (data.disabled) { appCheckoutPlacesOffNow(); return; }
     if (!res.ok || !data.ok) throw new Error(data.error || '');
-    const rows = (data.suggestions || []).map(function(s) {
-      return '<button type="button" class="app-co-suggestion" role="option" data-co-place="' + appProductEscape(s.id) + '"><i class="ph-thin ph-map-pin" aria-hidden="true"></i><span>' + appProductEscape(s.text) + '</span></button>';
+    appCheckoutPlacesResults = data.suggestions || [];
+    const rows = appCheckoutPlacesResults.map(function(s, i) {
+      return '<button type="button" class="app-co-suggestion" role="option" data-co-place="' + i + '"><i class="ph-thin ph-map-pin" aria-hidden="true"></i><span>' + appProductEscape(s.text) + '</span></button>';
     }).join('');
-    list.innerHTML = rows ? rows + '<p class="app-co-powered">powered by Google</p>' : '<p class="app-checkout-note">No addresses found. Try your street and suburb, or enter it manually.</p>';
+    const credit = data.source === 'google' ? 'powered by Google' : '© OpenStreetMap contributors';
+    list.innerHTML = rows ? rows + '<p class="app-co-powered">' + credit + '</p>' : '<p class="app-checkout-note">No addresses found. Try your street and suburb, or enter it manually.</p>';
     list.hidden = false;
   } catch (error) {
     if (request !== appCheckoutPlacesRequest) return;
@@ -6622,17 +6625,23 @@ async function appCheckoutSearchPlaces(query) {
     list.hidden = false;
   }
 }
-async function appCheckoutPickPlace(id, label) {
+async function appCheckoutPickPlace(index) {
+  const picked = appCheckoutPlacesResults[Number(index)];
+  if (!picked) return;
   const input = document.getElementById('app-co-search');
-  if (input) input.value = label || '';
+  if (input) input.value = picked.text || '';
   appCheckoutHideSuggestions();
   try {
-    const res = await fetch('/api/places/details?id=' + encodeURIComponent(id) + '&session=' + encodeURIComponent(appCheckoutPlacesToken()));
-    const data = await res.json().catch(function() { return {}; });
-    appCheckoutPlacesSession = '';
-    if (data.disabled) { appCheckoutPlacesOffNow(); return; }
-    if (!res.ok || !data.ok || !data.address) throw new Error(data.error || 'We couldn’t load that address. Please enter it below.');
-    const a = data.address;
+    let a = picked.address;
+    // OpenStreetMap results carry their address; Google needs a lookup.
+    if (!a) {
+      const res = await fetch('/api/places/details?id=' + encodeURIComponent(picked.id) + '&session=' + encodeURIComponent(appCheckoutPlacesToken()));
+      const data = await res.json().catch(function() { return {}; });
+      appCheckoutPlacesSession = '';
+      if (data.disabled) { appCheckoutPlacesOffNow(); return; }
+      if (!res.ok || !data.ok || !data.address) throw new Error(data.error || 'We couldn’t load that address. Please enter it below.');
+      a = data.address;
+    }
     [['app-co-address', a.street], ['app-co-suburb', a.suburb], ['app-co-city', a.city], ['app-co-province', a.province], ['app-co-postal', a.postalCode]].forEach(function(pair) {
       const el = document.getElementById(pair[0]);
       if (el) el.value = pair[1] || '';
@@ -6902,7 +6911,7 @@ if (appCheckoutContent) {
       return;
     }
     const place = event.target.closest('[data-co-place]');
-    if (place) { appCheckoutPickPlace(place.dataset.coPlace, place.textContent.trim()); return; }
+    if (place) { appCheckoutPickPlace(place.dataset.coPlace); return; }
     if (event.target.closest('[data-co-manual]')) { appCheckoutSetManual(true); return; }
     if (event.target.closest('[data-co-search-again]')) { appCheckoutSetManual(false); return; }
     if (event.target.closest('#app-co-search-clear')) {

@@ -1643,7 +1643,7 @@ async function markOrderPaid(orderRef, order, paymentFields, tag) {
   return true;
 }
 
-// ==================== ADDRESS SEARCH (Google Places) ====================
+// ==================== ADDRESS SEARCH (OpenStreetMap, or Google Places) ====================
 // Checkout's address search (app-preview/app.js). The key stays here on the
 // server (GOOGLE_PLACES_API_KEY in Render): the app only ever talks to these
 // two routes. Uses Places API (New): Autocomplete, then Place Details for
@@ -1672,13 +1672,70 @@ function googlePlacesRequest(method, path, body, fieldMask) {
     req.end();
   });
 }
+// Free address search: Photon (photon.komoot.io), built on OpenStreetMap
+// and made for search-as-you-type (Nominatim's rules don't allow that).
+// Used when there's no Google key. Results come with their address, so
+// no second lookup is needed. South Africa only.
+const photonCache = new Map();
+const SA_PROVINCES = ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'Northern Cape', 'North West', 'Western Cape'];
+function saProvince(value) {
+  const v = String(value || '').toLowerCase().replace(/\s+/g, ' ').replace('kwazulu natal', 'kwazulu-natal').trim();
+  return SA_PROVINCES.find((p) => p.toLowerCase() === v) || '';
+}
+function photonSearch(input) {
+  const key = input.toLowerCase();
+  const hit = photonCache.get(key);
+  if (hit && Date.now() - hit.at < 10 * 60 * 1000) return Promise.resolve(hit.list);
+  const url = new URL('https://photon.komoot.io/api/');
+  url.search = new URLSearchParams({ q: input, limit: '8', lang: 'en', bbox: '16.3,-35.0,33.0,-22.0' }).toString();
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { headers: { 'User-Agent': 'JANEDORE/1.0 (checkout address search; support@janedore.co.za)', 'Accept': 'application/json' }, timeout: 8000 }, (res) => {
+      let body = '';
+      res.on('data', (c) => { body += c; if (body.length > 500000) req.destroy(new Error('Response too large')); });
+      res.on('end', () => {
+        let data = null;
+        try { data = JSON.parse(body); } catch (e) {}
+        if (res.statusCode < 200 || res.statusCode >= 300 || !data) return reject(new Error('Photon HTTP ' + res.statusCode));
+        const seen = new Set();
+        const list = (data.features || []).map((f) => f && f.properties || {}).filter((pr) => String(pr.countrycode || '').toUpperCase() === 'ZA').map((pr) => {
+          const road = pr.street || (pr.type === 'street' ? pr.name : '') || '';
+          const street = [pr.housenumber, road].filter(Boolean).join(' ');
+          const place = pr.name && pr.name !== road && pr.name !== (pr.city || '') ? pr.name : '';
+          const city = String(pr.city || pr.town || pr.village || (['city', 'town', 'village'].includes(pr.type) ? pr.name : '') || pr.county || '');
+          const suburb = String(pr.district || pr.locality || '') || (pr.type === 'district' || pr.type === 'locality' ? String(pr.name || '') : '') || city;
+          const address = {
+            street: street.slice(0, 300),
+            suburb: suburb.slice(0, 80),
+            city: city.slice(0, 80),
+            province: saProvince(pr.state),
+            postalCode: /^\d{4}$/.test(String(pr.postcode || '')) ? String(pr.postcode) : ''
+          };
+          const text = [place, street, suburb !== city ? suburb : '', city, address.province].filter(Boolean).filter((v, i, arr) => arr.indexOf(v) === i).join(', ');
+          return { id: 'osm:' + String(pr.osm_type || '') + String(pr.osm_id || ''), text, address };
+        }).filter((x) => x.text && !seen.has(x.text) && seen.add(x.text)).slice(0, 5);
+        photonCache.set(key, { at: Date.now(), list });
+        if (photonCache.size > 500) photonCache.delete(photonCache.keys().next().value);
+        resolve(list);
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error('Photon timeout')));
+    req.on('error', reject);
+  });
+}
 const placesSession = (value) => /^[A-Za-z0-9-]{8,64}$/.test(String(value || '')) ? String(value) : undefined;
 app.get('/api/places/autocomplete', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  if (!GOOGLE_PLACES_API_KEY) return res.status(503).json({ ok: false, disabled: true });
   const input = String(req.query.q || '').trim().slice(0, 120);
   if (input.length < 3) return res.json({ ok: true, suggestions: [] });
   if (rateLimited(req, 'places-autocomplete', 120, 15 * 60 * 1000)) return res.status(429).json({ ok: false, error: 'Please wait a moment and try again.' });
+  if (!GOOGLE_PLACES_API_KEY) {
+    try {
+      return res.json({ ok: true, source: 'osm', suggestions: await photonSearch(input) });
+    } catch (e) {
+      console.error('[PLACES] Photon search failed:', e.message);
+      return res.status(502).json({ ok: false, error: 'Address search isn’t available right now. Please enter your address manually.' });
+    }
+  }
   try {
     const data = await googlePlacesRequest('POST', '/v1/places:autocomplete', {
       input, includedRegionCodes: ['za'], languageCode: 'en', sessionToken: placesSession(req.query.session)
@@ -1689,7 +1746,7 @@ app.get('/api/places/autocomplete', async (req, res) => {
       main: String((p.structuredFormat && p.structuredFormat.mainText && p.structuredFormat.mainText.text) || ''),
       secondary: String((p.structuredFormat && p.structuredFormat.secondaryText && p.structuredFormat.secondaryText.text) || '')
     })).filter((s) => s.id && s.text);
-    res.json({ ok: true, suggestions });
+    res.json({ ok: true, source: 'google', suggestions });
   } catch (e) {
     console.error('[PLACES] Autocomplete failed:', e.message);
     res.status(502).json({ ok: false, error: 'Address search isn’t available right now. Please enter your address below.' });
