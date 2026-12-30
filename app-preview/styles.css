@@ -3081,16 +3081,10 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
    152px down the wrap) and scaled down on narrower phones. */
 .app-newsletter{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:24px 0 calc(64px + env(safe-area-inset-bottom,0px) + 16px);background:rgba(0,0,0,.55);opacity:0;transition:opacity .2s ease}
 .app-newsletter.is-open{opacity:1}
-.app-newsletter-wrap{position:relative;flex:0 0 auto;width:var(--w,320px);height:calc(var(--t,152px) + var(--eh,267px));filter:drop-shadow(0 22px 30px rgba(0,0,0,.35));transform:scale(.86);opacity:0;transition:transform .32s cubic-bezier(.2,1.3,.4,1),opacity .2s ease}
+.app-newsletter-wrap{position:relative;flex:0 0 auto;width:var(--w,320px);height:var(--c,307px);filter:drop-shadow(0 22px 30px rgba(0,0,0,.35));transform:scale(.86);opacity:0;transition:transform .32s cubic-bezier(.2,1.3,.4,1),opacity .2s ease}
 .app-newsletter.is-open .app-newsletter-wrap{transform:scale(1);opacity:1}
-.app-env-back{position:absolute;left:0;right:0;top:calc(var(--t,152px) + var(--eh,267px) * .3);bottom:0;z-index:1;background:#111}
-.app-env-flap{position:absolute;left:0;right:0;top:var(--t,152px);height:calc(var(--eh,267px) * .3);z-index:2;background:linear-gradient(165deg,#202020 0%,#101010 60%,#060606 100%);clip-path:polygon(0 100%,50% 13%,100% 100%)}
-.app-env-paper-clip{position:absolute;left:12px;right:12px;top:0;bottom:calc(var(--eh,267px) * .06);z-index:3;overflow:hidden}
-.app-env-paper{position:absolute;inset:0;box-sizing:border-box;padding:12px;background:#fff;box-shadow:0 10px 20px -14px rgba(18,18,18,.4);transform:translateY(var(--c,307px));transition:transform .55s cubic-bezier(.2,.8,.2,1) .28s}
-.app-newsletter.is-open .app-env-paper{transform:translateY(0)}
-.app-env-fold-left{position:absolute;left:0;right:0;top:calc(var(--t,152px) + var(--eh,267px) * .58);bottom:0;z-index:4;background:linear-gradient(100deg,#1c1c1c 0%,#101010 45%,#0a0a0a 100%);clip-path:polygon(0% 0%,62% 0%,24% 100%,0% 100%)}
-.app-env-fold-right{position:absolute;left:0;right:0;top:calc(var(--t,152px) + var(--eh,267px) * .58);bottom:0;z-index:4;background:linear-gradient(260deg,#1c1c1c 0%,#101010 45%,#0a0a0a 100%);clip-path:polygon(100% 0%,38% 0%,76% 100%,100% 100%)}
-.app-env-front{position:absolute;left:0;right:0;top:calc(var(--t,152px) + var(--eh,267px) * .58);bottom:0;z-index:4;background:linear-gradient(175deg,#1f1f1f 0%,#111111 55%,#060606 100%);clip-path:polygon(0% 100%,50% 20%,100% 100%)}
+.app-env-paper-clip{position:absolute;inset:0;z-index:3;overflow:hidden}
+.app-env-paper{position:absolute;inset:0;box-sizing:border-box;padding:12px;background:#fff}
 .app-env-image{position:relative;height:var(--ih,170px);background:#f2f2f2;overflow:hidden}
 .app-env-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .app-env-image::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18)}
@@ -3107,7 +3101,7 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 .app-env-done{display:flex;flex-direction:column;justify-content:flex-end;height:101px;box-sizing:border-box;padding-top:4px;text-align:center}
 .app-env-done p{margin:0 0 4px;color:#111;font:600 14px/1.3 Inter,Arial,sans-serif}
 .app-env-done span{display:block;color:#666;font:400 12px/1.35 Inter,Arial,sans-serif}
-.app-newsletter-close{position:absolute;top:-46px;right:12px;z-index:5;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#111;font-size:18px}
+.app-newsletter-close{position:absolute;top:-46px;right:0;z-index:5;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#111;font-size:18px}
 .app-newsletter-disclaimer{flex:0 0 auto;box-sizing:border-box;max-width:340px;padding:0 20px;margin:16px 0 0;color:rgba(255,255,255,.8);font:400 11px/1.5 Inter,Arial,sans-serif;text-align:center}
 @media(max-height:620px){.app-newsletter.is-open .app-newsletter-wrap{transform:scale(.82)}.app-newsletter-disclaimer{margin-top:0}}
 @media(prefers-reduced-motion:reduce){.app-newsletter-wrap,.app-env-paper{transition:none}}

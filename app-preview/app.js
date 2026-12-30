@@ -6167,8 +6167,6 @@ function appNewsletterOpen() {
   modal.innerHTML =
     '<div class="app-newsletter-wrap">' +
       '<button type="button" class="app-newsletter-close" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>' +
-      '<div class="app-env-back" aria-hidden="true"></div>' +
-      '<div class="app-env-flap" aria-hidden="true"></div>' +
       '<div class="app-env-paper-clip"><div class="app-env-paper">' +
         '<div class="app-env-image">' + (image ? '<img src="' + appProductEscape(image) + '" alt="">' : '') + '<h2 id="app-newsletter-title">' + appProductEscape(heading) + '</h2></div>' +
         '<form id="app-newsletter-form" class="app-env-form" novalidate>' +
@@ -6177,29 +6175,22 @@ function appNewsletterOpen() {
           '<button type="submit" class="app-newsletter-submit">Subscribe</button>' +
         '</form>' +
       '</div></div>' +
-      '<div class="app-env-fold-left" aria-hidden="true"></div>' +
-      '<div class="app-env-fold-right" aria-hidden="true"></div>' +
-      '<div class="app-env-front" aria-hidden="true"></div>' +
     '</div>' +
     '<p class="app-newsletter-disclaimer" id="app-newsletter-sub">' + appProductEscape(subtext) + ' ' + appProductEscape(disclaimer) + '</p>';
-  // Size the envelope to the screen: it's as wide as the home hero image
-  // (12px in from each side of the screen), with the paper 12px inside it.
-  // The envelope keeps the coming-soon page's 480:400 shape; the paper shows
-  // above the envelope's folds (58% down) with room for the image, the email
-  // field and the button.
-  const envWidth = Math.min((window.innerWidth || 390) - 24, 406);
-  const envHeight = envWidth * 400 / 480;
-  const imageHeight = Math.round((envWidth - 48) * 0.5);
+  // A white card as wide as the home hero image (12px in from each side of
+  // the screen), with a square image, the email field and the button. On
+  // short screens the image gets shorter so the card always fits.
+  const cardWidth = Math.min((window.innerWidth || 390) - 24, 406);
+  const roomForImage = (window.innerHeight || 844) - 24 - 96 - 46 - 90 - (12 + 12 + 44 + 8 + 49 + 12);
+  const imageHeight = Math.round(Math.max(140, Math.min(cardWidth - 24, roomForImage)));
   const contentHeight = 12 + imageHeight + 12 + 44 + 8 + 49 + 12;
   const wrap = modal.querySelector('.app-newsletter-wrap');
-  wrap.style.setProperty('--w', envWidth + 'px');
-  wrap.style.setProperty('--eh', envHeight + 'px');
+  wrap.style.setProperty('--w', cardWidth + 'px');
   wrap.style.setProperty('--ih', imageHeight + 'px');
   wrap.style.setProperty('--c', contentHeight + 'px');
-  wrap.style.setProperty('--t', (contentHeight - envHeight * 0.58) + 'px');
   document.body.appendChild(modal);
   requestAnimationFrame(() => modal.classList.add('is-open'));
-  // Once the paper has risen (.28s delay + .55s in styles.css), the heading
+  // Once the card has opened, the heading
   // types itself out. The full heading stays readable to screen readers.
   const title = modal.querySelector('#app-newsletter-title');
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
