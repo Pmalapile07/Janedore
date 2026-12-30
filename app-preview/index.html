@@ -91,6 +91,14 @@
       </div>
     </section>
 
+    <section class="app-notify-view app-address-view" id="app-address-view" aria-label="Address book" hidden>
+      <header class="app-notify-header">
+        <button type="button" class="app-notify-back" id="app-address-back" aria-label="Back"><i class="ph-thin ph-caret-left" aria-hidden="true"></i></button>
+        <h1 id="app-address-title">Address book</h1>
+      </header>
+      <div class="app-address-content" id="app-address-content"></div>
+    </section>
+
     <main class="app-tab-content" data-view="Home" aria-label="Home">
     <section class="app-category-strip" aria-label="Shop by category">
       <div class="app-category-list" role="group" aria-label="Shop by category">
@@ -419,7 +427,7 @@
         <h2 class="app-account-section-title">Profile</h2>
         <div class="app-account-list">
           <a class="app-account-help app-account-row" href="https://janedore.co.za/account/orders" data-web-open><span><i class="ph-thin ph-package" aria-hidden="true"></i> Orders</span><i class="ph-thin ph-caret-right" aria-hidden="true"></i></a>
-          <div class="app-account-help app-account-row is-soon" aria-disabled="true"><span><i class="ph-thin ph-map-pin" aria-hidden="true"></i> Address book</span><span class="app-account-soon">Soon</span></div>
+          <button type="button" class="app-account-help app-account-row" data-address-open><span><i class="ph-thin ph-map-pin" aria-hidden="true"></i> Address book</span><i class="ph-thin ph-caret-right" aria-hidden="true"></i></button>
           <div class="app-account-help app-account-row is-soon" aria-disabled="true"><span><i class="ph-thin ph-sliders-horizontal" aria-hidden="true"></i> Preferences</span><span class="app-account-soon">Soon</span></div>
           <a class="app-account-help app-account-row" href="https://janedore.co.za/account/info" data-web-open><span><i class="ph-thin ph-user" aria-hidden="true"></i> Profile details</span><i class="ph-thin ph-caret-right" aria-hidden="true"></i></a>
           <button type="button" class="app-account-help app-account-row app-account-notify" data-notify-open aria-label="Notifications">

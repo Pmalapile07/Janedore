@@ -3171,11 +3171,11 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 .app-checkout-card h2+#app-co-delivery>:first-child{margin-top:18px}
 .app-checkout-card h2+.app-checkout-text,.app-checkout-card h2~.app-checkout-review-row:first-of-type,.app-checkout-card h2+.app-checkout-item{margin-top:16px}
 .app-checkout-card[hidden]{display:none!important}
-#app-checkout-content input,#app-checkout-content select{display:block;width:100%;height:44px;box-sizing:border-box;margin:0;padding:10px 16px;border:0;border-radius:24px;background:#f3f3f3;color:#111;font:400 13px/1.2 Inter,Arial,sans-serif;outline:none;box-shadow:none;-webkit-appearance:none;appearance:none}
-#app-checkout-content input:focus,#app-checkout-content select:focus{border:0;outline:none;box-shadow:none}
-#app-checkout-content input::placeholder{color:#888;opacity:1}
-#app-checkout-content select{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 256 256'%3E%3Cpath fill='none' stroke='%23111' stroke-linecap='round' stroke-linejoin='round' stroke-width='16' d='M208 96l-80 80-80-80'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
-#app-checkout-content select:invalid,#app-checkout-content select option[value=""]{color:#888}
+#app-checkout-content input,#app-checkout-content select,#app-address-content input,#app-address-content select{display:block;width:100%;height:44px;box-sizing:border-box;margin:0;padding:10px 16px;border:0;border-radius:24px;background:#f3f3f3;color:#111;font:400 13px/1.2 Inter,Arial,sans-serif;outline:none;box-shadow:none;-webkit-appearance:none;appearance:none}
+#app-checkout-content input:focus,#app-checkout-content select:focus,#app-address-content input:focus,#app-address-content select:focus{border:0;outline:none;box-shadow:none}
+#app-checkout-content input::placeholder,#app-address-content input::placeholder{color:#888;opacity:1}
+#app-checkout-content select,#app-address-content select{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 256 256'%3E%3Cpath fill='none' stroke='%23111' stroke-linecap='round' stroke-linejoin='round' stroke-width='16' d='M208 96l-80 80-80-80'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+#app-checkout-content select:invalid,#app-checkout-content select option[value=""],#app-address-content select:invalid,#app-address-content select option[value=""]{color:#888}
 .app-checkout-country{margin:12px 0 0;color:#888;font:400 12px/1.4 Inter,Arial,sans-serif}
 .app-checkout-note{margin:10px 0 0;color:#888;font:400 12px/1.5 Inter,Arial,sans-serif}
 .app-checkout-note.is-error{color:#c0392b}
@@ -3214,9 +3214,9 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
    24px radius, 13px text), with Google's suggestions under it. */
 .app-co-search{margin-top:18px}
 .app-co-search[hidden],.app-co-address-fields[hidden],#app-co-address-card[hidden],.app-co-manual[hidden]{display:none!important}
-#app-checkout-content .app-co-search-field{display:flex;align-items:center;gap:10px;height:44px;box-sizing:border-box;margin:0;padding:10px 16px;border:0;border-radius:24px;background:#f3f3f3;cursor:text}
-#app-checkout-content .app-co-search-field input{flex:1;min-width:0;height:100%;padding:0;border-radius:0;background:transparent}
-#app-checkout-content .app-co-search-field input::-webkit-search-cancel-button{display:none}
+#app-checkout-content .app-co-search-field,#app-address-content .app-co-search-field{display:flex;align-items:center;gap:10px;height:44px;box-sizing:border-box;margin:0;padding:10px 16px;border:0;border-radius:24px;background:#f3f3f3;cursor:text}
+#app-checkout-content .app-co-search-field input,#app-address-content .app-co-search-field input{flex:1;min-width:0;height:100%;padding:0;border-radius:0;background:transparent}
+#app-checkout-content .app-co-search-field input::-webkit-search-cancel-button,#app-address-content .app-co-search-field input::-webkit-search-cancel-button{display:none}
 .app-co-search-clear{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;background:transparent;color:#111;font-size:16px}
 .app-co-search-clear[hidden]{display:none}
 .app-co-suggestions{margin-top:4px}
@@ -3230,3 +3230,25 @@ body.app-cart-open .bottom-nav .nav-wishlist-count{background:#C3143B!important;
 .app-co-address-fields{margin-top:4px}
 #app-co-delivery>.app-checkout-note:first-child,#app-co-delivery>.app-checkout-shipment:first-child{margin-top:18px}
 .app-co-search-again{margin:18px 0 0;text-align:left}
+
+/* Address book (Account) and saved addresses in checkout: the checkout's
+   cards, fields, option rows and links on the bag's grey. */
+.app-address-view{background:#f2f2f2}
+.app-address-content{padding:8px 8px 0}
+.app-address-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.app-address-tag{flex:0 0 auto;padding:4px 8px;background:#111;color:#fff;font:500 11px/1 Inter,Arial,sans-serif}
+.app-address-card-links{display:flex;gap:20px}
+.app-address-actions{padding:0 6px 16px;text-align:center}
+.app-address-actions .app-checkout-primary{margin-top:8px}
+.app-address-actions .app-checkout-link{margin-top:16px}
+.app-address-default{margin-top:18px}
+.app-address-default .app-checkout-option,.app-co-save-address .app-checkout-option{margin:0}
+.app-address-limit{padding:0 6px}
+.app-checkout-account{padding-top:14px;padding-bottom:14px}
+.app-checkout-account .app-checkout-text{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.app-checkout-account .app-checkout-text i{font-size:20px;color:#111}
+.app-checkout-account .app-checkout-link{margin:0}
+.app-co-saved{margin-top:18px}
+.app-co-saved[hidden],.app-co-save-address[hidden]{display:none!important}
+.app-co-saved+.app-co-search{margin-top:10px}
+.app-co-save-address{margin-top:14px}
