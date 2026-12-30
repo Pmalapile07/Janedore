@@ -1666,7 +1666,7 @@ async function markOrderPaid(orderRef, order, paymentFields, tag) {
   return true;
 }
 
-// ==================== ADDRESS SEARCH (OpenStreetMap, or Google Places) ====================
+// ==================== ADDRESS SEARCH (Geoapify, Photon or Google Places) ====================
 // Checkout's address search (app-preview/app.js). The key stays here on the
 // server (GOOGLE_PLACES_API_KEY in Render): the app only ever talks to these
 // two routes. Uses Places API (New): Autocomplete, then Place Details for
@@ -1699,6 +1699,50 @@ function googlePlacesRequest(method, path, body, fieldMask) {
 // and made for search-as-you-type (Nominatim's rules don't allow that).
 // Used when there's no Google key. Results come with their address, so
 // no second lookup is needed. South Africa only.
+// Geoapify (api.geoapify.com, OpenStreetMap data): the main free address
+// search. Free key, no card, about 3,000 searches a day. Set
+// GEOAPIFY_API_KEY in Render. Results come with their address.
+const GEOAPIFY_API_KEY = process.env.GEOAPIFY_API_KEY;
+const geoapifyCache = new Map();
+function geoapifySearch(input) {
+  const key = input.toLowerCase();
+  const hit = geoapifyCache.get(key);
+  if (hit && Date.now() - hit.at < 10 * 60 * 1000) return Promise.resolve(hit.list);
+  const url = new URL('https://api.geoapify.com/v1/geocode/autocomplete');
+  url.search = new URLSearchParams({ text: input, filter: 'countrycode:za', lang: 'en', limit: '6', format: 'json', apiKey: GEOAPIFY_API_KEY }).toString();
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { headers: { 'Accept': 'application/json' }, timeout: 8000 }, (res) => {
+      let body = '';
+      res.on('data', (c) => { body += c; if (body.length > 500000) req.destroy(new Error('Response too large')); });
+      res.on('end', () => {
+        let data = null;
+        try { data = JSON.parse(body); } catch (e) {}
+        if (res.statusCode < 200 || res.statusCode >= 300 || !data) return reject(new Error('Geoapify HTTP ' + res.statusCode));
+        const seen = new Set();
+        const list = (data.results || []).filter((r) => r && String(r.country_code || '').toLowerCase() === 'za').map((r) => {
+          const street = [r.housenumber, r.street].filter(Boolean).join(' ');
+          const city = String(r.city || r.town || r.village || (['city', 'town', 'village'].includes(r.result_type) ? r.name : '') || r.county || '');
+          const suburb = String(r.suburb || r.district || r.quarter || r.neighbourhood || '') || city;
+          const place = r.name && r.name !== r.street && r.name !== city ? String(r.name) : '';
+          const address = {
+            street: street.slice(0, 300),
+            suburb: suburb.slice(0, 80),
+            city: city.slice(0, 80),
+            province: saProvince(r.state),
+            postalCode: /^\d{4}$/.test(String(r.postcode || '')) ? String(r.postcode) : ''
+          };
+          const text = [place, street, suburb !== city ? suburb : '', city, address.province].filter(Boolean).filter((v, i, arr) => arr.indexOf(v) === i).join(', ');
+          return { id: 'geo:' + String(r.place_id || '').slice(0, 120), text, address };
+        }).filter((x) => x.text && !seen.has(x.text) && seen.add(x.text)).slice(0, 5);
+        geoapifyCache.set(key, { at: Date.now(), list });
+        if (geoapifyCache.size > 500) geoapifyCache.delete(geoapifyCache.keys().next().value);
+        resolve(list);
+      });
+    });
+    req.on('timeout', () => req.destroy(new Error('Geoapify timeout')));
+    req.on('error', reject);
+  });
+}
 const photonCache = new Map();
 const SA_PROVINCES = ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'Northern Cape', 'North West', 'Western Cape'];
 function saProvince(value) {
@@ -1753,9 +1797,10 @@ app.get('/api/places/autocomplete', async (req, res) => {
   if (rateLimited(req, 'places-autocomplete', 120, 15 * 60 * 1000)) return res.status(429).json({ ok: false, error: 'Please wait a moment and try again.' });
   if (!GOOGLE_PLACES_API_KEY) {
     try {
+      if (GEOAPIFY_API_KEY) return res.json({ ok: true, source: 'geoapify', suggestions: await geoapifySearch(input) });
       return res.json({ ok: true, source: 'osm', suggestions: await photonSearch(input) });
     } catch (e) {
-      console.error('[PLACES] Photon search failed:', e.message);
+      console.error('[PLACES] ' + (GEOAPIFY_API_KEY ? 'Geoapify' : 'Photon') + ' search failed:', e.message);
       return res.status(502).json({ ok: false, error: 'Address search isn’t available right now. Please enter your address manually.' });
     }
   }
@@ -1831,6 +1876,7 @@ const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY;
 const PAYSTACK_WEBHOOK_SECRET = process.env.PAYSTACK_WEBHOOK_SECRET; // optional: the newer whsec_ signing secret
 const PAYMENT_PROVIDER = process.env.PAYMENT_PROVIDER === 'paystack' && PAYSTACK_SECRET_KEY ? 'paystack' : 'payfast';
 if (process.env.PAYMENT_PROVIDER === 'paystack' && !PAYSTACK_SECRET_KEY) console.warn('[PAYSTACK] PAYMENT_PROVIDER is paystack but PAYSTACK_SECRET_KEY is not set — using PayFast');
+console.log('[PLACES] Address search uses', GOOGLE_PLACES_API_KEY ? 'Google Places' : (GEOAPIFY_API_KEY ? 'Geoapify (key set)' : 'Photon (no Geoapify key)'));
 console.log('[PAYMENTS] Checkout uses', PAYMENT_PROVIDER === 'paystack' ? 'Paystack' : 'PayFast', PAYSTACK_SECRET_KEY ? (/^sk_test_/.test(PAYSTACK_SECRET_KEY) ? '(Paystack test key set)' : '(Paystack live key set)') : '');
 
 function paystackRequest(method, path, body) {
