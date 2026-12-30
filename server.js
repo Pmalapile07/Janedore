@@ -1165,8 +1165,14 @@ async function priceOrder(order) {
 // details, but only this server creates the order and reserves inventory.
 // Firestore Admin SDK writes bypass client rules; stock is never decremented
 // directly by an anonymous browser.
+// Orders stay closed until Bob Go's live delivery quotes are connected,
+// except while checkout runs on a Paystack TEST key: then test orders can
+// be placed (test cards only, no real money) to try the whole flow.
+function testOrdersOpen() {
+  return PAYMENT_PROVIDER === 'paystack' && /^sk_test_/.test(String(PAYSTACK_SECRET_KEY || ''));
+}
 app.post('/api/orders/create', async (req, res) => {
-  return res.status(503).json({ error: 'JANEDORE checkout is being configured with Bob Go Sandbox. Orders cannot be placed until live delivery quotes are connected.' });
+  if (!testOrdersOpen()) return res.status(503).json({ error: 'JANEDORE checkout is being configured with Bob Go Sandbox. Orders cannot be placed until live delivery quotes are connected.' });
   if (!adminDb) return res.status(503).json({ error: 'Checkout is not configured' });
   if (rateLimited(req, 'order-create', 12, 15 * 60 * 1000)) {
     return res.status(429).json({ error: 'Too many checkout attempts. Please try again shortly.' });
