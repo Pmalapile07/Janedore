@@ -3749,6 +3749,7 @@ function appCartOpen() {
 }
 function appCartClose(fromHistory) {
   if (!appCartView || appCartView.hidden) return;
+  if (appCheckoutActive) appCheckoutExit(true);
   appCartView.hidden = true;
   document.body.classList.remove('app-cart-open', 'app-cart-empty-state', 'app-cart-nav-hidden', 'app-cart-compact');
   document.querySelectorAll('.app-tab-content').forEach(function(view) { view.hidden = view.dataset.view !== appCartReturnTab; });
@@ -3853,6 +3854,8 @@ function appCartQtyOptions(product, item, quantity) {
 }
 function appRenderCart(skipHydration) {
   if (!appCartContent) return;
+  // While checking out, the bag stays as it is; only the totals refresh.
+  if (appCheckoutActive) { appCartNeedsRender = true; appCheckoutRenderSummary(); return; }
   appCartNeedsRender = false;
   const items = appProductCartItems();
   const renderVersion = ++appCartRenderVersion;
@@ -4093,7 +4096,7 @@ if (appCartView) {
       appCartSetSummaryExpanded(!appCartSummaryExpanded);
       return;
     }
-    if (event.target.closest('#app-cart-checkout')) { window.location.href = '/checkout'; return; }
+    if (event.target.closest('#app-cart-checkout')) { if (appCheckoutActive) appCheckoutContinue(); else appCheckoutOpen(); return; }
   });
 }
 if (appCartContent) {
@@ -4274,7 +4277,8 @@ window.addEventListener('popstate', event => {
   }
   if (searchView && !searchView.hidden) { appCloseSearch(true); return; }
   if (document.getElementById('app-qr-scan-view') && !document.getElementById('app-qr-scan-view').hidden) { appCloseQRScan(true); return; }
-  if (appCartView && !appCartView.hidden) { appCartClose(true); return; }
+  if (appCheckoutActive && appCheckoutStep !== 4) { appCheckoutExit(true); return; }
+  if (appCartView && !appCartView.hidden) { if (appCheckoutActive) appCheckoutExit(true); appCartClose(true); return; }
 
   const collectionPage = document.getElementById('app-shop-page');
   if (event.state && event.state.appShopDirectory) { appOpenShopDirectory(event.state.key, false); return; }
@@ -6269,3 +6273,498 @@ function appSetAccountCover(url) {
     cover.dataset.imageApplied = 'true';
   });
 }
+
+// ==================== CHECKOUT (bag, then checkout, then payment) ====================
+// The website's checkout (checkout.html / checkout.js) in the app's own
+// style: contact details, delivery address and a delivery option per
+// brand, then payment. It sits inside the bag screen (same header, step
+// circles and bottom bar). The selected bag items are what's bought.
+// Orders, prices and stock are decided by the server (/api/orders/create);
+// payment goes through /api/payment/initiate (Paystack or PayFast).
+var appCheckoutActive = false;
+var appCheckoutStep = 2; // 2 details, 3 payment, 4 confirming or done
+let appCheckoutQuote = null;
+let appCheckoutRates = {};
+let appCheckoutRatesLoading = false;
+let appCheckoutRatesError = '';
+let appCheckoutRateRequest = 0;
+let appCheckoutRatesFor = '';
+let appCheckoutBusy = false;
+let appCheckoutDone = null;
+const appCheckoutDetailsKey = 'janedore_app_checkout_details';
+const appCheckoutPendingKey = 'janedore_app_checkout_pending';
+const appCheckoutProvinces = ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'Northern Cape', 'North West', 'Western Cape'];
+const appCheckoutContent = document.getElementById('app-checkout-content');
+
+function appCheckoutItems() {
+  const items = appProductCartItems();
+  const state = appCartGetSelectionState(items);
+  return items.filter(function(item) { return state.selected.has(appCartSelectionLineKey(item)); });
+}
+function appCheckoutSaved() {
+  try { return JSON.parse(localStorage.getItem(appCheckoutDetailsKey) || '{}') || {}; } catch (_) { return {}; }
+}
+function appCheckoutValue(id) {
+  const el = document.getElementById(id);
+  return el ? String(el.value || '').trim() : '';
+}
+function appCheckoutDetails() {
+  return {
+    email: appCheckoutValue('app-co-email'),
+    phone: appCheckoutValue('app-co-phone').replace(/\D/g, ''),
+    name: appCheckoutValue('app-co-name'),
+    address: appCheckoutValue('app-co-address'),
+    suburb: appCheckoutValue('app-co-suburb'),
+    city: appCheckoutValue('app-co-city'),
+    province: appCheckoutValue('app-co-province'),
+    postalCode: appCheckoutValue('app-co-postal')
+  };
+}
+function appCheckoutAreaKey(d) {
+  return [d.suburb, d.city, d.province, d.postalCode].join('|').toLowerCase();
+}
+function appCheckoutAreaComplete(d) {
+  return !!(d.suburb && d.city && d.province && /^\d{4}$/.test(d.postalCode));
+}
+// Same checks as the server (server.js /api/orders/create).
+function appCheckoutProblem(d) {
+  if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(d.email)) return 'Please enter a valid email address.';
+  if (!/^0(6[0-9]|7[1-9]|8[1-4])[0-9]{7}$/.test(d.phone)) return 'Please enter a 10-digit South African mobile number.';
+  if (d.name.length < 2) return 'Please enter your full name.';
+  if (d.address.length < 5) return 'Please enter your street address.';
+  if (!d.suburb || !d.city) return 'Please enter your suburb and city.';
+  if (!d.province) return 'Please choose your province.';
+  if (!/^\d{4}$/.test(d.postalCode)) return 'Please enter a 4-digit postal code.';
+  return '';
+}
+
+// Header: title, back button and the 1, 2, 3 step circles.
+function appCheckoutSetHeader() {
+  const title = document.getElementById('app-cart-title');
+  const back = document.getElementById('app-checkout-back');
+  const count = document.getElementById('app-cart-selected-brand-count');
+  const step = appCheckoutActive ? appCheckoutStep : 1;
+  if (title) title.textContent = step === 1 ? 'My bag' : (step === 2 ? 'Checkout' : (step === 3 ? 'Payment' : 'Order'));
+  if (back) back.hidden = !(step === 2 || step === 3);
+  if (count) count.hidden = step !== 1;
+  document.querySelectorAll('#app-cart-view .app-checkout-step').forEach(function(el) {
+    const n = Number(el.dataset.step);
+    const done = n < step || (step === 4 && appCheckoutDone && n === 3);
+    el.classList.toggle('is-done', done);
+    el.classList.toggle('is-current', !done && n === step);
+    if (!done && n === step) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
+  });
+}
+
+// Totals for the bottom bar. Delivery is the chosen option per brand.
+function appCheckoutTotals(items) {
+  const subtotal = appCartSubtotal(items);
+  const discount = appCartDiscountAmount(items, subtotal);
+  const freeByCode = !!(appAppliedDiscount && appAppliedDiscount.type === 'free_shipping');
+  let delivery = null;
+  if (appCheckoutQuote && !freeByCode) {
+    delivery = 0;
+    (appCheckoutQuote.shipments || []).forEach(function(shipment) {
+      const rate = appCheckoutSelectedRate(shipment);
+      if (rate) delivery += Number(rate.price) || 0;
+    });
+  } else if (freeByCode) delivery = 0;
+  return { subtotal: subtotal, discount: discount, delivery: delivery, total: Math.max(0, subtotal - discount + (delivery || 0)) };
+}
+function appCheckoutSelectedRate(shipment) {
+  const options = (shipment && shipment.rates && shipment.rates.deliveryOptions) || [];
+  const key = appCheckoutRates[shipment.key];
+  return options.find(function(rate) { return rate.key === key; }) || null;
+}
+function appCheckoutRenderSummary() {
+  const items = appCheckoutItems();
+  const totals = appCheckoutTotals(items);
+  const count = items.reduce(function(n, item) { return n + Math.max(1, Number(item.qty) || 1); }, 0);
+  const set = function(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; };
+  set('app-cart-sticky-item-count', '· ' + count + (count === 1 ? ' item' : ' items'));
+  set('app-cart-summary-subtotal', appCartFormat(totals.subtotal));
+  const discountRow = document.getElementById('app-cart-summary-discount-row');
+  if (discountRow) {
+    discountRow.hidden = !(totals.discount > 0);
+    if (totals.discount > 0) discountRow.style.removeProperty('display'); else discountRow.style.setProperty('display', 'none', 'important');
+  }
+  set('app-cart-summary-discount-label', appAppliedDiscount && appAppliedDiscount.code ? 'Discount (' + appAppliedDiscount.code + ')' : 'Discount');
+  set('app-cart-summary-discount', '−' + appCartFormat(totals.discount));
+  set('app-cart-summary-delivery', totals.delivery === null ? 'Add your address' : (totals.delivery === 0 ? 'Free delivery' : appCartFormat(totals.delivery)));
+  set('app-cart-sticky-total-value', appCartFormat(totals.total));
+  const button = document.getElementById('app-cart-checkout');
+  const label = button && button.querySelector('span');
+  if (label) label.textContent = appCheckoutBusy ? 'Please wait…' : (appCheckoutStep === 3 ? 'Pay now' : 'Continue to payment');
+  if (button) button.disabled = appCheckoutBusy;
+  const sticky = document.getElementById('app-cart-sticky-checkout');
+  if (sticky) sticky.hidden = appCheckoutStep === 4;
+}
+
+function appCheckoutInput(id, label, attrs, value) {
+  return '<label class="app-brand-report-label" for="' + id + '">' + label + '</label>' +
+    '<input id="' + id + '" ' + attrs + ' value="' + appProductEscape(value || '') + '">';
+}
+function appCheckoutRenderDetails() {
+  const saved = appCheckoutSaved();
+  const user = appAuth.currentUser;
+  const email = saved.email || (user && !user.isAnonymous && user.email) || localStorage.getItem('janedore_checkout_email') || '';
+  const province = saved.province || '';
+  appCheckoutContent.innerHTML =
+    '<section class="app-checkout-card"><h2>Contact details</h2>' +
+      appCheckoutInput('app-co-email', 'Email address', 'type="email" maxlength="254" autocomplete="email" inputmode="email" placeholder="your@email.com"', email) +
+      appCheckoutInput('app-co-phone', 'Mobile number', 'type="tel" maxlength="10" autocomplete="tel" inputmode="numeric" placeholder="0821234567"', saved.phone) +
+    '</section>' +
+    '<section class="app-checkout-card"><h2>Delivery address</h2>' +
+      appCheckoutInput('app-co-name', 'Full name', 'type="text" maxlength="120" autocomplete="name" placeholder="First and last name"', saved.name || (user && user.displayName) || '') +
+      appCheckoutInput('app-co-address', 'Street address', 'type="text" maxlength="300" autocomplete="street-address" placeholder="House number and street name"', saved.address) +
+      appCheckoutInput('app-co-suburb', 'Suburb', 'type="text" maxlength="80" autocomplete="address-level3" placeholder="e.g. Hatfield"', saved.suburb) +
+      appCheckoutInput('app-co-city', 'City', 'type="text" maxlength="80" autocomplete="address-level2" placeholder="Johannesburg"', saved.city) +
+      '<label class="app-brand-report-label" for="app-co-province">Province</label>' +
+      '<select id="app-co-province" autocomplete="address-level1"><option value="">Choose a province</option>' +
+        appCheckoutProvinces.map(function(p) { return '<option' + (p === province ? ' selected' : '') + '>' + p + '</option>'; }).join('') +
+      '</select>' +
+      appCheckoutInput('app-co-postal', 'Postal code', 'type="text" maxlength="4" autocomplete="postal-code" inputmode="numeric" placeholder="2000"', saved.postalCode) +
+      '<p class="app-checkout-country">Delivering in South Africa</p>' +
+    '</section>' +
+    '<section class="app-checkout-card"><h2>Delivery</h2><div id="app-co-delivery"></div></section>' +
+    '<p class="app-checkout-msg" id="app-co-msg" role="status"></p>';
+  appCheckoutRenderDelivery();
+  // Signed in: fill in the address saved on their account, where empty.
+  if (user && !user.isAnonymous && !saved.address) {
+    appProductDb.collection('customers').doc(user.uid).get().then(function(doc) {
+      if (!doc.exists || !appCheckoutActive || appCheckoutStep !== 2) return;
+      const c = doc.data() || {};
+      [['app-co-phone', c.phone], ['app-co-name', c.name], ['app-co-address', c.address], ['app-co-suburb', c.suburb], ['app-co-city', c.city], ['app-co-province', c.province], ['app-co-postal', c.postalCode]].forEach(function(pair) {
+        const el = document.getElementById(pair[0]);
+        if (el && !el.value && pair[1]) el.value = String(pair[1]);
+      });
+      appCheckoutMaybeLoadRates();
+    }).catch(function() {});
+  }
+  appCheckoutMaybeLoadRates();
+}
+
+function appCheckoutRenderDelivery() {
+  const box = document.getElementById('app-co-delivery');
+  if (!box) return;
+  const d = appCheckoutDetails();
+  if (!appCheckoutAreaComplete(d)) { box.innerHTML = '<p class="app-checkout-note">Add your suburb, city, province and postal code to see delivery options.</p>'; return; }
+  if (appCheckoutRatesLoading) { box.innerHTML = '<p class="app-checkout-note">Finding delivery options…</p>'; return; }
+  if (appCheckoutRatesError) { box.innerHTML = '<p class="app-checkout-note is-error">' + appProductEscape(appCheckoutRatesError) + '</p><button type="button" class="app-checkout-link" data-co-retry>Try again</button>'; return; }
+  if (!appCheckoutQuote) { box.innerHTML = ''; return; }
+  const shipments = appCheckoutQuote.shipments || [];
+  box.innerHTML = (shipments.length > 1 ? '<p class="app-checkout-note">Each brand sends its items separately.</p>' : '') + shipments.map(function(shipment) {
+    const options = (shipment.rates && shipment.rates.deliveryOptions) || [];
+    const chosen = appCheckoutRates[shipment.key];
+    const rows = options.length ? options.map(function(rate) {
+      const on = rate.key === chosen;
+      const detail = rate.type === 'pickup-point'
+        ? [rate.pickupPointName, rate.pickupPointAddress].filter(Boolean).join(', ')
+        : (rate.serviceName || '');
+      return '<button type="button" class="app-checkout-option' + (on ? ' is-selected' : '') + '" data-co-rate="' + appProductEscape(encodeURIComponent(shipment.key)) + '" data-co-rate-key="' + appProductEscape(encodeURIComponent(rate.key)) + '" aria-pressed="' + on + '">' +
+        '<span class="app-cart-select-brand' + (on ? ' is-selected' : '') + '" aria-hidden="true"><i class="ph ' + (on ? 'ph-check' : '') + '"></i></span>' +
+        '<span class="app-checkout-option-copy"><strong>' + appProductEscape(rate.checkoutLabel || 'Delivery') + '</strong>' + (detail ? '<small>' + appProductEscape(detail) + '</small>' : '') + '</span>' +
+        '<span class="app-checkout-option-price">' + (Number(rate.price) > 0 ? appProductEscape(appCartFormat(rate.price)) : 'Free') + '</span>' +
+      '</button>';
+    }).join('') : '<p class="app-checkout-note is-error">No delivery options for this address.</p>';
+    return '<div class="app-checkout-shipment"><h3>' + appProductEscape(appFormatBrandName(shipment.brand || 'Brand')) + '</h3>' + rows + '</div>';
+  }).join('');
+}
+
+async function appCheckoutMaybeLoadRates() {
+  const d = appCheckoutDetails();
+  if (!appCheckoutAreaComplete(d)) { appCheckoutQuote = null; appCheckoutRatesFor = ''; appCheckoutRenderDelivery(); appCheckoutRenderSummary(); return; }
+  const items = appCheckoutItems();
+  const key = appCheckoutAreaKey(d) + '#' + items.map(function(i) { return i.productId + 'x' + i.qty; }).join(',');
+  if (key === appCheckoutRatesFor && (appCheckoutQuote || appCheckoutRatesLoading)) return;
+  appCheckoutRatesFor = key;
+  const request = ++appCheckoutRateRequest;
+  appCheckoutRatesLoading = true; appCheckoutRatesError = ''; appCheckoutQuote = null;
+  appCheckoutRenderDelivery(); appCheckoutRenderSummary();
+  try {
+    const res = await fetch('/api/bobgo/checkout-rates', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ suburb: d.suburb, city: d.city, province: d.province, postalCode: d.postalCode, items: items.map(function(i) { return { productId: String(i.productId), qty: Math.max(1, Number(i.qty) || 1) }; }) })
+    });
+    const data = await res.json().catch(function() { return {}; });
+    if (request !== appCheckoutRateRequest) return;
+    if (!res.ok || !data.ok || !Array.isArray(data.shipments) || !data.shipments.length) throw new Error(data.error || 'We couldn’t find delivery options. Please check your address.');
+    appCheckoutQuote = data;
+    appCheckoutRates = {};
+    data.shipments.forEach(function(shipment) {
+      const options = (shipment.rates && shipment.rates.deliveryOptions) || [];
+      const first = options.find(function(rate) { return rate.type === 'door'; }) || options[0];
+      if (first) appCheckoutRates[shipment.key] = first.key;
+    });
+  } catch (error) {
+    if (request !== appCheckoutRateRequest) return;
+    appCheckoutRatesError = error.message || 'We couldn’t find delivery options. Please try again.';
+    appCheckoutRatesFor = '';
+  } finally {
+    if (request === appCheckoutRateRequest) {
+      appCheckoutRatesLoading = false;
+      appCheckoutRenderDelivery(); appCheckoutRenderSummary();
+    }
+  }
+}
+
+function appCheckoutRenderPayment() {
+  const d = appCheckoutSaved();
+  const items = appCheckoutItems();
+  const shipments = (appCheckoutQuote && appCheckoutQuote.shipments) || [];
+  appCheckoutContent.innerHTML =
+    '<section class="app-checkout-card"><h2>Delivering to</h2>' +
+      '<p class="app-checkout-text"><strong>' + appProductEscape(d.name || '') + '</strong><br>' + appProductEscape(d.address || '') + '<br>' + appProductEscape([d.suburb, d.city].filter(Boolean).join(', ')) + '<br>' + appProductEscape([d.province, d.postalCode].filter(Boolean).join(', ')) + '<br>' + appProductEscape(d.phone || '') + '<br>' + appProductEscape(d.email || '') + '</p>' +
+      '<button type="button" class="app-checkout-link" data-co-edit>Change</button>' +
+    '</section>' +
+    '<section class="app-checkout-card"><h2>Delivery</h2>' + shipments.map(function(shipment) {
+      const rate = appCheckoutSelectedRate(shipment);
+      return '<div class="app-checkout-review-row"><span>' + appProductEscape(appFormatBrandName(shipment.brand || 'Brand')) + '<small>' + appProductEscape(rate ? rate.checkoutLabel : '') + '</small></span><strong>' + (rate && Number(rate.price) > 0 ? appProductEscape(appCartFormat(rate.price)) : 'Free') + '</strong></div>';
+    }).join('') + '</section>' +
+    '<section class="app-checkout-card"><h2>Your items <span class="app-checkout-count">' + items.reduce(function(n, i) { return n + Math.max(1, Number(i.qty) || 1); }, 0) + '</span></h2>' + items.map(function(item) {
+      const image = typeof item.thumbnail === 'string' && /^https:\/\//i.test(item.thumbnail) ? item.thumbnail : '';
+      const qty = Math.max(1, Number(item.qty) || 1);
+      const bits = [item.color && item.color !== 'Default' ? item.color : '', item.size && item.size !== 'OS' ? 'Size ' + item.size : '', 'Qty ' + qty].filter(Boolean).join(' · ');
+      return '<div class="app-checkout-item"><div class="app-checkout-item-image">' + (image ? '<img src="' + appProductEscape(image) + '" alt="">' : '') + '</div><div class="app-checkout-item-copy"><p>' + appProductEscape(appFormatBrandName(item.brand || '')) + '</p><h3>' + appProductEscape(item.name || 'Product') + '</h3><small>' + appProductEscape(bits) + '</small></div><strong>' + appProductEscape(appCartFormat(appCartUnitPrice(item) * qty)) + '</strong></div>';
+    }).join('') + '</section>' +
+    '<section class="app-checkout-card"><h2>Payment</h2><p class="app-checkout-text">You’ll pay on Paystack’s secure page, by card, Apple Pay, instant EFT or another method. Janedore never sees your card details.</p></section>' +
+    '<p class="app-checkout-msg" id="app-co-msg" role="status"></p>';
+}
+
+function appCheckoutRender() {
+  if (!appCheckoutContent) return;
+  appCheckoutSetHeader();
+  if (appCheckoutStep === 2) appCheckoutRenderDetails();
+  else if (appCheckoutStep === 3) appCheckoutRenderPayment();
+  appCheckoutRenderSummary();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function appCheckoutShowMessage(text) {
+  const msg = document.getElementById('app-co-msg');
+  if (msg) msg.textContent = text || '';
+  if (text && msg) msg.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+function appCheckoutOpen() {
+  const items = appCheckoutItems();
+  if (!items.length) { window.alert('Select the items you’d like to check out.'); return; }
+  appCheckoutActive = true;
+  appCheckoutStep = 2;
+  appCheckoutDone = null;
+  document.body.classList.add('app-checkout-open');
+  if (appCartContent) appCartContent.hidden = true;
+  if (appCheckoutContent) appCheckoutContent.hidden = false;
+  appCartSetSummaryExpanded(false);
+  appCheckoutRender();
+  if (location.hash !== '#checkout') history.pushState({ appCheckout: true }, '', location.pathname + location.search + '#checkout');
+}
+function appCheckoutExit(fromHistory) {
+  if (!appCheckoutActive) return;
+  appCheckoutActive = false;
+  appCheckoutStep = 2;
+  appCheckoutBusy = false;
+  document.body.classList.remove('app-checkout-open');
+  if (appCheckoutContent) { appCheckoutContent.hidden = true; appCheckoutContent.innerHTML = ''; }
+  if (appCartContent) appCartContent.hidden = false;
+  const label = document.querySelector('#app-cart-checkout span');
+  if (label) label.textContent = 'Checkout';
+  const button = document.getElementById('app-cart-checkout');
+  if (button) button.disabled = false;
+  appCheckoutSetHeader();
+  appRenderCart();
+  if (!fromHistory && location.hash === '#checkout') history.back();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+async function appCheckoutContinue() {
+  if (appCheckoutBusy) return;
+  if (appCheckoutStep === 2) {
+    const d = appCheckoutDetails();
+    const problem = appCheckoutProblem(d);
+    if (problem) { appCheckoutShowMessage(problem); return; }
+    if (appCheckoutRatesLoading) { appCheckoutShowMessage('Still finding delivery options. One moment…'); return; }
+    if (!appCheckoutQuote) { appCheckoutShowMessage(appCheckoutRatesError || 'Please check your address to see delivery options.'); appCheckoutMaybeLoadRates(); return; }
+    const missing = (appCheckoutQuote.shipments || []).some(function(s) { return !appCheckoutSelectedRate(s); });
+    if (missing) { appCheckoutShowMessage('Please choose a delivery option for each brand.'); return; }
+    try { localStorage.setItem(appCheckoutDetailsKey, JSON.stringify(d)); localStorage.setItem('janedore_checkout_email', d.email); } catch (_) {}
+    appCheckoutStep = 3;
+    appCheckoutRender();
+    return;
+  }
+  if (appCheckoutStep === 3) await appCheckoutPlaceOrder();
+}
+
+async function appCheckoutPlaceOrder() {
+  const d = appCheckoutSaved();
+  const items = appCheckoutItems();
+  if (!items.length) { appCheckoutExit(); return; }
+  appCheckoutBusy = true;
+  appCheckoutShowMessage('');
+  appCheckoutRenderSummary();
+  const shippingSelections = ((appCheckoutQuote && appCheckoutQuote.shipments) || []).map(function(shipment) {
+    const rate = appCheckoutSelectedRate(shipment);
+    if (!rate) return null;
+    return {
+      shipmentKey: shipment.key, brand: shipment.brand, vendorIds: shipment.vendorIds || [],
+      method: rate.type === 'pickup-point' ? 'pickup-point' : 'door',
+      checkoutLabel: rate.checkoutLabel || 'Standard delivery', price: Number(rate.price) || 0,
+      serviceName: rate.serviceName || '', serviceCode: rate.serviceCode || null,
+      providerSlug: rate.providerSlug || null, serviceLevelCode: rate.serviceLevelCode || null,
+      bobgoRateId: rate.bobgoRateId == null ? null : rate.bobgoRateId,
+      pickupPointLocationId: rate.pickupPointLocationId || null, pickupPointProviderSlug: rate.pickupPointProviderSlug || null,
+      pickupPointName: rate.pickupPointName || null, pickupPointAddress: rate.pickupPointAddress || null
+    };
+  }).filter(Boolean);
+  const orderData = {
+    customerEmail: d.email, customerName: d.name, customerPhone: d.phone,
+    shippingAddress: d.address, suburb: d.suburb, city: d.city, province: d.province, postalCode: d.postalCode, country: 'South Africa',
+    collectFrom: [], collectOnly: false, shippingSelections: shippingSelections,
+    discountCode: appAppliedDiscount && appAppliedDiscount.code ? appAppliedDiscount.code : null,
+    items: items.map(function(item) { return { productId: String(item.productId), qty: Math.max(1, Number(item.qty) || 1), size: item.size || 'OS', color: item.color || '', variantIndex: Number(item.variantIndex) || 0 }; })
+  };
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    const user = appAuth.currentUser;
+    if (user && !user.isAnonymous) headers.Authorization = 'Bearer ' + await user.getIdToken();
+    const createRes = await fetch('/api/orders/create', { method: 'POST', headers: headers, body: JSON.stringify({ orderData: orderData }) });
+    const created = await createRes.json().catch(function() { return {}; });
+    if (!createRes.ok) throw new Error(created.error || 'We couldn’t place your order. Please try again.');
+    if (!created.orderId || !created.orderAccessToken) throw new Error('We couldn’t confirm your order. Please contact customer care before trying again.');
+    try {
+      localStorage.setItem('janedore_order_access_' + created.orderId, created.orderAccessToken);
+      sessionStorage.setItem('janedore_order_access_' + created.orderId, created.orderAccessToken);
+      localStorage.setItem(appCheckoutPendingKey, JSON.stringify({ orderId: created.orderId, email: d.email, lines: items.map(appCartSelectionLineKey) }));
+    } catch (_) {}
+    // Keep the address on the account for next time.
+    if (user && !user.isAnonymous) {
+      appProductDb.collection('customers').doc(user.uid).set({ name: d.name, email: user.email || d.email, phone: d.phone, address: d.address, suburb: d.suburb, city: d.city, province: d.province, postalCode: d.postalCode, country: 'South Africa', updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(function() {});
+    }
+    const payRes = await fetch('/api/payment/initiate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Order-Access-Token': created.orderAccessToken }, body: JSON.stringify({ orderId: created.orderId, paymentMethod: '' }) });
+    const pay = await payRes.json().catch(function() { return {}; });
+    if (!payRes.ok) throw new Error(pay.error || 'We couldn’t connect to our payment provider. Please try again.');
+    if (pay.redirect) { window.location.assign(pay.redirect); return; }
+    if (pay.action && pay.fields) {
+      const form = document.createElement('form');
+      form.method = 'POST'; form.action = pay.action;
+      Object.keys(pay.fields).forEach(function(name) { const input = document.createElement('input'); input.type = 'hidden'; input.name = name; input.value = pay.fields[name]; form.appendChild(input); });
+      document.body.appendChild(form); form.submit(); return;
+    }
+    throw new Error('We couldn’t connect to our payment provider. Please try again.');
+  } catch (error) {
+    appCheckoutBusy = false;
+    appCheckoutRenderSummary();
+    appCheckoutShowMessage(error.message || 'We couldn’t place your order. Please try again.');
+  }
+}
+
+// Back from Paystack or PayFast: /?payfast_return=1&order=… or payfast_cancel.
+function appCheckoutAccessHeaders(orderId) {
+  const token = localStorage.getItem('janedore_order_access_' + orderId) || sessionStorage.getItem('janedore_order_access_' + orderId) || '';
+  return token ? { 'X-Order-Access-Token': token } : {};
+}
+function appCheckoutRenderConfirming(timedOut, orderId) {
+  appCheckoutContent.innerHTML = '<section class="app-checkout-card app-checkout-status">' +
+    (timedOut
+      ? '<h2>We’re still confirming your payment</h2><p class="app-checkout-text">This can take a minute. If you paid, you’ll get an email from us shortly. Nothing is charged twice.</p><button type="button" class="app-checkout-primary" data-co-check="' + appProductEscape(orderId) + '">Check again</button>'
+      : '<h2>Confirming your payment</h2><p class="app-checkout-text">Please keep the app open for a moment.</p>') +
+  '</section>';
+}
+function appCheckoutRenderThanks(orderNumber, email) {
+  appCheckoutContent.innerHTML = '<section class="app-checkout-card app-checkout-status">' +
+    '<i class="ph-thin ph-check-circle app-checkout-status-icon" aria-hidden="true"></i>' +
+    '<h2>Thank you for your order</h2>' +
+    '<p class="app-checkout-text">Order <strong>' + appProductEscape(orderNumber) + '</strong></p>' +
+    (email ? '<p class="app-checkout-text">We’ve emailed your confirmation to ' + appProductEscape(email) + '.</p>' : '') +
+    '<button type="button" class="app-checkout-primary" data-co-shop>Continue shopping</button>' +
+  '</section>';
+}
+function appCheckoutFinishPaid(orderId, orderNumber) {
+  let pending = null;
+  try { pending = JSON.parse(localStorage.getItem(appCheckoutPendingKey) || 'null'); } catch (_) {}
+  if (pending && pending.orderId === orderId) {
+    const bought = new Set(pending.lines || []);
+    const remaining = appProductCartItems().filter(function(item) { return !bought.has(appCartSelectionLineKey(item)); });
+    try {
+      localStorage.setItem('janedore_cart', JSON.stringify(remaining));
+      localStorage.removeItem(appCheckoutPendingKey);
+      localStorage.removeItem(appCartSelectionStorageKey);
+    } catch (_) {}
+    appAppliedDiscount = null;
+    appCartSaveDiscount();
+    if (typeof scheduleBagSync === 'function') scheduleBagSync();
+    appCartNeedsRender = true;
+    appUpdateCartIndicator();
+  }
+  appCheckoutDone = { orderId: orderId, orderNumber: orderNumber };
+  appCheckoutSetHeader();
+  appCheckoutRenderThanks(orderNumber, pending && pending.email);
+  appCheckoutRenderSummary();
+}
+const appCheckoutPollDelays = [1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000];
+async function appCheckoutPoll(orderId, attempt) {
+  try {
+    const res = await fetch('/api/orders/' + encodeURIComponent(orderId) + '/status', { headers: appCheckoutAccessHeaders(orderId) });
+    const data = await res.json().catch(function() { return {}; });
+    if (data.paymentStatus === 'paid') { appCheckoutFinishPaid(orderId, data.orderNumber || orderId); return; }
+  } catch (_) {}
+  if (attempt < appCheckoutPollDelays.length) setTimeout(function() { appCheckoutPoll(orderId, attempt + 1); }, appCheckoutPollDelays[attempt]);
+  else appCheckoutRenderConfirming(true, orderId);
+}
+function appCheckoutHandleReturn() {
+  const params = new URLSearchParams(location.search);
+  const orderId = params.get('order');
+  const isReturn = params.get('payfast_return') === '1';
+  const isCancel = params.get('payfast_cancel') === '1';
+  if (!orderId || !/^[A-Za-z0-9]+$/.test(orderId) || (!isReturn && !isCancel)) return;
+  history.replaceState(null, '', location.pathname);
+  appCartOpen();
+  if (isCancel) {
+    fetch('/api/payfast/order/' + encodeURIComponent(orderId) + '/cancel', { method: 'POST', headers: appCheckoutAccessHeaders(orderId) }).catch(function() {});
+    try { localStorage.removeItem(appCheckoutPendingKey); } catch (_) {}
+    window.alert('Your payment was cancelled. The items remain in your bag.');
+    return;
+  }
+  appCheckoutActive = true;
+  appCheckoutStep = 4;
+  document.body.classList.add('app-checkout-open');
+  if (appCartContent) appCartContent.hidden = true;
+  if (appCheckoutContent) appCheckoutContent.hidden = false;
+  appCheckoutSetHeader();
+  appCheckoutRenderConfirming(false, orderId);
+  appCheckoutRenderSummary();
+  appCheckoutPoll(orderId, 0);
+}
+
+if (appCheckoutContent) {
+  appCheckoutContent.addEventListener('click', function(event) {
+    const rateButton = event.target.closest('[data-co-rate]');
+    if (rateButton) {
+      appCheckoutRates[decodeURIComponent(rateButton.dataset.coRate)] = decodeURIComponent(rateButton.dataset.coRateKey);
+      appCheckoutRenderDelivery(); appCheckoutRenderSummary();
+      return;
+    }
+    if (event.target.closest('[data-co-retry]')) { appCheckoutRatesFor = ''; appCheckoutMaybeLoadRates(); return; }
+    if (event.target.closest('[data-co-edit]')) { appCheckoutStep = 2; appCheckoutRender(); return; }
+    const check = event.target.closest('[data-co-check]');
+    if (check) { appCheckoutRenderConfirming(false, check.dataset.coCheck); appCheckoutPoll(check.dataset.coCheck, 0); return; }
+    if (event.target.closest('[data-co-shop]')) {
+      appCheckoutExit(true);
+      appCartClose();
+    }
+  });
+  // Delivery options follow the address: look them up once it's complete.
+  appCheckoutContent.addEventListener('change', function(event) {
+    if (event.target.matches('#app-co-suburb, #app-co-city, #app-co-province, #app-co-postal')) appCheckoutMaybeLoadRates();
+  });
+  appCheckoutContent.addEventListener('input', function(event) {
+    if (event.target.id === 'app-co-postal' && /^\d{4}$/.test(event.target.value.trim())) appCheckoutMaybeLoadRates();
+    if (event.target.id === 'app-co-phone') event.target.value = event.target.value.replace(/\D/g, '').slice(0, 10);
+    const msg = document.getElementById('app-co-msg');
+    if (msg && msg.textContent) msg.textContent = '';
+  });
+}
+document.getElementById('app-checkout-back')?.addEventListener('click', function() {
+  if (appCheckoutStep === 3) { appCheckoutStep = 2; appCheckoutRender(); return; }
+  appCheckoutExit();
+});
+setTimeout(appCheckoutHandleReturn, 0);

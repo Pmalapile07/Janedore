@@ -444,7 +444,8 @@
     <section class="app-cart-view" id="app-cart-view" aria-label="Shopping cart" hidden>
       <header class="app-cart-header">
         <div class="app-cart-heading-group">
-          <h1>My bag</h1><span class="app-cart-selected-brand-count" id="app-cart-selected-brand-count"></span>
+          <button type="button" class="app-checkout-back" id="app-checkout-back" aria-label="Back" hidden><i class="ph-thin ph-caret-left" aria-hidden="true"></i></button>
+          <h1 id="app-cart-title">My bag</h1><span class="app-cart-selected-brand-count" id="app-cart-selected-brand-count"></span>
         </div>
         <div class="app-checkout-steps" aria-label="Bag, checkout and payment progress">
           <span class="app-checkout-step is-current" data-step="1" title="Bag" aria-current="step"><span class="app-checkout-step-num">1</span><i class="ph-thin ph-check" aria-hidden="true"></i></span>
@@ -453,6 +454,7 @@
         </div>
       </header>
       <div class="app-cart-content" id="app-cart-content" aria-live="polite"></div>
+      <div class="app-cart-content app-checkout-content" id="app-checkout-content" hidden></div>
       <div class="app-cart-sticky-checkout" id="app-cart-sticky-checkout" hidden><div class="app-cart-summary-drag-zone" id="app-cart-summary-drag-zone" aria-hidden="true"><span class="app-cart-summary-drag-handle"></span></div><div class="app-cart-sticky-summary-head"><span>Order summary <small id="app-cart-sticky-item-count"></small></span><button type="button" class="app-cart-summary-toggle" id="app-cart-summary-toggle" aria-label="Expand order breakdown" aria-expanded="false" aria-controls="app-cart-summary-details"><i class="ph ph-caret-down" aria-hidden="true"></i></button></div><div class="app-cart-summary-details" id="app-cart-summary-details" hidden><div class="app-cart-summary-row"><span>Subtotal</span><strong id="app-cart-summary-subtotal"></strong></div><div class="app-cart-summary-row" id="app-cart-summary-discount-row" hidden><span id="app-cart-summary-discount-label">Discount</span><strong id="app-cart-summary-discount"></strong></div><div class="app-cart-summary-row"><span>Delivery</span><strong id="app-cart-summary-delivery">Calculated at checkout</strong></div></div><button type="button" id="app-cart-checkout"><span>Checkout</span><strong id="app-cart-sticky-total-value"></strong></button></div>
     </section>
     <section class="app-product-view" id="app-product-view" aria-label="Product details" hidden>

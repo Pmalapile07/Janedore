@@ -9,7 +9,10 @@
       "app.janedore.co.za",
       "janedore-2.onrender.com",
       "janedore.co.za",
-      "*.janedore.co.za"
+      "*.janedore.co.za",
+      "checkout.paystack.com",
+      "*.paystack.com",
+      "*.paystack.co"
     ]
   },
   "android": {
