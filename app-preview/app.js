@@ -3906,10 +3906,14 @@ function appRenderCart(skipHydration) {
     if (!skipHydration) appCartHydrateItems(items);
     return;
   }
-  const subtotal = appCartSubtotal(items);
-  const discountAmount = appCartDiscountAmount(items, subtotal);
-  const saleSavings = appCartSaleSavings(items);
-  const originalSubtotal = appCartOriginalSubtotal(items);
+  // Totals, the item count, delivery and the free-delivery banner count only
+  // the ticked items (the ones that go to checkout).
+  const selectionState = appCartGetSelectionState(items);
+  const chosen = items.filter(function(item) { return selectionState.selected.has(appCartSelectionLineKey(item)); });
+  const subtotal = appCartSubtotal(chosen);
+  const discountAmount = appCartDiscountAmount(chosen, subtotal);
+  const saleSavings = appCartSaleSavings(chosen);
+  const originalSubtotal = appCartOriginalSubtotal(chosen);
   const saleDiscountPercent = originalSubtotal > 0 ? Math.round((saleSavings / originalSubtotal) * 100) : 0;
   const stickyItemCount = document.getElementById('app-cart-sticky-item-count');
   const stickyTotalValue = document.getElementById('app-cart-sticky-total-value');
@@ -3921,11 +3925,11 @@ function appRenderCart(skipHydration) {
   const summaryDelivery = document.getElementById('app-cart-summary-delivery');
   const summaryToggle = document.getElementById('app-cart-summary-toggle');
   const hasFreeDeliveryDiscount = !!(appAppliedDiscount && appAppliedDiscount.type === 'free_shipping');
-  const itemCount = items.reduce(function(total, item) { return total + Math.max(1, Number(item.qty) || 1); }, 0);
+  const itemCount = chosen.reduce(function(total, item) { return total + Math.max(1, Number(item.qty) || 1); }, 0);
   if (stickyItemCount) stickyItemCount.textContent = '· ' + itemCount + (itemCount === 1 ? ' item' : ' items');
   // Prices in the bag are already sale prices: the subtotal shows the
   // regular prices and the sale savings come off once.
-  const bagDelivery = appCartOrderDelivery(items);
+  const bagDelivery = chosen.length ? appCartOrderDelivery(chosen) : { fee: 0, free: false };
   if (stickyTotalValue) stickyTotalValue.textContent = appCartFormat(Math.max(0, subtotal - discountAmount) + bagDelivery.fee);
   if (summarySubtotal) summarySubtotal.textContent = appCartFormat(originalSubtotal);
   const summaryItemsList = document.getElementById('app-cart-summary-items');
@@ -3941,7 +3945,7 @@ function appRenderCart(skipHydration) {
   }
   if (summaryDiscountLabel) summaryDiscountLabel.textContent = saleDiscountPercent > 0 ? 'Discount (' + saleDiscountPercent + '%)' : 'Discount';
   if (summaryDiscount) summaryDiscount.textContent = '−' + appCartFormat(saleSavings);
-  if (summaryDelivery) summaryDelivery.textContent = bagDelivery.free ? 'Free' : appCartFormat(bagDelivery.fee);
+  if (summaryDelivery) summaryDelivery.textContent = !chosen.length ? '—' : (bagDelivery.free ? 'Free' : appCartFormat(bagDelivery.fee));
   if (summaryDetails) summaryDetails.hidden = !appCartSummaryExpanded;
   appCartMeasureSummary();
   if (summaryToggle) {
@@ -3950,7 +3954,6 @@ function appRenderCart(skipHydration) {
     const summaryIcon = summaryToggle.querySelector('i');
     if (summaryIcon) summaryIcon.className = appCartSummaryExpanded ? 'ph-thin ph-caret-up' : 'ph-thin ph-caret-down';
   }
-  const selectionState = appCartGetSelectionState(items);
   const cards = selectionState.groups.map(function(group) {
     const groupSelectedCount = group.items.filter(function(entry) { return selectionState.selected.has(entry.lineKey); }).length;
     const groupAllSelected = groupSelectedCount === group.items.length;
@@ -3995,7 +3998,7 @@ function appRenderCart(skipHydration) {
   const brandCountLabel = selectedBrandCount + (selectedBrandCount === 1 ? ' brand selected' : ' brands selected');
   const brandCountElement = document.getElementById('app-cart-selected-brand-count');
   if (brandCountElement) brandCountElement.textContent = brandCountLabel;
-  const deliveryBanner = appCartDeliveryBanner(items);
+  const deliveryBanner = chosen.length ? appCartDeliveryBanner(chosen) : '';
   const discountLabel = appAppliedDiscount && appAppliedDiscount.code
     ? 'Discount (' + appProductEscape(appAppliedDiscount.code) + ')'
     : 'Discount';
