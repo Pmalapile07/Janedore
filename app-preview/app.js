@@ -5116,7 +5116,7 @@ function appNotifyAdd(entry) {
 }
 function appNotifyUpdateBell() {
   const unread = appNotifyList().filter(item => !item.read).length;
-  // The bell at the top left of the Account tab.
+  // The bell at the top right of the Account tab.
   document.querySelectorAll('.app-account-notify-count').forEach(count => { count.hidden = !unread; count.textContent = unread > 9 ? '9+' : String(unread); });
   document.querySelectorAll('[data-notify-open]').forEach(row => row.setAttribute('aria-label', unread ? 'Notifications, ' + unread + ' new' : 'Notifications'));
 }
