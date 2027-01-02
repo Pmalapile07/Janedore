@@ -271,8 +271,39 @@
 
   // ─── AUTH STATE ──────────────────────────────────────────────
 
+  // Signed out after 2 hours without use, so a phone left unlocked (or
+  // the Studio home-screen app on a lost phone) doesn't stay in the admin.
+  var ADMIN_IDLE_KEY = 'jd_admin_last_active';
+  var ADMIN_IDLE_MS = 2 * 60 * 60 * 1000;
+  var adminLastMark = 0;
+  function adminMarkActive(force) {
+    var now = Date.now();
+    if (!force && now - adminLastMark < 60000) return;
+    adminLastMark = now;
+    try { localStorage.setItem(ADMIN_IDLE_KEY, String(now)); } catch (e) {}
+  }
+  function adminIdleTooLong() {
+    var last = 0;
+    try { last = Number(localStorage.getItem(ADMIN_IDLE_KEY) || 0); } catch (e) {}
+    return last > 0 && Date.now() - last > ADMIN_IDLE_MS;
+  }
+  function adminIdleSignOut() {
+    try { localStorage.removeItem(ADMIN_IDLE_KEY); } catch (e) {}
+    auth.signOut().catch(function(err) { logError('IDLE_SIGNOUT', err); });
+    var notice = safeEl('login-notice');
+    if (notice) notice.textContent = 'You were signed out after 2 hours without use. Please sign in again.';
+  }
+  ['pointerdown', 'keydown', 'scroll'].forEach(function(type) {
+    document.addEventListener(type, function() { if (auth.currentUser) adminMarkActive(false); }, { passive: true, capture: true });
+  });
+  function adminIdleCheck() { if (auth.currentUser && adminIdleTooLong()) adminIdleSignOut(); }
+  document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'visible') adminIdleCheck(); });
+  setInterval(adminIdleCheck, 60000);
+
   auth.onAuthStateChanged(function(user) {
+    if (user && adminIdleTooLong()) { adminIdleSignOut(); return; }
     if (user) {
+      adminMarkActive(true);
       console.log('[JANEDORE AUTH] onAuthStateChanged: user present —', user.email, '| uid:', user.uid);
       window._currentUser = user;
       safeSetDisplay('login-screen', 'none');
@@ -880,7 +911,7 @@
     });
   };
 
-  window.handleLogout = function() { auth.signOut().catch(function(err){ logError('LOGOUT', err); }); };
+  window.handleLogout = function() { try { localStorage.removeItem(ADMIN_IDLE_KEY); } catch (e) {} auth.signOut().catch(function(err){ logError('LOGOUT', err); }); };
 
   // ─── CLOUDINARY UPLOAD ───────────────────────────────────────
 
