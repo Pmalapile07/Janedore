@@ -76,12 +76,14 @@ app.use(['/__/auth', '/__/firebase'], (req, res) => {
 const PRIVATE_FILES = new Set([
   '/server.js', '/analytics-api.js', '/admin-home-api.js', '/returns-api.js', '/exchanges-api.js', '/waitlist-api.js', '/reviews-api.js', '/account-api.js', '/bobgo-api.js', '/bobgo-booking-api.js', '/collection-api.js', '/partner-applications-api.js', '/order-emails.js',
   '/firestore.rules', '/firestore.indexes.json', '/package.json', '/package-lock.json',
-  '/debugger.html'
+  '/debugger.html', '/todo.md'
 ]);
 app.use((req, res, next) => {
   let p = req.path;
   try { p = decodeURIComponent(p); } catch (e) {}
-  if (PRIVATE_FILES.has(p.toLowerCase()) || /^\/node_modules(\/|$)/i.test(p)) return res.status(404).send('Not found');
+  // The app's build folder (mobile/) and the test files (tests/) aren't
+  // part of the site either.
+  if (PRIVATE_FILES.has(p.toLowerCase()) || /^\/(node_modules|mobile|tests)(\/|$)/i.test(p)) return res.status(404).send('Not found');
   next();
 });
 
